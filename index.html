@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>mainkejab.my — Portal Mini-Game Santai Malaysia</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            display: ['"Space Grotesk"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            paper: '#F6F4EF',
+            cream: '#EDE9DF',
+            ink: '#18181B',
+            coral: '#FF5A36',
+            coralDark: '#E04322',
+            mint: '#10B981',
+            electric: '#2563EB',
+            slateInk: '#52525B',
+          },
+          boxShadow: {
+            tactile: '4px 4px 0px #18181B',
+            'tactile-lg': '6px 6px 0px #18181B',
+            'tactile-sm': '2px 2px 0px #18181B',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* ==========================================================================
+       mainkejab.my — Portal Lobi Utama (Daylight Paper & Tactile Cards)
+       ========================================================================== */
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #F6F4EF;
+      background-image:
+        radial-gradient(#D5CFC1 1px, transparent 1px),
+        radial-gradient(#E5DFD2 1px, #F6F4EF 1px);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+      color: #18181B;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    .card-tactile {
+      border: 2px solid #18181B;
+      box-shadow: 4px 4px 0px #18181B;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .card-tactile:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 6px 6px 0px #18181B;
+    }
+
+    .btn-tactile {
+      border: 2px solid #18181B;
+      box-shadow: 3px 3px 0px #18181B;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+    }
+
+    .btn-tactile:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px #18181B;
+    }
+  </style>
+</head>
+<body class="flex flex-col justify-between antialiased selection:bg-coral selection:text-white">
+
+  <!-- =========================================================================
+       HEADER PORTAL UTAMA
+       ========================================================================= -->
+  <header class="w-full max-w-2xl mx-auto px-4 pt-6 pb-3">
+    <div class="flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <!-- Logo Rasmi mainkejab.my (Custom SVG) -->
+        <div class="w-12 h-12 rounded-2xl bg-ink border-2 border-ink shadow-tactile-sm flex items-center justify-center shrink-0 relative overflow-hidden">
+          <svg class="w-8 h-8" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo mainkejab.my">
+            <!-- Bintang Kilat (TAP KILAT) & Laluan Bersambung (SAMBUNG JE) -->
+            <path d="M6 10H15V26H25" stroke="#FF5A36" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="6" cy="10" r="3" fill="#FCD34D"/>
+            <circle cx="25" cy="26" r="3" fill="#10B981"/>
+            <path d="M24.5 6L19.5 14.5H24L22.5 21L29 12.5H24.5L24.5 6Z" fill="#FCD34D" stroke="#18181B" stroke-width="1.2" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-ink leading-none">
+              mainkejab<span class="text-coral">.my</span>
+            </h1>
+            <span class="px-2 py-0.5 rounded-full bg-mint/20 border border-mint text-[10px] font-extrabold uppercase tracking-wider text-emerald-900">
+              2 Game Live
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-slateInk font-medium mt-1">
+            Koleksi mini-game pantas untuk rehat sekejap &bull; Terus main di pelayar.
+          </p>
+        </div>
+      </div>
+
+      <!-- Lencana Bendera Malaysia di Header -->
+      <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white border-2 border-ink shadow-tactile-sm shrink-0" title="Buatan Malaysia">
+        <svg class="w-6 h-4 rounded-[2px] border border-ink/20 shrink-0" viewBox="0 0 28 16" xmlns="http://www.w3.org/2000/svg" aria-label="Bendera Malaysia">
+          <rect width="28" height="16" fill="#FFFFFF"/>
+          <rect y="0" width="28" height="1.14" fill="#CC0001"/>
+          <rect y="2.28" width="28" height="1.14" fill="#CC0001"/>
+          <rect y="4.57" width="28" height="1.14" fill="#CC0001"/>
+          <rect y="6.85" width="28" height="1.14" fill="#CC0001"/>
+          <rect y="9.14" width="28" height="1.14" fill="#CC0001"/>
+          <rect y="11.42" width="28" height="1.14" fill="#CC0001"/>
+          <rect y="13.71" width="28" height="1.14" fill="#CC0001"/>
+          <rect width="14" height="9.14" fill="#010066"/>
+          <circle cx="6.2" cy="4.57" r="2.7" fill="#FFCC00"/>
+          <circle cx="7.0" cy="4.57" r="2.2" fill="#010066"/>
+          <polygon points="9.8,2.1 10.3,3.7 11.9,3.2 10.9,4.5 12.1,5.6 10.5,5.5 10.6,7.1 9.6,5.8 8.6,7.1 8.7,5.5 7.1,5.6 8.3,4.5 7.3,3.2 8.9,3.7" fill="#FFCC00"/>
+        </svg>
+        <span class="text-[11px] font-display font-extrabold text-ink">MY</span>
+      </div>
+    </div>
+
+    <!-- Bar Sambutan Profil Jika Pemain Pernah Daftar -->
+    <div id="portal-welcome-bar" class="hidden mt-4 p-3 rounded-2xl bg-white border-2 border-ink shadow-tactile-sm flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="w-2.5 h-2.5 rounded-full bg-mint shrink-0"></span>
+        <p id="portal-welcome-text" class="text-xs sm:text-sm font-bold text-ink truncate"></p>
+      </div>
+      <span class="text-[10px] font-mono font-extrabold px-2 py-0.5 rounded-md bg-cream border border-ink/20 text-ink shrink-0">
+        SEDIA MAIN
+      </span>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       SENARAI KARTU PERMAINAN (TAP KILAT & SAMBUNG JE)
+       ========================================================================= -->
+  <main class="w-full max-w-2xl mx-auto px-4 py-3 flex-1 flex flex-col justify-center">
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="font-display text-sm font-extrabold uppercase tracking-wider text-ink">
+        Pilih Permainan
+      </h2>
+      <span class="text-[11px] font-semibold text-slateInk">Setiap game ada papan skor tersendiri</span>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+      <!-- KAD GAME 1: TAP KILAT -->
+      <article class="rounded-3xl bg-white p-5 flex flex-col justify-between gap-5 card-tactile">
+        <div class="space-y-3.5">
+          <div class="flex items-start justify-between gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-amber-300 border-2 border-ink shadow-tactile-sm flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6 text-ink" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+            </div>
+            <div class="flex flex-wrap justify-end gap-1.5">
+              <span class="px-2.5 py-1 rounded-full bg-amber-100 border border-amber-400 text-[10px] font-extrabold uppercase tracking-wider text-amber-950">
+                Refleks &amp; Pantas
+              </span>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="font-display text-2xl font-extrabold text-ink tracking-tight">
+              TAP KILAT
+            </h3>
+            <p class="text-xs sm:text-sm text-slateInk font-medium mt-1.5 leading-relaxed">
+              Uji kelajuan tindak balas jari anda dalam masa singkat. Ketik sasaran secepat kilat dan kejar rekod terpantas!
+            </p>
+          </div>
+
+          <div class="flex items-center gap-2 text-[11px] font-bold text-slateInk pt-1">
+            <span class="px-2 py-0.5 rounded-lg bg-paper border border-ink/15 text-ink">⚡ Aksi Pantas</span>
+            <span class="px-2 py-0.5 rounded-lg bg-paper border border-ink/15 text-ink">🏆 Rekod Masa</span>
+          </div>
+        </div>
+
+        <a href="./tap-kilat.html"
+          class="w-full py-3.5 px-4 rounded-2xl bg-amber-300 hover:bg-amber-400 text-ink font-display font-extrabold text-sm tracking-tight btn-tactile flex items-center justify-center gap-2">
+          <span>Main TAP KILAT</span>
+          <span>&rarr;</span>
+        </a>
+      </article>
+
+      <!-- KAD GAME 2: SAMBUNG JE -->
+      <article class="rounded-3xl bg-white p-5 flex flex-col justify-between gap-5 card-tactile relative">
+        <div class="space-y-3.5">
+          <div class="flex items-start justify-between gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-coral border-2 border-ink shadow-tactile-sm flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h6v10h10M4 7a2 2 0 100-4 2 2 0 000 4zm16 10a2 2 0 100 4 2 2 0 000-4z" />
+              </svg>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="px-2 py-1 rounded-full bg-coral text-white border border-ink text-[10px] font-extrabold uppercase tracking-wider">
+                BARU
+              </span>
+              <span class="px-2.5 py-1 rounded-full bg-cream border border-ink/20 text-[10px] font-extrabold uppercase tracking-wider text-ink">
+                Teka-Teki
+              </span>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="font-display text-2xl font-extrabold text-ink tracking-tight">
+              SAMBUNG JE
+            </h3>
+            <p class="text-xs sm:text-sm text-slateInk font-medium mt-1.5 leading-relaxed">
+              Sambung nombor mengikut urutan dan penuhkan 100% petak dalam satu garisan berterusan sebelum masa tamat!
+            </p>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 text-[11px] font-bold text-slateInk pt-1">
+            <div class="flex items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-lg bg-paper border border-ink/15 text-ink">🧩 6 Tahap</span>
+              <span class="px-2 py-0.5 rounded-lg bg-paper border border-ink/15 text-ink">⏱️ 45s–120s</span>
+            </div>
+            <span id="sj-personal-badge" class="hidden font-mono text-[11px] font-extrabold text-coral"></span>
+          </div>
+        </div>
+
+        <a href="./sambung-je.html"
+          class="w-full py-3.5 px-4 rounded-2xl bg-coral hover:bg-coralDark text-white font-display font-extrabold text-sm tracking-tight btn-tactile flex items-center justify-center gap-2">
+          <span>Main SAMBUNG JE</span>
+          <span>&rarr;</span>
+        </a>
+      </article>
+
+    </div>
+  </main>
+
+  <!-- =========================================================================
+       FOOTER PORTAL
+       ========================================================================= -->
+  <footer class="w-full max-w-2xl mx-auto px-4 py-5 text-center space-y-2.5">
+    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border-2 border-ink shadow-tactile-sm">
+      <!-- Bendera Malaysia (Jalur Gemilang SVG) -->
+      <svg class="w-6 h-3.5 rounded-[2px] border border-ink/20 shrink-0" viewBox="0 0 28 16" xmlns="http://www.w3.org/2000/svg" aria-label="Bendera Malaysia">
+        <rect width="28" height="16" fill="#FFFFFF"/>
+        <rect y="0" width="28" height="1.14" fill="#CC0001"/>
+        <rect y="2.28" width="28" height="1.14" fill="#CC0001"/>
+        <rect y="4.57" width="28" height="1.14" fill="#CC0001"/>
+        <rect y="6.85" width="28" height="1.14" fill="#CC0001"/>
+        <rect y="9.14" width="28" height="1.14" fill="#CC0001"/>
+        <rect y="11.42" width="28" height="1.14" fill="#CC0001"/>
+        <rect y="13.71" width="28" height="1.14" fill="#CC0001"/>
+        <rect width="14" height="9.14" fill="#010066"/>
+        <circle cx="6.2" cy="4.57" r="2.7" fill="#FFCC00"/>
+        <circle cx="7.0" cy="4.57" r="2.2" fill="#010066"/>
+        <polygon points="9.8,2.1 10.3,3.7 11.9,3.2 10.9,4.5 12.1,5.6 10.5,5.5 10.6,7.1 9.6,5.8 8.6,7.1 8.7,5.5 7.1,5.6 8.3,4.5 7.3,3.2 8.9,3.7" fill="#FFCC00"/>
+      </svg>
+      <span class="text-xs font-display font-extrabold text-ink tracking-tight">
+        Made in Puchong
+      </span>
+    </div>
+
+    <p class="text-[11px] text-slateInk">
+      <strong class="text-ink">mainkejab.my</strong> &bull; Tak perlu pasang aplikasi &bull; Mesra telefon pintar.
+    </p>
+  </footer>
+
+  <script>
+    /**
+     * Papar ringkasan profil & kemajuan SAMBUNG JE secara baca-sahaja di portal
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const profileRaw = localStorage.getItem('sambungje_profile_v1');
+        if (profileRaw) {
+          const profile = JSON.parse(profileRaw);
+          if (profile && profile.name) {
+            const bar = document.getElementById('portal-welcome-bar');
+            const text = document.getElementById('portal-welcome-text');
+            text.textContent = `Selamat kembali, ${profile.name} (${profile.state || 'Malaysia'})!`;
+            bar.classList.remove('hidden');
+
+            const sbRaw = localStorage.getItem('sambungje_isolated_scoreboard_v1');
+            if (sbRaw && profile.playerId) {
+              const entries = JSON.parse(sbRaw);
+              const me = Array.isArray(entries) ? entries.find(e => e.id === profile.playerId) : null;
+              if (me && me.stageScores) {
+                const clearedCount = Object.keys(me.stageScores).length;
+                if (clearedCount > 0) {
+                  const badge = document.getElementById('sj-personal-badge');
+                  badge.textContent = `${clearedCount}/6 Tahap ✓`;
+                  badge.classList.remove('hidden');
+                }
+              }
+            }
+          }
+        }
+      } catch (_) {}
+    });
+  </script>
+</body>
+</html>
