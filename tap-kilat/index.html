@@ -3,537 +3,1185 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>TAP KILAT: Cabaran 20 Saat — MainKejap.my</title>
+  <title>mainkejab.my — TAP KILAT: Cabaran 20 Saat</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Orbitron:wght@700;800;900&display=swap" rel="stylesheet" />
+
   <style>
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    :root {
+      color-scheme: dark;
+      --bg-obsidian: #070b14;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
     body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-obsidian);
+      background-image:
+        radial-gradient(circle at 20% 10%, rgba(6, 182, 212, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 80% 90%, rgba(245, 158, 11, 0.1) 0%, transparent 45%);
+      color: #f8fafc;
       margin: 0;
-      min-height: 100dvh;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-      background: radial-gradient(circle at top, #172554, #090d16 70%);
-      color: #f8fafc;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
+      min-height: 100vh;
     }
-    .app {
-      width: 100%;
-      max-width: 440px;
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      border-radius: 20px;
-      padding: 18px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+
+    .font-cyber {
+      font-family: 'Orbitron', sans-serif;
     }
-    .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 12px;
+
+    /* Gaya Pad Grid 3x3 Asal TAP KILAT */
+    .game-pad {
+      position: relative;
+      user-select: none;
+      -webkit-user-select: none;
+      background: linear-gradient(145deg, #111827, #0b1120);
+      border: 2px solid rgba(51, 65, 85, 0.75);
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.6), 0 4px 10px rgba(0, 0, 0, 0.35);
+      transition: transform 0.07s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.1s ease, box-shadow 0.1s ease, background 0.1s ease;
+      overflow: hidden;
     }
-    .brand {
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      color: #38bdf8;
-      font-size: 15px;
+
+    .game-pad:active {
+      transform: scale(0.93);
     }
-    .pill {
-      background: #1e293b;
-      border: 1px solid #334155;
-      color: #e2e8f0;
-      padding: 6px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
+
+    .pad-cyan {
+      background: radial-gradient(circle at center, rgba(6, 182, 212, 0.42) 0%, rgba(8, 51, 68, 0.9) 85%);
+      border-color: #22d3ee;
+      box-shadow: 0 0 22px rgba(34, 211, 238, 0.55), inset 0 0 14px rgba(34, 211, 238, 0.45);
+      animation: popIn 0.12s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
-    .hud {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
+
+    .pad-gold {
+      background: radial-gradient(circle at center, rgba(251, 191, 36, 0.52) 0%, rgba(120, 53, 15, 0.92) 85%);
+      border-color: #fbbf24;
+      box-shadow: 0 0 26px rgba(251, 191, 36, 0.7), inset 0 0 16px rgba(253, 224, 71, 0.55);
+      animation: popInGold 0.14s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
-    .hud-box {
-      background: #0f172a;
-      border: 1px solid #1e293b;
-      border-radius: 12px;
-      padding: 8px;
-      text-align: center;
+
+    .pad-trap {
+      background: radial-gradient(circle at center, rgba(244, 63, 94, 0.48) 0%, rgba(136, 19, 55, 0.92) 85%);
+      border-color: #fb7185;
+      box-shadow: 0 0 22px rgba(244, 63, 94, 0.6), inset 0 0 14px rgba(251, 113, 133, 0.45);
+      animation: popIn 0.12s ease-out;
     }
-    .hud-label { font-size: 11px; color: #94a3b8; }
-    .hud-val { font-size: 18px; font-weight: 800; margin-top: 2px; }
-    .arena-wrap { position: relative; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      aspect-ratio: 1 / 1;
+
+    @keyframes popIn {
+      0% { transform: scale(0.84); }
+      100% { transform: scale(1); }
     }
-    .tile {
-      border-radius: 16px;
-      background: #1e293b;
-      border: 2px solid #334155;
-      font-size: 20px;
-      font-weight: 800;
-      color: #f8fafc;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: transform 0.06s ease, background 0.1s ease;
+
+    @keyframes popInGold {
+      0% { transform: scale(0.8) rotate(-3deg); }
+      60% { transform: scale(1.04) rotate(2deg); }
+      100% { transform: scale(1) rotate(0deg); }
     }
-    .tile:active { transform: scale(0.95); }
-    .tile.target {
-      background: #0284c7;
-      border-color: #7dd3fc;
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.55);
+
+    @keyframes screenShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
     }
-    .tile.bonus {
-      background: #d97706;
-      border-color: #fde68a;
-      box-shadow: 0 0 18px rgba(251, 191, 36, 0.65);
+
+    .shake-it {
+      animation: screenShake 0.25s ease-in-out;
     }
-    .tile.trap {
-      background: #be123c;
-      border-color: #fda4af;
+
+    @keyframes floatUpFade {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(0.85);
+      }
+      40% {
+        opacity: 1;
+        transform: translate(-50%, -22px) scale(1.1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -44px) scale(0.95);
+      }
     }
-    .overlay {
+
+    .floating-score {
       position: absolute;
-      inset: 0;
-      background: rgba(9, 13, 22, 0.95);
-      border-radius: 16px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 10px;
-      z-index: 5;
+      left: 50%;
+      top: 40%;
+      pointer-events: none;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      z-index: 30;
+      animation: floatUpFade 0.55s ease-out forwards;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+      white-space: nowrap;
     }
-    .hidden { display: none !important; }
-    h1 { margin: 0; font-size: 22px; text-align: center; color: #f8fafc; }
-    .sub { margin: 0; font-size: 13px; color: #94a3b8; text-align: center; line-height: 1.4; }
-    .form-group { display: flex; flex-direction: column; gap: 6px; }
-    label { font-size: 12px; color: #cbd5e1; font-weight: 600; }
-    input, select {
+
+    .pad-timer-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 4px;
       width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid #475569;
-      background: #0f172a;
-      color: #f8fafc;
-      font-size: 14px;
-    }
-    .btn-primary {
-      width: 100%;
-      padding: 13px;
-      border: none;
-      border-radius: 12px;
-      background: #22c55e;
-      color: #052e16;
-      font-weight: 800;
-      font-size: 15px;
-      cursor: pointer;
-    }
-    .btn-sec {
-      width: 100%;
-      padding: 10px;
-      border-radius: 10px;
-      border: 1px solid #334155;
-      background: #1e293b;
-      color: #f8fafc;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .board {
-      margin-top: 14px;
-      background: #0f172a;
-      border: 1px solid #1e293b;
-      border-radius: 14px;
-      padding: 12px;
-    }
-    .board-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-    .board-title { font-size: 13px; font-weight: 800; color: #38bdf8; }
-    .tabs { display: flex; gap: 6px; }
-    .tab {
-      padding: 4px 10px;
-      border-radius: 8px;
-      border: 1px solid #334155;
-      background: #1e293b;
-      color: #cbd5e1;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .tab.active { background: #38bdf8; color: #082f49; border-color: #38bdf8; }
-    .row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 7px 8px;
-      border-radius: 8px;
-      background: #1e293b;
-      margin-bottom: 6px;
-      font-size: 13px;
-    }
-    .row:last-child { margin-bottom: 0; }
-    .rank { font-weight: 800; color: #fbbf24; margin-right: 8px; }
-    .pts { font-weight: 800; color: #4ade80; }
-    .toast {
-      margin-top: 8px;
-      text-align: center;
-      font-size: 12px;
-      color: #fde047;
-      min-height: 16px;
+      transform-origin: left;
     }
   </style>
 </head>
-<body>
-  <div class="app">
-    <div class="top-bar">
-      <div class="brand">TAP KILAT • 20s</div>
-      <button class="pill" id="btnProfileToggle" type="button">Profil</button>
-    </div>
-
-    <div class="hud">
-      <div class="hud-box">
-        <div class="hud-label">MASA</div>
-        <div class="hud-val" id="hudTime">20.0s</div>
-      </div>
-      <div class="hud-box">
-        <div class="hud-label">SKOR</div>
-        <div class="hud-val" id="hudScore">0</div>
-      </div>
-      <div class="hud-box">
-        <div class="hud-label">COMBO</div>
-        <div class="hud-val" id="hudCombo">x1</div>
-      </div>
-    </div>
-
-    <div class="arena-wrap">
-      <div class="grid" id="grid"></div>
-
-      <div class="overlay" id="startScreen">
-        <h1>TAP KILAT</h1>
-        <p class="sub">Tekan sasaran <b>Biru</b> &amp; <b>Emas</b> (+1.5s). Elak <b>Merah</b> (-20)!</p>
-        <div class="form-group">
-          <label for="playerName">Nama Panggilan</label>
-          <input id="playerName" type="text" maxlength="18" placeholder="Contoh: Abang Kilat" />
+<body class="text-slate-100 antialiased">
+  <div class="min-h-screen w-full flex flex-col items-center px-3 sm:px-5 py-3 sm:py-5">
+    <!-- Top Bar: Brand + View Switcher (Game / Scoreboard) + Audio -->
+    <header class="w-full max-w-lg flex items-center justify-between gap-2 mb-3 sm:mb-4">
+      <button
+        id="brandHomeBtn"
+        type="button"
+        class="flex items-center gap-2 text-left rounded-xl p-1 -ml-1 hover:bg-white/5 transition"
+      >
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shadow-[0_0_12px_rgba(34,211,238,0.5)]">
+          <svg class="w-4 h-4 text-slate-950" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+          </svg>
         </div>
-        <div class="form-group">
-          <label for="playerState">Negeri</label>
-          <select id="playerState">
-            <option value="">-- Pilih Negeri --</option>
-            <option>Johor</option>
-            <option>Kedah</option>
-            <option>Kelantan</option>
-            <option>Melaka</option>
-            <option>Negeri Sembilan</option>
-            <option>Pahang</option>
-            <option>Perak</option>
-            <option>Perlis</option>
-            <option>Pulau Pinang</option>
-            <option>Sabah</option>
-            <option>Sarawak</option>
-            <option>Selangor</option>
-            <option>Terengganu</option>
-            <option>W.P. Kuala Lumpur</option>
-            <option>W.P. Labuan</option>
-            <option>W.P. Putrajaya</option>
-          </select>
+        <div>
+          <div class="font-cyber text-sm sm:text-base font-black tracking-wider bg-gradient-to-r from-cyan-300 via-sky-300 to-amber-300 bg-clip-text text-transparent leading-none">
+            TAP KILAT <span class="text-[10px] font-sans font-extrabold px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/30 align-middle">v1.1</span>
+          </div>
+          <div class="text-[10px] text-slate-400 font-semibold tracking-wider mt-0.5">
+            mainkejab.my
+          </div>
         </div>
-        <button class="btn-primary" id="btnStart" type="button">MULA MAIN (20 SAAT)</button>
+      </button>
+
+      <div class="flex items-center gap-1.5">
+        <nav aria-label="Navigasi utama" class="flex items-center bg-slate-900/90 border border-slate-800 p-1 rounded-xl">
+          <button
+            id="navGameBtn"
+            type="button"
+            class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-cyan-400 text-slate-950 shadow"
+          >
+            Main Game
+          </button>
+          <button
+            id="navScoreboardBtn"
+            type="button"
+            class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition flex items-center gap-1"
+          >
+            <span>🏆 Scoreboard</span>
+            <span id="scoreCountBadge" class="px-1.5 py-0.2 text-[10px] font-cyber rounded-full bg-slate-800 text-amber-300 border border-slate-700">
+              0
+            </span>
+          </button>
+        </nav>
+
+        <button
+          id="btn-sound"
+          type="button"
+          aria-label="Tukar Bunyi"
+          class="p-2 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-cyan-400/50 text-slate-200 transition active:scale-95"
+        >
+          <svg id="icon-sound-on" class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+          </svg>
+          <svg id="icon-sound-off" class="w-4 h-4 text-rose-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" />
+          </svg>
+        </button>
       </div>
+    </header>
 
-      <div class="overlay hidden" id="endScreen">
-        <h1 id="endTitle">TAMAT MASA!</h1>
-        <p class="sub" id="endSummary"></p>
-        <button class="btn-primary" id="btnReplay" type="button">MAIN SEMULA</button>
-        <button class="btn-sec" id="btnShare" type="button">SALIN TEKS KONGSI SKOR</button>
-      </div>
-    </div>
+    <!-- ========================================================= -->
+    <!-- VIEW 1: HOMEPAGE GAME ASAL TAP KILAT                      -->
+    <!-- ========================================================= -->
+    <main id="gameView" class="w-full max-w-lg flex flex-col gap-2.5">
+      <!-- HUD: Masa, Skor, Combo & Bar Kemajuan -->
+      <section class="w-full space-y-1.5">
+        <div class="grid grid-cols-3 gap-2">
+          <div id="timer-card" class="bg-slate-900/90 border border-slate-800 rounded-2xl p-2 text-center transition-colors">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Masa</div>
+            <div id="hud-time" class="font-cyber text-lg sm:text-2xl font-black text-white">20.0s</div>
+          </div>
 
-    <div class="toast" id="toast"></div>
+          <div class="bg-slate-900/90 border border-cyan-500/30 rounded-2xl p-2 text-center shadow-[0_0_15px_rgba(6,182,212,0.1)]">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Skor</div>
+            <div id="hud-score" class="font-cyber text-lg sm:text-2xl font-black text-cyan-400">0</div>
+          </div>
 
-    <div class="board">
-      <div class="board-head">
-        <div class="board-title">PAPAN PENDAHULU</div>
-        <div class="tabs">
-          <button class="tab active" id="tabPlayers" type="button">Pemain</button>
-          <button class="tab" id="tabStates" type="button">Negeri</button>
+          <div id="combo-card" class="bg-slate-900/90 border border-slate-800 rounded-2xl p-2 text-center transition-all">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Combo</div>
+            <div id="hud-combo" class="font-cyber text-lg sm:text-2xl font-black text-slate-300">x1</div>
+          </div>
         </div>
+
+        <div class="w-full bg-slate-900/90 h-1.5 rounded-full overflow-hidden border border-slate-800/90 p-0.5">
+          <div id="combo-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-cyan-400 via-emerald-400 to-amber-400 transition-all duration-150"></div>
+        </div>
+      </section>
+
+      <!-- Arena Grid 3x3 + Overlays -->
+      <section id="arena-container" class="relative w-full">
+        <!-- 3x3 Interactive Pad Grid -->
+        <div id="pad-grid" class="w-full aspect-square max-w-[440px] mx-auto grid grid-cols-3 grid-rows-3 gap-2.5 sm:gap-3.5 p-2.5 sm:p-3.5 rounded-3xl bg-slate-900/75 border border-slate-800/90 shadow-2xl">
+          <!-- 9 Pads dijana oleh JS -->
+        </div>
+
+        <!-- OVERLAY: SKRIN MULA (Borang Nama, Negeri & Threads Username) -->
+        <div id="overlay-start" class="absolute inset-0 bg-slate-950/95 backdrop-blur-md rounded-3xl border border-slate-800 flex flex-col items-center justify-center p-4 sm:p-5 text-center z-20 overflow-y-auto">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-[10px] font-bold uppercase tracking-wider mb-1">
+            ⚡ Cabaran Refleks Malaysia
+          </div>
+
+          <h1 class="font-cyber text-lg sm:text-2xl font-black text-white mb-2 tracking-wide">
+            TAP SECEPAT KILAT!
+          </h1>
+
+          <!-- Panduan 3 Sasaran Asal -->
+          <div class="w-full max-w-[320px] grid grid-cols-3 gap-1.5 mb-3 text-center">
+            <div class="bg-slate-900/90 border border-cyan-500/40 rounded-xl py-1.5 px-1">
+              <div class="text-sm leading-none mb-0.5">⚡</div>
+              <div class="text-[10px] font-bold text-cyan-300">+10 Combo</div>
+            </div>
+            <div class="bg-slate-900/90 border border-amber-500/50 rounded-xl py-1.5 px-1">
+              <div class="text-sm leading-none mb-0.5">🌟</div>
+              <div class="text-[10px] font-bold text-amber-300">+30 & +1.5s</div>
+            </div>
+            <div class="bg-slate-900/90 border border-rose-500/40 rounded-xl py-1.5 px-1">
+              <div class="text-sm leading-none mb-0.5">💣</div>
+              <div class="text-[10px] font-bold text-rose-400">-20 Elak</div>
+            </div>
+          </div>
+
+          <!-- Borang Profil Pemain -->
+          <form id="player-profile-form" class="w-full max-w-[320px] bg-slate-900/95 border border-cyan-500/35 rounded-2xl p-3 mb-2.5 text-left space-y-2 shadow-[0_0_15px_rgba(6,182,212,0.12)]" novalidate>
+            <div>
+              <label for="input-player-name" class="block text-[10px] font-bold uppercase tracking-wider text-cyan-300 mb-1">
+                Nama Panggilan Pemain
+              </label>
+              <input
+                id="input-player-name"
+                type="text"
+                maxlength="20"
+                placeholder="Contoh: Aiman / Siti"
+                autocomplete="off"
+                class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-cyan-400 focus:outline-none text-xs sm:text-sm font-semibold text-white placeholder-slate-500"
+              />
+            </div>
+
+            <div>
+              <label for="select-player-state" class="block text-[10px] font-bold uppercase tracking-wider text-amber-300 mb-1">
+                Wakil Negeri
+              </label>
+              <select
+                id="select-player-state"
+                class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none text-xs sm:text-sm font-semibold text-white"
+              >
+                <option value="Selangor">Selangor</option>
+                <option value="Kuala Lumpur">W.P. Kuala Lumpur</option>
+                <option value="Johor">Johor</option>
+                <option value="Pulau Pinang">Pulau Pinang</option>
+                <option value="Perak">Perak</option>
+                <option value="Kedah">Kedah</option>
+                <option value="Kelantan">Kelantan</option>
+                <option value="Terengganu">Terengganu</option>
+                <option value="Pahang">Pahang</option>
+                <option value="Negeri Sembilan">Negeri Sembilan</option>
+                <option value="Melaka">Melaka</option>
+                <option value="Sabah">Sabah</option>
+                <option value="Sarawak">Sarawak</option>
+                <option value="Perlis">Perlis</option>
+                <option value="Putrajaya">W.P. Putrajaya</option>
+                <option value="Labuan">W.P. Labuan</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="input-threads-username" class="block text-[10px] font-bold uppercase tracking-wider text-emerald-300 mb-1">
+                Threads Username
+              </label>
+              <div class="relative flex items-center">
+                <span class="pointer-events-none absolute left-3 text-xs sm:text-sm font-bold text-emerald-400">@</span>
+                <input
+                  id="input-threads-username"
+                  type="text"
+                  maxlength="32"
+                  placeholder="usernameanda"
+                  autocomplete="off"
+                  class="w-full pl-7 pr-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none text-xs sm:text-sm font-semibold text-white placeholder-slate-500"
+                />
+              </div>
+            </div>
+
+            <button
+              id="btn-start"
+              type="submit"
+              class="w-full mt-1 py-2.5 px-4 rounded-xl font-cyber font-black text-xs sm:text-sm tracking-wider text-slate-950 bg-gradient-to-r from-cyan-400 via-sky-400 to-emerald-400 hover:brightness-110 shadow-[0_0_20px_rgba(34,211,238,0.45)] active:scale-95 transition cursor-pointer"
+            >
+              MULA MAIN (20 SAAT)
+            </button>
+          </form>
+
+          <button
+            id="btn-start-leaderboard"
+            type="button"
+            class="w-full max-w-[320px] py-2 px-4 rounded-xl font-bold text-[11px] text-amber-300 bg-slate-900/90 hover:bg-slate-800 border border-amber-500/35 flex items-center justify-center gap-1.5 active:scale-95 transition"
+          >
+            <span>🏆</span>
+            <span>BUKA HALAMAN SCOREBOARD</span>
+          </button>
+        </div>
+
+        <!-- OVERLAY: SKRIN TAMAT (GAME OVER) -->
+        <div id="overlay-gameover" class="hidden absolute inset-0 bg-slate-950/95 backdrop-blur-md rounded-3xl border border-slate-800 flex flex-col items-center justify-center p-4 text-center z-20 overflow-y-auto">
+          <div id="new-record-pill" class="hidden px-3 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[10px] font-extrabold tracking-wide mb-1 animate-bounce">
+            🏆 REKOD PERIBADI BARU!
+          </div>
+
+          <div id="go-player-badge" class="text-[11px] font-bold text-cyan-300 mb-0.5">
+            Pemain • Selangor • @username
+          </div>
+          <h2 id="go-rank" class="font-cyber text-lg sm:text-xl font-black bg-gradient-to-r from-amber-300 via-cyan-300 to-emerald-300 bg-clip-text text-transparent mb-2">
+            REFLEKS KILAT
+          </h2>
+
+          <div class="w-full max-w-[300px] bg-slate-900/95 border border-slate-800 rounded-2xl p-3 mb-3">
+            <div class="text-[10px] uppercase tracking-widest text-slate-400">Skor Akhir</div>
+            <div id="go-score" class="font-cyber text-3xl sm:text-4xl font-black text-cyan-400 my-0.5">0</div>
+
+            <div class="grid grid-cols-3 gap-1.5 pt-2 mt-1.5 border-t border-slate-800/90 text-xs">
+              <div>
+                <div class="text-[9px] text-slate-400 uppercase">Rekod</div>
+                <div id="go-highscore" class="font-cyber font-bold text-amber-400">0</div>
+              </div>
+              <div>
+                <div class="text-[9px] text-slate-400 uppercase">Max Combo</div>
+                <div id="go-combo" class="font-cyber font-bold text-emerald-400">x1</div>
+              </div>
+              <div>
+                <div class="text-[9px] text-slate-400 uppercase">Ketepatan</div>
+                <div id="go-accuracy" class="font-cyber font-bold text-sky-300">0%</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="w-full max-w-[300px] flex flex-col gap-1.5">
+            <button
+              id="btn-restart"
+              type="button"
+              class="w-full py-2.5 px-5 rounded-xl font-cyber font-black text-xs sm:text-sm tracking-wider text-slate-950 bg-gradient-to-r from-cyan-400 to-emerald-400 hover:brightness-110 shadow-[0_0_20px_rgba(34,211,238,0.45)] active:scale-95 transition"
+            >
+              MAIN SEMULA
+            </button>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button
+                id="btn-go-leaderboard"
+                type="button"
+                class="py-2 px-3 rounded-xl font-bold text-[11px] text-amber-300 bg-slate-900 hover:bg-slate-800 border border-amber-500/40 flex items-center justify-center gap-1 active:scale-95 transition"
+              >
+                <span>🏆</span>
+                <span>SCOREBOARD</span>
+              </button>
+              <button
+                id="btn-share"
+                type="button"
+                class="py-2 px-3 rounded-xl font-bold text-[11px] text-slate-100 bg-slate-800 hover:bg-slate-700 border border-slate-600/80 flex items-center justify-center gap-1 active:scale-95 transition"
+              >
+                <span>📤</span>
+                <span>KONGSI</span>
+              </button>
+            </div>
+            <button id="btn-back-profile" type="button" class="text-[11px] text-slate-400 hover:text-cyan-300 underline pt-0.5">
+              Tukar Nama / Negeri / Threads
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <p class="text-center text-[11px] text-slate-400 mt-1">
+        Tip: Kekalkan <span class="text-emerald-400 font-semibold">Combo x4</span> & sambar bintang emas 🌟 untuk masa tambahan +1.5s!
+      </p>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 2: HALAMAN SCOREBOARD BERASINGAN (TANPA RESET)       -->
+    <!-- ========================================================= -->
+    <section id="scoreboardView" class="hidden w-full max-w-2xl">
+      <div class="bg-slate-900/90 backdrop-blur-md border border-slate-800 rounded-3xl p-4 sm:p-6 shadow-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-400/30">
+              🏆 Papan Pendahulu Rasmi
+            </span>
+            <h2 class="font-cyber text-lg sm:text-2xl font-black text-white mt-1">
+              SCOREBOARD TAP KILAT
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">
+              Skor disimpan untuk tatapan semua pemain beserta Negeri & Threads username.
+            </p>
+          </div>
+
+          <button
+            id="backToGameBtn"
+            type="button"
+            class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 font-cyber font-black text-xs transition active:scale-95"
+          >
+            + MAIN GAME
+          </button>
+        </div>
+
+        <!-- Tab Penapis: Semua Pemain vs Top Negeri -->
+        <div class="grid grid-cols-2 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800 mb-3">
+          <button
+            id="tab-players"
+            type="button"
+            class="py-2 rounded-lg text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 transition"
+          >
+            Semua Pemain
+          </button>
+          <button
+            id="tab-states"
+            type="button"
+            class="py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-slate-200 transition"
+          >
+            Top Negeri
+          </button>
+        </div>
+
+        <!-- Senarai Carta -->
+        <div id="leaderboard-list" class="space-y-2 max-h-[60vh] overflow-y-auto pr-1">
+          <!-- Dijana oleh JS -->
+        </div>
+
+        <p id="lb-status-text" class="text-[11px] text-slate-400 mt-3">
+          Menyambung carta langsung...
+        </p>
       </div>
-      <div id="boardList"></div>
-    </div>
+    </section>
+  </div>
+
+  <!-- Toast Notifikasi -->
+  <div id="toast" class="fixed top-14 left-1/2 -translate-x-1/2 bg-slate-900 border border-cyan-400/60 text-cyan-200 text-xs font-bold px-4 py-2 rounded-full shadow-xl opacity-0 pointer-events-none transition-opacity duration-300 z-50 text-center max-w-[90vw]">
+    Notifikasi
   </div>
 
   <script>
-    const PROFILE_KEY = "mainkejab_tk_profile_v1";
-    const SCORES_KEY = "mainkejab_tk_scores_v1";
-
-    const DEFAULT_SCORES = [
-      { name: "Zikri", state: "Selangor", score: 240 },
-      { name: "Kak Ina", state: "Johor", score: 210 },
-      { name: "Boy Penang", state: "Pulau Pinang", score: 185 },
-      { name: "Dayang", state: "Sarawak", score: 160 },
-      { name: "Aiman KL", state: "W.P. Kuala Lumpur", score: 140 }
-    ];
-
-    const gridEl = document.getElementById("grid");
-    const startScreen = document.getElementById("startScreen");
-    const endScreen = document.getElementById("endScreen");
-    const nameInput = document.getElementById("playerName");
-    const stateSelect = document.getElementById("playerState");
-    const hudTime = document.getElementById("hudTime");
-    const hudScore = document.getElementById("hudScore");
-    const hudCombo = document.getElementById("hudCombo");
-    const toastEl = document.getElementById("toast");
-    const boardList = document.getElementById("boardList");
-    const tabPlayers = document.getElementById("tabPlayers");
-    const tabStates = document.getElementById("tabStates");
-
-    let tiles = [];
-    let activeTab = "players";
-    let timerId = null;
-    let spawnId = null;
-    let timeLeft = 20;
-    let score = 0;
-    let combo = 0;
-    let lastShareText = "";
-
-    function loadProfile() {
-      try {
-        const p = JSON.parse(localStorage.getItem(PROFILE_KEY) || "{}");
-        if (p.name) nameInput.value = p.name;
-        if (p.state) stateSelect.value = p.state;
-      } catch (_) {}
-    }
-
-    function saveProfile(name, state) {
-      localStorage.setItem(PROFILE_KEY, JSON.stringify({ name, state }));
-    }
-
-    function getScores() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(SCORES_KEY) || "null");
-        return Array.isArray(saved) && saved.length ? saved : DEFAULT_SCORES.slice();
-      } catch (_) {
-        return DEFAULT_SCORES.slice();
+    /**
+     * ENJIN AUDIO SINTETIK (Web Audio API) — Asal TAP KILAT
+     */
+    class KilatAudio {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
       }
-    }
-
-    function saveScore(entry) {
-      const list = getScores();
-      list.push(entry);
-      list.sort((a, b) => b.score - a.score);
-      localStorage.setItem(SCORES_KEY, JSON.stringify(list.slice(0, 25)));
-    }
-
-    function renderBoard() {
-      boardList.innerHTML = "";
-      if (activeTab === "players") {
-        const top = getScores().slice(0, 8);
-        top.forEach((item, idx) => {
-          const div = document.createElement("div");
-          div.className = "row";
-          div.innerHTML = `<span><span class="rank">#${idx + 1}</span><b>${escapeHtml(item.name)}</b> <small style="color:#94a3b8">(${escapeHtml(item.state)})</small></span><span class="pts">${item.score}</span>`;
-          boardList.appendChild(div);
-        });
-      } else {
-        const map = new Map();
-        getScores().forEach((item) => {
-          map.set(item.state, (map.get(item.state) || 0) + item.score);
-        });
-        const sorted = Array.from(map.entries()).sort((a, b) => b[1] - a[1]).slice(0, 8);
-        sorted.forEach(([st, total], idx) => {
-          const div = document.createElement("div");
-          div.className = "row";
-          div.innerHTML = `<span><span class="rank">#${idx + 1}</span><b>${escapeHtml(st)}</b></span><span class="pts">${total} pts</span>`;
-          boardList.appendChild(div);
-        });
-      }
-    }
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-    }
-
-    function buildGrid() {
-      gridEl.innerHTML = "";
-      tiles = [];
-      for (let i = 0; i < 9; i++) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "tile";
-        btn.dataset.type = "empty";
-        btn.addEventListener("pointerdown", () => handleTap(i));
-        gridEl.appendChild(btn);
-        tiles.push(btn);
-      }
-    }
-
-    function clearTiles() {
-      tiles.forEach((t) => {
-        t.className = "tile";
-        t.dataset.type = "empty";
-        t.textContent = "";
-      });
-    }
-
-    function spawnRound() {
-      clearTiles();
-      const indices = [0,1,2,3,4,5,6,7,8].sort(() => Math.random() - 0.5);
-      const targetIdx = indices[0];
-      tiles[targetIdx].className = "tile target";
-      tiles[targetIdx].dataset.type = "target";
-      tiles[targetIdx].textContent = "TAP";
-
-      if (Math.random() < 0.35) {
-        const bonusIdx = indices[1];
-        tiles[bonusIdx].className = "tile bonus";
-        tiles[bonusIdx].dataset.type = "bonus";
-        tiles[bonusIdx].textContent = "+1.5s";
-      }
-
-      if (Math.random() < 0.55) {
-        const trapIdx = indices[2];
-        tiles[trapIdx].className = "tile trap";
-        tiles[trapIdx].dataset.type = "trap";
-        tiles[trapIdx].textContent = "X";
-      }
-    }
-
-    function getMult() {
-      if (combo >= 12) return 4;
-      if (combo >= 7) return 3;
-      if (combo >= 3) return 2;
-      return 1;
-    }
-
-    function updateHud() {
-      hudTime.textContent = `${Math.max(0, timeLeft).toFixed(1)}s`;
-      hudScore.textContent = String(score);
-      hudCombo.textContent = `x${getMult()}`;
-    }
-
-    function handleTap(idx) {
-      if (timeLeft <= 0) return;
-      const t = tiles[idx];
-      const type = t.dataset.type;
-
-      if (type === "target") {
-        combo += 1;
-        score += 10 * getMult();
-        spawnRound();
-      } else if (type === "bonus") {
-        combo += 1;
-        score += 30 * getMult();
-        timeLeft = Math.min(25, timeLeft + 1.5);
-        spawnRound();
-      } else if (type === "trap") {
-        combo = 0;
-        score = Math.max(0, score - 20);
-        spawnRound();
-      } else {
-        combo = 0;
-      }
-      updateHud();
-    }
-
-    function startGame() {
-      const name = nameInput.value.trim();
-      const state = stateSelect.value.trim();
-      if (!name || !state) {
-        toastEl.textContent = "Isi nama panggilan dan pilih negeri dulu ya.";
-        return;
-      }
-      toastEl.textContent = "";
-      saveProfile(name, state);
-
-      startScreen.classList.add("hidden");
-      endScreen.classList.add("hidden");
-
-      timeLeft = 20;
-      score = 0;
-      combo = 0;
-      updateHud();
-      spawnRound();
-
-      clearInterval(timerId);
-      clearInterval(spawnId);
-
-      const startedAt = performance.now();
-      timerId = setInterval(() => {
-        const elapsed = (performance.now() - startedAt) / 1000;
-        timeLeft = 20 - elapsed;
-        if (timeLeft <= 0) {
-          timeLeft = 0;
-          updateHud();
-          finishGame(name, state);
-        } else {
-          updateHud();
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
         }
-      }, 100);
-
-      spawnId = setInterval(() => {
-        if (timeLeft > 0) spawnRound();
-      }, 950);
-    }
-
-    function finishGame(name, state) {
-      clearInterval(timerId);
-      clearInterval(spawnId);
-      clearTiles();
-
-      saveScore({ name, state, score });
-      renderBoard();
-
-      document.getElementById("endSummary").textContent = `${name} (${state}) dapat ${score} mata!`;
-      lastShareText = `Aku (${name} - ${state}) dapat ${score} mata dalam TAP KILAT di mainkejab.my! Boleh lepas ke?`;
-      endScreen.classList.remove("hidden");
-    }
-
-    document.getElementById("btnStart").addEventListener("click", startGame);
-    document.getElementById("btnReplay").addEventListener("click", startGame);
-    document.getElementById("btnProfileToggle").addEventListener("click", () => {
-      endScreen.classList.add("hidden");
-      startScreen.classList.remove("hidden");
-    });
-
-    document.getElementById("btnShare").addEventListener("click", async () => {
-      if (!lastShareText) return;
-      try {
-        await navigator.clipboard.writeText(lastShareText);
-        toastEl.textContent = "Teks skor disalin! Boleh terus paste untuk share.";
-      } catch (_) {
-        toastEl.textContent = lastShareText;
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume();
+        }
       }
-    });
+      toggle() {
+        this.muted = !this.muted;
+        return this.muted;
+      }
+      tone(freq, type, duration, vol = 0.1, endFreq = null) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+          if (endFreq) {
+            osc.frequency.exponentialRampToValueAtTime(endFreq, this.ctx.currentTime + duration);
+          }
+          gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + duration);
+        } catch (e) {}
+      }
+      hitCyan(combo) {
+        const baseFreq = 420 + Math.min(combo, 12) * 35;
+        this.tone(baseFreq, "sine", 0.09, 0.11, baseFreq * 1.35);
+      }
+      hitGold() {
+        this.tone(784, "triangle", 0.12, 0.13, 1174);
+        setTimeout(() => this.tone(1318, "sine", 0.16, 0.11), 55);
+      }
+      hitTrap() {
+        this.tone(150, "sawtooth", 0.22, 0.13, 65);
+      }
+      missEmpty() {
+        this.tone(190, "triangle", 0.08, 0.07, 130);
+      }
+      tickUrgent() {
+        this.tone(880, "sine", 0.05, 0.06);
+      }
+      fanfareNewRecord() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, i) => {
+          setTimeout(() => this.tone(n, "triangle", 0.2, 0.12), i * 80);
+        });
+      }
+      roundEnd() {
+        this.tone(440, "sine", 0.18, 0.1, 330);
+      }
+    }
 
-    tabPlayers.addEventListener("click", () => {
-      activeTab = "players";
-      tabPlayers.classList.add("active");
-      tabStates.classList.remove("active");
-      renderBoard();
-    });
+    const audio = new KilatAudio();
 
-    tabStates.addEventListener("click", () => {
-      activeTab = "states";
-      tabStates.classList.add("active");
-      tabPlayers.classList.remove("active");
-      renderBoard();
-    });
+    (function () {
+      const STORAGE_KEY = "mainkejab_tap_kilat_original_scores_v1";
+      const API_ENDPOINT = "/api/scores";
+      const INITIAL_TIME = 20.0;
+      const GRID_SIZE = 9;
 
-    buildGrid();
-    loadProfile();
-    renderBoard();
+      const gameView = document.getElementById("gameView");
+      const scoreboardView = document.getElementById("scoreboardView");
+      const navGameBtn = document.getElementById("navGameBtn");
+      const navScoreboardBtn = document.getElementById("navScoreboardBtn");
+      const brandHomeBtn = document.getElementById("brandHomeBtn");
+      const scoreCountBadge = document.getElementById("scoreCountBadge");
+
+      const padGrid = document.getElementById("pad-grid");
+      const arenaContainer = document.getElementById("arena-container");
+      const hudTime = document.getElementById("hud-time");
+      const hudScore = document.getElementById("hud-score");
+      const hudCombo = document.getElementById("hud-combo");
+      const comboBar = document.getElementById("combo-bar");
+      const comboCard = document.getElementById("combo-card");
+      const timerCard = document.getElementById("timer-card");
+
+      const overlayStart = document.getElementById("overlay-start");
+      const overlayGameover = document.getElementById("overlay-gameover");
+      const profileForm = document.getElementById("player-profile-form");
+      const inputPlayerName = document.getElementById("input-player-name");
+      const selectPlayerState = document.getElementById("select-player-state");
+      const inputThreadsUsername = document.getElementById("input-threads-username");
+
+      let pads = [];
+      let padStates = Array(GRID_SIZE).fill(null);
+
+      let playerName = "";
+      let playerState = "Selangor";
+      let playerThreads = "";
+      let score = 0;
+      let highScore = 0;
+      let timeLeft = INITIAL_TIME;
+      let comboStreak = 0;
+      let maxComboMultiplier = 1;
+      let totalTaps = 0;
+      let accurateHits = 0;
+
+      let isPlaying = false;
+      let timerInterval = null;
+      let spawnTimeout = null;
+      let lastWholeSecond = 20;
+      let activeLeaderboardTab = "players";
+
+      let leaderboardEntries = [
+        { id: "seed-1", name: "HakimKL", state: "Kuala Lumpur", threads: "@hakimkl.my", score: 840, rank: "REFLEKS SUPERHUMAN 🔥" },
+        { id: "seed-2", name: "AinaJB", state: "Johor", threads: "@ainajb_", score: 720, rank: "REFLEKS SUPERHUMAN 🔥" },
+        { id: "seed-3", name: "FarisPenang", state: "Pulau Pinang", threads: "@farispenang", score: 610, rank: "JARI LAJU PRO 🚀" },
+        { id: "seed-4", name: "ZulShahAlam", state: "Selangor", threads: "@zulshahalam", score: 540, rank: "JARI LAJU PRO 🚀" },
+        { id: "seed-5", name: "DayangKch", state: "Sarawak", threads: "@dayangkch", score: 460, rank: "JARI LAJU PRO 🚀" }
+      ];
+
+      function normalizeThreads(raw) {
+        const cleaned = String(raw || "")
+          .trim()
+          .replace(/^@+/, "")
+          .replace(/\s+/g, "")
+          .replace(/[^a-zA-Z0-9._]/g, "");
+        return cleaned ? "@" + cleaned : "";
+      }
+
+      function escapeHTML(str) {
+        return String(str ?? "").replace(/[&<>"']/g, (m) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[m]));
+      }
+
+      function showToast(text) {
+        const toast = document.getElementById("toast");
+        toast.textContent = text;
+        toast.classList.remove("opacity-0");
+        setTimeout(() => {
+          toast.classList.add("opacity-0");
+        }, 2600);
+      }
+
+      function getRankTitle(finalScore) {
+        if (finalScore >= 950) return "DEWA TAP KILAT ⚡";
+        if (finalScore >= 650) return "REFLEKS SUPERHUMAN 🔥";
+        if (finalScore >= 400) return "JARI LAJU PRO 🚀";
+        if (finalScore >= 200) return "TANGAN PANTAS ✨";
+        return "JARI SIPUT SANTAI 🐌";
+      }
+
+      function loadLocalLeaderboard() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              leaderboardEntries = parsed;
+            }
+          }
+        } catch (e) {}
+        leaderboardEntries.sort((a, b) => b.score - a.score);
+        scoreCountBadge.textContent = String(leaderboardEntries.length);
+      }
+
+      function saveLocalLeaderboard() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(leaderboardEntries));
+        } catch (e) {}
+        scoreCountBadge.textContent = String(leaderboardEntries.length);
+      }
+
+      async function syncLeaderboardFromApi() {
+        const statusText = document.getElementById("lb-status-text");
+        try {
+          const res = await fetch(API_ENDPOINT, { headers: { Accept: "application/json" } });
+          if (!res.ok) throw new Error("API unavailable");
+          const data = await res.json();
+          const list = Array.isArray(data) ? data : data.scores;
+          if (!Array.isArray(list)) throw new Error("Invalid format");
+
+          leaderboardEntries = list.map((item, idx) => ({
+            id: item.id || `api-${idx}`,
+            name: item.name || item.nickname || "Pemain",
+            state: item.state || "Selangor",
+            threads: normalizeThreads(item.threads) || "@pemain",
+            score: Number(item.score) || 0,
+            rank: item.rank || getRankTitle(Number(item.score) || 0)
+          }));
+          leaderboardEntries.sort((a, b) => b.score - a.score);
+          saveLocalLeaderboard();
+          statusText.textContent = `Carta Langsung Malaysia (${leaderboardEntries.length} rekod disimpan)`;
+          renderLeaderboard();
+        } catch (err) {
+          loadLocalLeaderboard();
+          statusText.textContent = "Mod Pratonton Tempatan — automatik segerak dengan /api/scores bila disambung di Cloudflare.";
+          renderLeaderboard();
+        }
+      }
+
+      async function submitScore(finalScore) {
+        if (finalScore <= 0) return;
+        const entry = {
+          id: `run-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          name: playerName,
+          state: playerState,
+          threads: playerThreads,
+          score: finalScore,
+          rank: getRankTitle(finalScore)
+        };
+
+        leaderboardEntries.push(entry);
+        leaderboardEntries.sort((a, b) => b.score - a.score);
+        saveLocalLeaderboard();
+        renderLeaderboard();
+
+        try {
+          const res = await fetch(API_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify(entry)
+          });
+          if (res.ok) {
+            await syncLeaderboardFromApi();
+          }
+        } catch (err) {
+          // Kekal tersimpan dalam memori/localStorage semasa mod pratonton
+        }
+      }
+
+      function renderLeaderboard() {
+        const listEl = document.getElementById("leaderboard-list");
+        if (!listEl) return;
+
+        if (activeLeaderboardTab === "players") {
+          const sorted = [...leaderboardEntries].sort((a, b) => b.score - a.score).slice(0, 50);
+          if (!sorted.length) {
+            listEl.innerHTML = `<div class="text-center text-xs text-slate-400 py-8">Belum ada rekod lagi. Jadilah yang pertama!</div>`;
+            return;
+          }
+
+          listEl.innerHTML = sorted.map((item, idx) => {
+            const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`;
+            const isMe = playerName && item.name.toLowerCase() === playerName.toLowerCase() && item.threads === playerThreads;
+            const rowStyle = isMe
+              ? "bg-cyan-500/15 border-cyan-400/60"
+              : "bg-slate-950/90 border-slate-800";
+
+            return `
+              <div class="flex items-center justify-between px-3 py-2.5 rounded-xl border ${rowStyle}">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="font-cyber text-xs font-black w-7 text-center ${idx < 3 ? "text-amber-300" : "text-slate-400"}">${medal}</span>
+                  <div class="min-w-0">
+                    <div class="text-xs sm:text-sm font-bold text-white truncate">
+                      ${escapeHTML(item.name)} ${isMe ? '<span class="text-[10px] text-cyan-300">(Anda)</span>' : ""}
+                    </div>
+                    <div class="text-[11px] text-slate-400 truncate">
+                      ${escapeHTML(item.state)} • <span class="text-emerald-300 font-semibold">${escapeHTML(item.threads || "@pemain")}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="font-cyber text-sm sm:text-base font-black text-amber-300 ml-2">
+                  ${Number(item.score).toLocaleString()}
+                </div>
+              </div>
+            `;
+          }).join("");
+        } else {
+          const stateMap = {};
+          leaderboardEntries.forEach((item) => {
+            const st = item.state || "Selangor";
+            if (!stateMap[st]) {
+              stateMap[st] = { state: st, totalScore: 0, players: 0, topScore: 0 };
+            }
+            stateMap[st].totalScore += Number(item.score) || 0;
+            stateMap[st].players += 1;
+            stateMap[st].topScore = Math.max(stateMap[st].topScore, Number(item.score) || 0);
+          });
+
+          const sortedStates = Object.values(stateMap).sort((a, b) => b.totalScore - a.totalScore);
+          listEl.innerHTML = sortedStates.map((stObj, idx) => {
+            const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`;
+            const isMyState = stObj.state === selectPlayerState.value;
+
+            return `
+              <div class="flex items-center justify-between px-3 py-2.5 rounded-xl border ${isMyState ? "bg-amber-500/15 border-amber-400/50" : "bg-slate-950/90 border-slate-800"}">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="font-cyber text-xs font-black w-7 text-center ${idx < 3 ? "text-amber-300" : "text-slate-400"}">${medal}</span>
+                  <div class="min-w-0">
+                    <div class="text-xs sm:text-sm font-bold text-white truncate">${escapeHTML(stObj.state)}</div>
+                    <div class="text-[11px] text-slate-400">${stObj.players} rekod • Tertinggi: ${stObj.topScore}</div>
+                  </div>
+                </div>
+                <div class="text-right ml-2">
+                  <div class="font-cyber text-sm font-black text-cyan-300">${stObj.totalScore.toLocaleString()}</div>
+                  <div class="text-[9px] text-slate-400 uppercase">Jumlah Mata</div>
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+      }
+
+      function switchView(view) {
+        if (view === "scoreboard") {
+          gameView.classList.add("hidden");
+          scoreboardView.classList.remove("hidden");
+          navScoreboardBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition bg-amber-400 text-slate-950 shadow flex items-center gap-1";
+          navGameBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition";
+          renderLeaderboard();
+          syncLeaderboardFromApi();
+        } else {
+          scoreboardView.classList.add("hidden");
+          gameView.classList.remove("hidden");
+          navGameBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition bg-cyan-400 text-slate-950 shadow";
+          navScoreboardBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition flex items-center gap-1";
+        }
+      }
+
+      function initGrid() {
+        padGrid.innerHTML = "";
+        pads = [];
+        for (let i = 0; i < GRID_SIZE; i++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.setAttribute("aria-label", `Pad ${i + 1}`);
+          btn.className = "game-pad rounded-2xl flex flex-col items-center justify-center focus:outline-none";
+
+          btn.addEventListener("pointerdown", (e) => {
+            e.preventDefault();
+            handlePadTap(i);
+          });
+
+          padGrid.appendChild(btn);
+          pads.push(btn);
+        }
+      }
+
+      function getMultiplier() {
+        if (comboStreak >= 12) return 4;
+        if (comboStreak >= 7) return 3;
+        if (comboStreak >= 3) return 2;
+        return 1;
+      }
+
+      function updateHUD() {
+        hudScore.textContent = score.toLocaleString();
+        hudTime.textContent = `${Math.max(0, timeLeft).toFixed(1)}s`;
+
+        if (timeLeft <= 5.0 && isPlaying) {
+          hudTime.classList.remove("text-white");
+          hudTime.classList.add("text-rose-400");
+          timerCard.classList.add("border-rose-500/50");
+        } else {
+          hudTime.classList.add("text-white");
+          hudTime.classList.remove("text-rose-400");
+          timerCard.classList.remove("border-rose-500/50");
+        }
+
+        const mult = getMultiplier();
+        hudCombo.textContent = `x${mult}`;
+
+        if (mult === 4) {
+          hudCombo.className = "font-cyber text-lg sm:text-2xl font-black text-amber-400";
+          comboCard.className = "bg-slate-900/90 border border-amber-400/60 rounded-2xl p-2 text-center shadow-[0_0_15px_rgba(251,191,36,0.25)]";
+        } else if (mult >= 2) {
+          hudCombo.className = "font-cyber text-lg sm:text-2xl font-black text-emerald-400";
+          comboCard.className = "bg-slate-900/90 border border-emerald-500/40 rounded-2xl p-2 text-center";
+        } else {
+          hudCombo.className = "font-cyber text-lg sm:text-2xl font-black text-slate-300";
+          comboCard.className = "bg-slate-900/90 border border-slate-800 rounded-2xl p-2 text-center";
+        }
+
+        const pct = Math.min(100, (comboStreak / 12) * 100);
+        comboBar.style.width = `${pct}%`;
+
+        if (score > highScore) {
+          highScore = score;
+        }
+      }
+
+      function showFloatingText(padIndex, text, colorClass) {
+        const pad = pads[padIndex];
+        const el = document.createElement("span");
+        el.className = `floating-score text-xs sm:text-sm ${colorClass}`;
+        el.textContent = text;
+        pad.appendChild(el);
+        setTimeout(() => {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 560);
+      }
+
+      function triggerShake() {
+        arenaContainer.classList.remove("shake-it");
+        void arenaContainer.offsetWidth;
+        arenaContainer.classList.add("shake-it");
+      }
+
+      function clearPad(index) {
+        if (padStates[index] && padStates[index].timeoutId) {
+          clearTimeout(padStates[index].timeoutId);
+        }
+        padStates[index] = null;
+        const pad = pads[index];
+        pad.classList.remove("pad-cyan", "pad-gold", "pad-trap");
+        pad.innerHTML = "";
+      }
+
+      function clearAllPads() {
+        for (let i = 0; i < GRID_SIZE; i++) {
+          clearPad(i);
+        }
+      }
+
+      function spawnTarget() {
+        if (!isPlaying) return;
+
+        const emptyIndices = [];
+        for (let i = 0; i < GRID_SIZE; i++) {
+          if (!padStates[i]) emptyIndices.push(i);
+        }
+
+        const activeCount = GRID_SIZE - emptyIndices.length;
+        if (emptyIndices.length > 0 && activeCount < 3) {
+          const randIndex = emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
+
+          const roll = Math.random();
+          let type = "cyan";
+          if (roll < 0.16) {
+            type = "gold";
+          } else if (roll < 0.34 && score >= 30) {
+            type = "trap";
+          }
+
+          const speedFactor = Math.min(0.45, score / 1600);
+          let duration = 1050 * (1 - speedFactor);
+          if (type === "gold") duration *= 0.72;
+          if (type === "trap") duration *= 0.9;
+
+          duration = Math.max(460, duration);
+          activatePad(randIndex, type, duration);
+        }
+
+        const nextSpawnDelay = Math.max(240, 560 - Math.min(280, score * 0.35));
+        spawnTimeout = setTimeout(spawnTarget, nextSpawnDelay);
+      }
+
+      function activatePad(index, type, duration) {
+        const pad = pads[index];
+        clearPad(index);
+
+        let iconHTML = "";
+        let barColor = "bg-cyan-400";
+
+        if (type === "cyan") {
+          pad.classList.add("pad-cyan");
+          iconHTML = `<span class="text-2xl sm:text-3xl drop-shadow-[0_0_8px_rgba(34,211,238,0.8)]">⚡</span>`;
+          barColor = "bg-cyan-300";
+        } else if (type === "gold") {
+          pad.classList.add("pad-gold");
+          iconHTML = `
+            <span class="text-2xl sm:text-3xl drop-shadow-[0_0_10px_rgba(251,191,36,0.9)]">🌟</span>
+            <span class="text-[9px] font-cyber font-extrabold text-amber-200 mt-0.5">+1.5s</span>
+          `;
+          barColor = "bg-amber-300";
+        } else if (type === "trap") {
+          pad.classList.add("pad-trap");
+          iconHTML = `
+            <span class="text-2xl sm:text-3xl drop-shadow-[0_0_8px_rgba(244,63,94,0.8)]">💣</span>
+            <span class="text-[9px] font-bold text-rose-200 uppercase mt-0.5">ELAK</span>
+          `;
+          barColor = "bg-rose-400";
+        }
+
+        pad.innerHTML = `
+          ${iconHTML}
+          <div class="pad-timer-bar ${barColor}" style="transition: transform ${duration}ms linear; transform: scaleX(1);"></div>
+        `;
+
+        requestAnimationFrame(() => {
+          const bar = pad.querySelector(".pad-timer-bar");
+          if (bar) bar.style.transform = "scaleX(0)";
+        });
+
+        const timeoutId = setTimeout(() => {
+          if (padStates[index] && padStates[index].type === "cyan") {
+            comboStreak = 0;
+            updateHUD();
+          }
+          clearPad(index);
+        }, duration);
+
+        padStates[index] = { type, timeoutId };
+      }
+
+      function handlePadTap(index) {
+        if (!isPlaying) return;
+
+        totalTaps++;
+        const state = padStates[index];
+
+        if (!state) {
+          comboStreak = 0;
+          audio.missEmpty();
+          showFloatingText(index, "LUPUT", "text-slate-400");
+          updateHUD();
+          return;
+        }
+
+        if (state.type === "cyan") {
+          accurateHits++;
+          comboStreak++;
+          const mult = getMultiplier();
+          maxComboMultiplier = Math.max(maxComboMultiplier, mult);
+
+          const points = 10 * mult;
+          score += points;
+          audio.hitCyan(comboStreak);
+          clearPad(index);
+          showFloatingText(index, `+${points}`, "text-cyan-300");
+          updateHUD();
+        } else if (state.type === "gold") {
+          accurateHits++;
+          comboStreak += 2;
+          const mult = getMultiplier();
+          maxComboMultiplier = Math.max(maxComboMultiplier, mult);
+
+          const points = 30 * mult;
+          score += points;
+          timeLeft = Math.min(25.0, timeLeft + 1.5);
+          audio.hitGold();
+          clearPad(index);
+          showFloatingText(index, `+${points} & +1.5s`, "text-amber-300");
+          updateHUD();
+        } else if (state.type === "trap") {
+          comboStreak = 0;
+          score = Math.max(0, score - 20);
+          audio.hitTrap();
+          triggerShake();
+          clearPad(index);
+          showFloatingText(index, "-20!", "text-rose-400");
+          updateHUD();
+        }
+      }
+
+      function startGame() {
+        const rawName = inputPlayerName.value.trim();
+        const normThreads = normalizeThreads(inputThreadsUsername.value);
+
+        if (!rawName) {
+          inputPlayerName.classList.add("border-rose-500");
+          inputPlayerName.focus();
+          showToast("Sila masukkan nama panggilan anda dahulu!");
+          return;
+        }
+        inputPlayerName.classList.remove("border-rose-500");
+
+        if (!normThreads || normThreads.length < 2) {
+          inputThreadsUsername.classList.add("border-rose-500");
+          inputThreadsUsername.focus();
+          showToast("Sila masukkan Threads username anda!");
+          return;
+        }
+        inputThreadsUsername.classList.remove("border-rose-500");
+        inputThreadsUsername.value = normThreads.slice(1);
+
+        playerName = rawName;
+        playerState = selectPlayerState.value || "Selangor";
+        playerThreads = normThreads;
+
+        audio.init();
+        clearAllPads();
+        clearInterval(timerInterval);
+        clearTimeout(spawnTimeout);
+
+        score = 0;
+        timeLeft = INITIAL_TIME;
+        comboStreak = 0;
+        maxComboMultiplier = 1;
+        totalTaps = 0;
+        accurateHits = 0;
+        lastWholeSecond = 20;
+        isPlaying = true;
+
+        overlayStart.classList.add("hidden");
+        overlayGameover.classList.add("hidden");
+        updateHUD();
+
+        spawnTarget();
+
+        const tickRate = 50;
+        timerInterval = setInterval(() => {
+          timeLeft -= tickRate / 1000;
+
+          const currentWhole = Math.ceil(timeLeft);
+          if (currentWhole <= 5 && currentWhole > 0 && currentWhole !== lastWholeSecond) {
+            lastWholeSecond = currentWhole;
+            audio.tickUrgent();
+          }
+
+          if (timeLeft <= 0) {
+            timeLeft = 0;
+            endGame();
+          }
+          updateHUD();
+        }, tickRate);
+      }
+
+      function endGame() {
+        isPlaying = false;
+        clearInterval(timerInterval);
+        clearTimeout(spawnTimeout);
+        clearAllPads();
+
+        const isNewRecord = score > 0 && score >= highScore;
+        if (isNewRecord) {
+          audio.fanfareNewRecord();
+          document.getElementById("new-record-pill").classList.remove("hidden");
+        } else {
+          audio.roundEnd();
+          document.getElementById("new-record-pill").classList.add("hidden");
+        }
+
+        const accuracy = totalTaps > 0 ? Math.round((accurateHits / totalTaps) * 100) : 0;
+        const rankTitle = getRankTitle(score);
+
+        document.getElementById("go-player-badge").textContent = `${playerName} • ${playerState} • ${playerThreads}`;
+        document.getElementById("go-rank").textContent = rankTitle;
+        document.getElementById("go-score").textContent = score.toLocaleString();
+        document.getElementById("go-highscore").textContent = highScore.toLocaleString();
+        document.getElementById("go-combo").textContent = `x${maxComboMultiplier}`;
+        document.getElementById("go-accuracy").textContent = `${accuracy}%`;
+
+        overlayGameover.classList.remove("hidden");
+        submitScore(score);
+      }
+
+      function shareScore() {
+        const rankClean = getRankTitle(score);
+        const msg = `⚡ TAP KILAT (20 Saat): ${playerName} (${playerState} | ${playerThreads}) dapat ${score.toLocaleString()} mata! Pangkat: ${rankClean} (Max Combo x${maxComboMultiplier}). Cuba lawan di mainkejab.my! 🔥`;
+
+        const tempArea = document.createElement("textarea");
+        tempArea.value = msg;
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        try {
+          document.execCommand("copy");
+          showToast("Skor disalin! Sedia cabar kawan di Threads / WhatsApp.");
+        } catch (e) {
+          showToast("Gagal menyalin skor.");
+        }
+        document.body.removeChild(tempArea);
+      }
+
+      // Event Listeners
+      profileForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        startGame();
+      });
+
+      document.getElementById("btn-restart").addEventListener("click", startGame);
+      document.getElementById("btn-share").addEventListener("click", shareScore);
+
+      document.getElementById("btn-start-leaderboard").addEventListener("click", () => switchView("scoreboard"));
+      document.getElementById("btn-go-leaderboard").addEventListener("click", () => switchView("scoreboard"));
+      navScoreboardBtn.addEventListener("click", () => switchView("scoreboard"));
+      navGameBtn.addEventListener("click", () => switchView("game"));
+      brandHomeBtn.addEventListener("click", () => switchView("game"));
+      document.getElementById("backToGameBtn").addEventListener("click", () => switchView("game"));
+
+      document.getElementById("btn-back-profile").addEventListener("click", () => {
+        overlayGameover.classList.add("hidden");
+        overlayStart.classList.remove("hidden");
+        inputPlayerName.focus();
+      });
+
+      document.getElementById("tab-players").addEventListener("click", () => {
+        activeLeaderboardTab = "players";
+        document.getElementById("tab-players").className = "py-2 rounded-lg text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 transition";
+        document.getElementById("tab-states").className = "py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-slate-200 transition";
+        renderLeaderboard();
+      });
+
+      document.getElementById("tab-states").addEventListener("click", () => {
+        activeLeaderboardTab = "states";
+        document.getElementById("tab-states").className = "py-2 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40 transition";
+        document.getElementById("tab-players").className = "py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-slate-200 transition";
+        renderLeaderboard();
+      });
+
+      document.getElementById("btn-sound").addEventListener("click", () => {
+        const muted = audio.toggle();
+        document.getElementById("icon-sound-on").classList.toggle("hidden", muted);
+        document.getElementById("icon-sound-off").classList.toggle("hidden", !muted);
+      });
+
+      window.onload = function () {
+        initGrid();
+        updateHUD();
+        loadLocalLeaderboard();
+        renderLeaderboard();
+        syncLeaderboardFromApi();
+      };
+    })();
   </script>
 </body>
 </html>
