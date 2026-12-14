@@ -2,7 +2,6 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    // Endpoint API untuk baca & simpan scoreboard global
     if (url.pathname === "/api/scores") {
       const headers = {
         "Content-Type": "application/json",
@@ -46,7 +45,6 @@ export default {
             createdAt: Date.now()
           });
 
-          // Susun tertinggi ke terendah dan kekalkan 200 rekod teratas
           list.sort((a, b) => b.score - a.score || a.createdAt - b.createdAt);
           const trimmed = list.slice(0, 200);
 
@@ -58,7 +56,6 @@ export default {
       }
     }
 
-    // Semua laluan lain (/, /scoreboard, aset statik) dilayan oleh Static Assets
     return env.ASSETS.fetch(request);
   }
 };
