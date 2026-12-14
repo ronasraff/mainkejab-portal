@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ms">
+<html lang="ms" class="h-full overflow-hidden">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -25,11 +25,12 @@
             coral: '#FF5A36',
             coralDark: '#E04322',
             mint: '#10B981',
+            electric: '#2563EB',
             slateInk: '#52525B',
           },
           boxShadow: {
-            tactile: '3px 3px 0px #18181B',
-            'tactile-lg': '5px 5px 0px #18181B',
+            tactile: '4px 4px 0px #18181B',
+            'tactile-lg': '6px 6px 0px #18181B',
             'tactile-sm': '2px 2px 0px #18181B',
           }
         }
@@ -38,9 +39,6 @@
   </script>
 
   <style>
-    /* ==========================================================================
-       SAMBUNG JE — Gaya Editorial Kertas & Taktil Moden
-       ========================================================================== */
     * {
       -webkit-tap-highlight-color: transparent;
       user-select: none;
@@ -52,6 +50,14 @@
       -webkit-user-select: text;
     }
 
+    html, body {
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+      margin: 0;
+      padding: 0;
+    }
+
     body {
       background-color: #F6F4EF;
       background-image:
@@ -60,110 +66,35 @@
       background-size: 24px 24px;
       background-position: 0 0, 12px 12px;
       color: #18181B;
-      overflow-x: hidden;
-      min-height: 100dvh;
     }
 
-    /* Kawasan papan permainan mengunci skrol semasa menyeret garisan */
     #board-wrapper {
       touch-action: none;
-      position: relative;
-      aspect-ratio: 1 / 1;
-      width: 100%;
-      max-width: 420px;
-      margin: 0 auto;
     }
 
     .grid-cell {
       position: relative;
-      border-radius: 0.75rem;
-      background-color: #FAF9F6;
-      border: 1.5px solid #D6D0C4;
-      box-shadow: inset 0 -2px 0 rgba(24, 24, 27, 0.04);
-      transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      transition: background-color 0.12s ease, transform 0.1s ease;
     }
 
     .grid-cell.visited {
-      background-color: #FFF0EC;
-      border-color: #FFB4A2;
-      box-shadow: inset 0 -2px 0 rgba(255, 90, 54, 0.12);
+      background-color: #FFE4DC;
     }
 
-    .grid-cell.head {
-      background-color: #FFE2DA;
-      border-color: #FF5A36;
-      transform: scale(0.97);
+    .grid-cell.head-cell {
+      background-color: #FFD2C6;
     }
 
-    .grid-cell.completed-cell {
-      background-color: #ECFDF5 !important;
-      border-color: #6EE7B7 !important;
+    .grid-cell.hint-glow {
+      animation: hintPulse 0.9s ease-in-out infinite alternate;
     }
 
-    .grid-cell.hint-highlight {
-      background-color: #FEF3C7 !important;
-      border-color: #F59E0B !important;
-      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35);
+    @keyframes hintPulse {
+      from { background-color: #FEF3C7; }
+      to { background-color: #FDE68A; }
     }
 
-    /* Lencana Titik Bernombor */
-    .node-badge {
-      width: 68%;
-      height: 68%;
-      border-radius: 9999px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: 'Space Grotesk', sans-serif;
-      font-weight: 800;
-      z-index: 20;
-      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, border-color 0.2s ease;
-    }
-
-    .node-pending {
-      background-color: #FFFFFF;
-      color: #18181B;
-      border: 2px solid #18181B;
-      box-shadow: 2px 2px 0px #18181B;
-    }
-
-    .node-target {
-      background-color: #FF5A36;
-      color: #FFFFFF;
-      border: 2px solid #18181B;
-      box-shadow: 2px 2px 0px #18181B;
-      animation: bounceTarget 1.35s infinite ease-in-out;
-    }
-
-    .node-done {
-      background-color: #18181B;
-      color: #FFFFFF;
-      border: 2px solid #18181B;
-      box-shadow: none;
-    }
-
-    .node-victory {
-      background-color: #10B981 !important;
-      color: #FFFFFF !important;
-      border: 2px solid #065F46 !important;
-    }
-
-    .node-final-locked {
-      background-color: #F4F4F5;
-      color: #71717A;
-      border: 2px dashed #71717A;
-    }
-
-    @keyframes bounceTarget {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.09); }
-    }
-
-    /* Animasi gegar apabila berlaku kesilapan */
-    @keyframes shakeBoard {
+    @keyframes shakeError {
       0%, 100% { transform: translateX(0); }
       20% { transform: translateX(-6px); }
       40% { transform: translateX(6px); }
@@ -171,528 +102,440 @@
       80% { transform: translateX(4px); }
     }
 
-    .shake-anim {
-      animation: shakeBoard 0.3s ease-in-out;
+    .shake-board {
+      animation: shakeError 0.35s cubic-bezier(.36,.07,.19,.97) both;
     }
 
-    @keyframes urgentPulse {
+    @keyframes pulseUrgent {
       0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.07); }
+      50% { transform: scale(1.06); }
     }
 
     .timer-urgent {
-      color: #DC2626 !important;
-      animation: urgentPulse 0.65s infinite ease-in-out;
+      animation: pulseUrgent 0.6s ease-in-out infinite;
     }
 
-    /* Dinding Penghalang Merah */
-    .wall-top { border-top: 4px solid #DC2626 !important; }
-    .wall-bottom { border-bottom: 4px solid #DC2626 !important; }
-    .wall-left { border-left: 4px solid #DC2626 !important; }
-    .wall-right { border-right: 4px solid #DC2626 !important; }
-
-    /* Butang Taktil Neo-Editorial */
     .btn-tactile {
       border: 2px solid #18181B;
       box-shadow: 3px 3px 0px #18181B;
       transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
     }
+
     .btn-tactile:active {
       transform: translate(2px, 2px);
       box-shadow: 1px 1px 0px #18181B;
     }
 
-    /* Custom Scrollbar */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
     }
-    ::-webkit-scrollbar-track {
-      background: #EDE9DF;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #A1A1AA;
-      border-radius: 999px;
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
     }
   </style>
 </head>
-<body class="flex flex-col justify-between antialiased selection:bg-coral selection:text-white">
+<body class="h-[100dvh] w-full flex flex-col justify-between antialiased selection:bg-coral selection:text-white overflow-hidden">
 
   <!-- =========================================================================
-       SKRIN 1: GERBANG PENDAFTARAN PROFIL WAJIB (SEMUA 3 MEDAN WAJIB DIISI)
+       GATE / SKRIN DAFTAR PEMAIN (NAMA, NEGERI & THREADS USERNAME)
        ========================================================================= -->
-  <section id="registration-gate" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-paper/95 backdrop-blur-sm overflow-y-auto">
-    <div class="w-full max-w-md my-auto rounded-3xl bg-white border-2 border-ink shadow-tactile-lg p-5 sm:p-7 space-y-5">
-      <!-- Bar Navigasi Kembali ke Lobi Portal -->
+  <div id="registration-gate" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-paper/95 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-3xl bg-white border-2 border-ink shadow-tactile-lg p-5 sm:p-6 space-y-4">
       <div class="flex items-center justify-between">
-        <a href="./index.html"
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-paper hover:bg-cream text-xs font-display font-extrabold text-ink btn-tactile">
-          <span>&larr;</span>
-          <span>Lobi Portal</span>
+        <a href="./index.html" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-cream hover:bg-zinc-200 border border-ink text-[11px] font-extrabold text-ink transition">
+          <span>&larr; Lobi</span>
         </a>
-        <span class="text-[11px] font-mono font-bold text-slateInk">mainkejab.my</span>
+        <button id="gate-scoreboard-btn" type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-300 hover:bg-amber-400 border-2 border-ink text-xs font-extrabold text-ink shadow-tactile-sm cursor-pointer">
+          <span>🏆</span>
+          <span>Papan Skor</span>
+        </button>
       </div>
 
-      <!-- Identiti Jenama -->
-      <div class="flex items-start justify-between gap-3">
-        <div>
-          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-cream border border-ink/20 text-[11px] font-bold uppercase tracking-wider text-ink mb-2">
-            <span class="w-2 h-2 rounded-full bg-coral"></span>
-            Teka-Teki Laluan
-          </div>
-          <h1 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-ink leading-none">
-            SAMBUNG JE
-          </h1>
-          <p class="text-xs sm:text-sm text-slateInk mt-1.5 font-medium">
-            Sambung nombor ikut urutan &amp; penuhkan semua petak dalam satu laluan.
-          </p>
-        </div>
-        <div class="w-12 h-12 rounded-2xl bg-coral border-2 border-ink shadow-tactile-sm flex items-center justify-center shrink-0">
+      <div class="flex items-center gap-3 pt-1">
+        <div class="w-11 h-11 rounded-2xl bg-coral border-2 border-ink shadow-tactile-sm flex items-center justify-center shrink-0">
           <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h6v10h10M4 7a2 2 0 100-4 2 2 0 000 4zm16 10a2 2 0 100 4 2 2 0 000-4z" />
           </svg>
         </div>
-      </div>
-
-      <!-- Kad Profil Tersimpan (Untuk Pemain Berulang) -->
-      <div id="returning-player-card" class="hidden p-3.5 rounded-2xl bg-cream/90 border-2 border-ink space-y-2.5">
-        <div class="flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-coral">Profil Tersimpan</span>
-            <div id="returning-player-summary" class="text-sm font-extrabold text-ink truncate"></div>
-          </div>
-          <span class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-white border border-ink text-ink shrink-0">Lengkap</span>
-        </div>
-        <button id="btn-quick-continue" type="button"
-          class="w-full py-2.5 px-4 rounded-xl bg-mint hover:bg-emerald-500 text-white font-display font-extrabold text-sm btn-tactile flex items-center justify-center gap-2">
-          <span>Terus Main Guna Profil Ini</span>
-          <span>&rarr;</span>
-        </button>
-      </div>
-
-      <!-- Borang Pendaftaran Profil (Semua 3 Medan Wajib Diisi) -->
-      <form id="registration-form" class="space-y-3.5" novalidate>
         <div>
-          <label for="reg-name" class="block text-xs font-extrabold uppercase tracking-wider text-ink mb-1">
+          <h1 class="font-display text-2xl font-extrabold tracking-tight text-ink leading-none">
+            SAMBUNG JE
+          </h1>
+          <p class="text-xs font-semibold text-slateInk mt-1">
+            10 Tahap &bull; Cabaran Minda &amp; Masa Pantas
+          </p>
+        </div>
+      </div>
+
+      <div class="p-3 rounded-2xl bg-paper border border-ink/15 text-xs text-slateInk leading-relaxed">
+        Lengkapkan butiran pemain di bawah untuk menyertai carta <strong>SAMBUNG JE</strong>. Semakin pantas anda lengkapkan laluan sebelum masa tamat, semakin tinggi markah anda!
+      </div>
+
+      <form id="registration-form" class="space-y-3" novalidate>
+        <div>
+          <label for="reg-name" class="block text-xs font-extrabold text-ink uppercase tracking-wider mb-1">
             Nama Pemain <span class="text-coral">*</span>
           </label>
-          <input id="reg-name" type="text" maxlength="22" required placeholder="Contoh: AimanKilat"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-paper border-2 border-ink/25 focus:border-ink focus:bg-white text-sm font-bold text-ink placeholder-zinc-400 outline-none transition" />
+          <input id="reg-name" type="text" maxlength="24" required placeholder="Contoh: Aiman / Siti"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-paper border-2 border-ink text-sm font-bold text-ink placeholder:text-zinc-400 focus:outline-none focus:bg-white focus:border-coral transition" />
         </div>
 
         <div>
-          <label for="reg-state" class="block text-xs font-extrabold uppercase tracking-wider text-ink mb-1">
-            Negeri <span class="text-coral">*</span>
+          <label for="reg-state" class="block text-xs font-extrabold text-ink uppercase tracking-wider mb-1">
+            Negeri / Wilayah <span class="text-coral">*</span>
           </label>
-          <div class="relative">
-            <select id="reg-state" required
-              class="w-full px-3.5 py-2.5 rounded-xl bg-paper border-2 border-ink/25 focus:border-ink focus:bg-white text-sm font-bold text-ink outline-none transition appearance-none">
-              <option value="">-- Pilih Negeri / Wilayah --</option>
-            </select>
-            <div class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-ink">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-              </svg>
-            </div>
-          </div>
+          <select id="reg-state" required
+            class="w-full px-3.5 py-2.5 rounded-xl bg-paper border-2 border-ink text-sm font-bold text-ink focus:outline-none focus:bg-white focus:border-coral transition">
+            <option value="">-- Pilih Negeri / Wilayah --</option>
+          </select>
         </div>
 
         <div>
-          <div class="flex items-center justify-between mb-1">
-            <label for="reg-threads" class="block text-xs font-extrabold uppercase tracking-wider text-ink">
-              Username Threads <span class="text-coral">*</span>
-            </label>
-            <span class="text-[11px] font-mono text-slateInk">cth: @username</span>
+          <label for="reg-threads" class="block text-xs font-extrabold text-ink uppercase tracking-wider mb-1">
+            Threads Username <span class="text-coral">*</span>
+          </label>
+          <div class="relative flex items-center">
+            <span class="absolute left-3.5 font-mono text-sm font-extrabold text-slateInk select-none">@</span>
+            <input id="reg-threads" type="text" maxlength="30" required placeholder="username_anda"
+              class="w-full pl-8 pr-3.5 py-2.5 rounded-xl bg-paper border-2 border-ink text-sm font-mono font-bold text-ink placeholder:text-zinc-400 focus:outline-none focus:bg-white focus:border-coral transition" />
           </div>
-          <input id="reg-threads" type="text" maxlength="25" required placeholder="@username"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-paper border-2 border-ink/25 focus:border-ink focus:bg-white text-sm font-semibold text-ink placeholder-zinc-400 outline-none transition" />
         </div>
 
-        <!-- Mesej Ralat Pengesahan -->
-        <div id="reg-error-msg" class="hidden p-2.5 rounded-xl bg-rose-50 border-2 border-rose-500 text-xs font-bold text-rose-700">
-          Sila lengkapkan semua maklumat wajib (Nama Pemain, Negeri &amp; Username Threads).
-        </div>
+        <p id="reg-error" class="hidden text-xs font-bold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2"></p>
 
         <button type="submit"
-          class="w-full py-3.5 px-4 rounded-2xl bg-coral hover:bg-coralDark text-white font-display font-extrabold text-base tracking-tight btn-tactile flex items-center justify-center gap-2">
-          <span>Mula Bermain</span>
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-          </svg>
+          class="w-full py-3.5 px-4 rounded-2xl bg-coral hover:bg-coralDark text-white font-display font-extrabold text-base tracking-tight btn-tactile flex items-center justify-center gap-2 cursor-pointer">
+          <span>Mula Cabaran</span>
+          <span>&rarr;</span>
         </button>
       </form>
-
-      <div class="pt-2 border-t border-zinc-200 flex items-center justify-between text-[11px] text-slateInk">
-        <span>Semua medan bertanda <strong class="text-coral">*</strong> wajib diisi</span>
-        <button id="btn-gate-view-sb" type="button" class="font-extrabold text-ink underline underline-offset-2 hover:text-coral">
-          Lihat Papan Skor &rarr;
-        </button>
-      </div>
     </div>
-  </section>
-
-  <!-- =========================================================================
-       SKRIN 2: ANTARAMUKA UTAMA PERMAINAN SAMBUNG JE
-       ========================================================================= -->
-  <div id="game-shell" class="hidden flex-col justify-between min-h-[100dvh]">
-
-    <!-- HEADER ATAS -->
-    <header class="w-full max-w-lg mx-auto px-4 pt-3.5 pb-2 space-y-2.5">
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <!-- Butang Kembali ke Lobi Portal -->
-          <a href="./index.html" aria-label="Kembali ke Lobi Portal"
-            class="px-2.5 py-2 rounded-xl bg-white hover:bg-cream text-ink font-display font-extrabold text-xs btn-tactile shrink-0">
-            &larr; Lobi
-          </a>
-          <div class="w-9 h-9 rounded-xl bg-coral border-2 border-ink shadow-tactile-sm flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h6v10h10M4 7a2 2 0 100-4 2 2 0 000 4zm16 10a2 2 0 100 4 2 2 0 000-4z" />
-            </svg>
-          </div>
-          <div>
-            <div class="flex items-center gap-1.5">
-              <h1 class="font-display text-base sm:text-xl font-extrabold tracking-tight text-ink leading-none">
-                SAMBUNG JE
-              </h1>
-            </div>
-            <p class="text-[11px] text-slateInk font-medium mt-0.5">mainkejab.my</p>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-1.5 sm:gap-2">
-          <!-- Butang Togol Bunyi (Hidup / Senyap) -->
-          <button id="btn-toggle-sound" type="button" aria-label="Togol Bunyi"
-            class="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-white hover:bg-cream text-ink font-display font-extrabold text-xs btn-tactile">
-            <span id="sound-icon">🔊</span>
-            <span id="sound-label" class="hidden sm:inline">Hidup</span>
-          </button>
-
-          <!-- Butang Panduan -->
-          <button id="btn-help" type="button" aria-label="Cara Main"
-            class="p-2 rounded-xl bg-white hover:bg-cream text-ink btn-tactile">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </button>
-
-          <!-- Butang Papan Skor -->
-          <button id="btn-open-scoreboard" type="button"
-            class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-300 hover:bg-amber-400 text-ink font-display font-extrabold text-xs sm:text-sm btn-tactile">
-            <svg class="w-4 h-4 text-ink" fill="currentColor" viewBox="0 0 20 20">
-              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-            </svg>
-            <span>Papan Skor</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- LENCANA PROFIL PEMAIN AKTIF + BUTANG TUKAR PROFIL -->
-      <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-white border-2 border-ink shadow-tactile-sm">
-        <div class="flex items-center gap-2 min-w-0">
-          <span class="w-2.5 h-2.5 rounded-full bg-mint shrink-0"></span>
-          <div id="active-player-pill" class="text-xs font-bold text-ink truncate"></div>
-        </div>
-        <button id="btn-switch-profile" type="button"
-          class="shrink-0 px-2.5 py-1 rounded-lg bg-cream hover:bg-zinc-200 border border-ink text-[11px] font-extrabold text-ink transition">
-          Tukar Profil
-        </button>
-      </div>
-    </header>
-
-    <!-- KANDUNGAN UTAMA PERMAINAN -->
-    <main class="w-full max-w-lg mx-auto px-4 py-1.5 flex-1 flex flex-col justify-center gap-2.5">
-
-      <!-- PEMILIH TAHAP (TAHAP 1 HINGGA TAHAP 6) -->
-      <div class="grid grid-cols-6 gap-1.5 bg-cream p-1.5 rounded-2xl border-2 border-ink" id="stage-selector"></div>
-
-      <!-- BAR METRIK: HAD MASA (COUNTDOWN), KEMAJUAN PETAK & SASARAN -->
-      <div class="bg-white rounded-2xl border-2 border-ink p-2.5 shadow-tactile-sm space-y-2">
-        <div class="grid grid-cols-3 gap-2 text-center">
-          <div id="timer-box" class="bg-paper rounded-xl py-1.5 px-2 border border-ink/15 transition-colors">
-            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slateInk">Baki Masa</div>
-            <div id="timer-display" class="font-mono text-sm sm:text-base font-extrabold text-ink mt-0.5">00:45.0</div>
-          </div>
-
-          <div class="bg-paper rounded-xl py-1.5 px-2 border border-ink/15">
-            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slateInk">Petak Terisi</div>
-            <div id="progress-display" class="font-mono text-sm sm:text-base font-extrabold text-coral mt-0.5">1 / 25</div>
-          </div>
-
-          <div class="bg-paper rounded-xl py-1.5 px-2 border border-ink/15">
-            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slateInk">Sasaran</div>
-            <div id="next-node-display" class="font-display text-sm sm:text-base font-extrabold text-ink mt-0.5">Ke 2</div>
-          </div>
-        </div>
-
-        <!-- Bar Baki Masa (Countdown Bar) -->
-        <div class="space-y-1">
-          <div class="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider text-slateInk px-0.5">
-            <span>Had Masa Tahap</span>
-            <span id="time-limit-badge" class="font-mono text-ink">45s</span>
-          </div>
-          <div class="w-full h-2.5 rounded-full bg-cream overflow-hidden border border-ink/20">
-            <div id="time-bar-fill" class="h-full bg-mint transition-all duration-100 rounded-full" style="width: 100%;"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- PAPAN STATUS INLINE -->
-      <div id="status-banner" class="min-h-[36px] flex items-center justify-center px-3 py-1.5 rounded-xl bg-white border-2 border-ink/20 text-xs sm:text-sm text-ink text-center font-semibold transition-all">
-        Seret dari nombor <strong class="text-coral mx-1">1</strong> hingga akhir &amp; penuhkan semua petak sebelum masa tamat!
-      </div>
-
-      <!-- PAPAN GRID PERMAINAN -->
-      <div id="board-container" class="w-full p-2.5 sm:p-3.5 rounded-3xl bg-white border-2 border-ink shadow-tactile">
-        <div id="board-wrapper">
-          <div id="grid-layer" class="w-full h-full grid gap-1.5 sm:gap-2"></div>
-
-          <svg id="path-svg" class="absolute inset-0 w-full h-full pointer-events-none z-10" preserveAspectRatio="none">
-            <polyline id="svg-line-shadow" fill="none" stroke="rgba(24, 24, 27, 0.14)" stroke-linecap="round" stroke-linejoin="round" />
-            <polyline id="svg-line-core" fill="none" stroke="#FF5A36" stroke-linecap="round" stroke-linejoin="round" />
-            <circle id="svg-head-dot" r="0" fill="#FFFFFF" stroke="#18181B" stroke-width="2" />
-          </svg>
-        </div>
-      </div>
-
-      <!-- BAR BUTANG KAWALAN: UNDUR, PETUNJUK (-5S), SET SEMULA -->
-      <div class="grid grid-cols-3 gap-2.5 pt-0.5">
-        <button id="btn-undo" type="button"
-          class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl bg-white hover:bg-cream text-ink font-display font-extrabold text-xs sm:text-sm btn-tactile">
-          <svg class="w-4 h-4 text-ink" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
-          </svg>
-          <span>Undur</span>
-        </button>
-
-        <button id="btn-hint" type="button"
-          class="flex items-center justify-center gap-1 py-2.5 px-2.5 rounded-2xl bg-amber-300 hover:bg-amber-400 text-ink font-display font-extrabold text-xs sm:text-sm btn-tactile">
-          <svg class="w-4 h-4 text-ink shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
-          </svg>
-          <span>Petunjuk <span class="text-[10px] font-mono text-rose-700">-5s</span></span>
-        </button>
-
-        <button id="btn-reset" type="button"
-          class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl bg-rose-100 hover:bg-rose-200 text-rose-900 font-display font-extrabold text-xs sm:text-sm btn-tactile">
-          <svg class="w-4 h-4 text-rose-800" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
-          <span>Set Semula</span>
-        </button>
-      </div>
-    </main>
-
-    <!-- FOOTER -->
-    <footer class="w-full max-w-lg mx-auto px-4 py-2.5 text-center text-[11px] text-slateInk font-medium">
-      Rekod &amp; markah diasingkan khas dalam <span class="font-bold text-ink">Papan Skor SAMBUNG JE</span>.
-    </footer>
   </div>
 
   <!-- =========================================================================
-       MODAL 1: TAHAP SELESAI (REKOD OTOMATIK + KONGSI KEPUTUSAN)
+       BAR ATAS (HEADER GAME)
        ========================================================================= -->
-  <div id="victory-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink/70 backdrop-blur-xs">
-    <div class="w-full max-w-md rounded-3xl bg-white border-2 border-ink shadow-tactile-lg p-5 sm:p-6 space-y-4">
-      <div class="text-center space-y-1">
-        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-mint text-white border-2 border-ink shadow-tactile-sm text-2xl font-display font-extrabold mb-1">
-          ✓
+  <header class="w-full max-w-lg mx-auto px-3 sm:px-4 pt-2.5 pb-1 flex items-center justify-between gap-2 shrink-0">
+    <div class="flex items-center gap-2 min-w-0">
+      <a href="./index.html" aria-label="Kembali ke Lobi Portal"
+        class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-cream text-ink font-extrabold text-xs btn-tactile shrink-0">
+        &larr; Lobi
+      </a>
+      <div class="w-9 h-9 rounded-xl bg-coral border-2 border-ink shadow-tactile-sm flex items-center justify-center shrink-0">
+        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h6v10h10M4 7a2 2 0 100-4 2 2 0 000 4zm16 10a2 2 0 100 4 2 2 0 000-4z" />
+        </svg>
+      </div>
+      <div class="min-w-0">
+        <h1 class="font-display text-lg sm:text-xl font-extrabold tracking-tight text-ink leading-none truncate">
+          SAMBUNG JE
+        </h1>
+        <button id="player-badge-btn" type="button" title="Klik untuk tukar profil pemain"
+          class="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-slateInk hover:text-ink transition truncate max-w-[165px] sm:max-w-[230px] cursor-pointer">
+          <span id="hud-player-summary" class="truncate">Belum Daftar</span>
+          <span class="text-[10px] underline shrink-0">Ubah</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Pemilih Tahap (10 Tahap dalam 2 baris kemas) + Papan Skor -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <div id="level-selector" class="grid grid-cols-5 gap-1 bg-cream p-1 rounded-xl border-2 border-ink">
+        <!-- Butang tahap 1..10 dijana oleh JS -->
+      </div>
+      <button id="open-scoreboard-btn" type="button" title="Papan Skor SAMBUNG JE"
+        class="px-2.5 py-2 rounded-xl bg-amber-300 hover:bg-amber-400 text-ink font-extrabold text-xs btn-tactile flex items-center gap-1 cursor-pointer">
+        <span>🏆</span>
+        <span class="hidden sm:inline">Skor</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       KANDUNGAN UTAMA PERMAINAN (FIT 1 SKRIN PENUH)
+       ========================================================================= -->
+  <main class="w-full max-w-lg mx-auto px-3 sm:px-4 py-1 flex-1 min-h-0 flex flex-col justify-between gap-2 overflow-hidden">
+
+    <!-- Kad Status (Tahap, Petak, Undur Masa) -->
+    <section class="w-full rounded-2xl bg-white border-2 border-ink shadow-tactile px-3 py-2 flex items-center justify-between gap-2 shrink-0">
+      <div class="min-w-0">
+        <div class="flex items-center gap-1.5">
+          <span id="level-badge" class="inline-block px-2 py-0.5 rounded-full bg-cream border border-ink text-[10px] font-extrabold uppercase tracking-wider">
+            Tahap 1
+          </span>
+          <span id="level-difficulty-tag" class="inline-block px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-900 border border-emerald-400 text-[9px] font-extrabold uppercase">
+            Santai
+          </span>
         </div>
-        <h2 class="font-display text-2xl font-extrabold text-ink tracking-tight">Tahap Selesai!</h2>
-        <p id="victory-subtitle" class="text-xs sm:text-sm text-slateInk font-semibold">
-          Tahap 1 (5×5) berjaya dilengkapkan.
+        <h2 id="level-title" class="font-display text-sm sm:text-base font-bold text-ink mt-0.5 truncate">
+          Pemanas Badan
+        </h2>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <div class="text-center">
+          <span class="block text-[9px] font-bold uppercase tracking-wider text-slateInk">Petak</span>
+          <span id="progress-counter" class="font-mono text-xs sm:text-sm font-extrabold text-ink">1 / 25</span>
+        </div>
+
+        <div class="h-6 w-[1.5px] bg-zinc-200"></div>
+
+        <!-- Kotak Undur Masa -->
+        <div id="timer-box" class="text-center px-2 py-1 rounded-xl bg-paper border-2 border-ink min-w-[74px] transition-colors">
+          <span class="block text-[9px] font-bold uppercase tracking-wider text-slateInk">Baki Masa</span>
+          <span id="timer-display" class="font-mono text-xs sm:text-sm font-extrabold text-ink">00:45.0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bar Kemajuan -->
+    <div class="w-full h-2 rounded-full bg-cream border-2 border-ink overflow-hidden shrink-0">
+      <div id="progress-bar" class="h-full bg-coral transition-all duration-150" style="width: 4%;"></div>
+    </div>
+
+    <!-- Papan Grid Interaktif -->
+    <section class="relative w-full flex-1 min-h-0 flex items-center justify-center">
+      <div id="board-wrapper" class="relative w-full h-full max-w-[400px] max-h-[400px] aspect-square rounded-3xl bg-white border-2 border-ink shadow-tactile-lg p-2.5 sm:p-3">
+        <!-- Lapisan Grid -->
+        <div id="grid-container" class="w-full h-full grid rounded-2xl overflow-hidden border-2 border-ink bg-paper">
+          <!-- Sel grid dijana secara dinamik -->
+        </div>
+
+        <!-- Lapisan SVG Garisan Laluan & Dinding Sekatan -->
+        <svg id="path-svg" class="absolute inset-2.5 sm:inset-3 w-[calc(100%-1.25rem)] sm:w-[calc(100%-1.5rem)] h-[calc(100%-1.25rem)] sm:h-[calc(100%-1.5rem)] pointer-events-none" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <g id="walls-layer"></g>
+          <polyline id="trail-glow" fill="none" stroke="#FF5A36" stroke-opacity="0.22" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" points="" />
+          <polyline id="trail-line" fill="none" stroke="#FF5A36" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="" />
+        </svg>
+
+        <!-- Mesej Panduan Ringkas (Toast) -->
+        <div id="toast-banner" class="pointer-events-none absolute -bottom-2 left-1/2 -translate-x-1/2 opacity-0 transition-all duration-200 z-20">
+          <div id="toast-text" class="px-3 py-1 rounded-full bg-ink text-white text-[11px] font-semibold shadow-md whitespace-nowrap">
+            Sambung nombor 1 hingga tamat!
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bar Kawalan Bawah -->
+    <section class="w-full grid grid-cols-4 gap-1.5 sm:gap-2 shrink-0 pb-1">
+      <button id="btn-sound" type="button" aria-label="Tukar Bunyi"
+        class="py-2.5 px-2 rounded-2xl bg-white hover:bg-cream text-ink font-bold text-xs sm:text-sm btn-tactile flex items-center justify-center gap-1 cursor-pointer">
+        <svg id="icon-sound-on" class="w-4 h-4 text-ink shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+        </svg>
+        <svg id="icon-sound-off" class="w-4 h-4 text-red-600 hidden shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" />
+        </svg>
+        <span id="label-sound" class="hidden sm:inline">Bunyi</span>
+      </button>
+
+      <button id="btn-undo" type="button"
+        class="py-2.5 px-2 rounded-2xl bg-white hover:bg-cream text-ink font-bold text-xs sm:text-sm btn-tactile flex items-center justify-center gap-1 cursor-pointer">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 015.5 5.5v0a5.5 5.5 0 01-5.5 5.5H11" />
+        </svg>
+        <span>Undur</span>
+      </button>
+
+      <button id="btn-reset" type="button"
+        class="py-2.5 px-2 rounded-2xl bg-white hover:bg-cream text-ink font-bold text-xs sm:text-sm btn-tactile flex items-center justify-center gap-1 cursor-pointer">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+        <span>Mula Semula</span>
+      </button>
+
+      <button id="btn-hint" type="button"
+        class="py-2.5 px-2 rounded-2xl bg-amber-300 hover:bg-amber-400 text-ink font-extrabold text-xs sm:text-sm btn-tactile flex items-center justify-center gap-1 cursor-pointer">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+        </svg>
+        <span>Petunjuk</span>
+      </button>
+    </section>
+  </main>
+
+  <!-- =========================================================================
+       MODAL KEMENANGAN TAHAP
+       ========================================================================= -->
+  <div id="win-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-ink/50 backdrop-blur-xs">
+    <div class="w-full max-w-sm rounded-3xl bg-white border-2 border-ink shadow-tactile-lg p-6 text-center space-y-4">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-mint border-2 border-ink shadow-tactile-sm flex items-center justify-center">
+        <svg class="w-9 h-9 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+      </div>
+
+      <div>
+        <span id="win-player-tag" class="inline-block px-2.5 py-0.5 rounded-full bg-cream border border-ink/20 text-[11px] font-bold text-slateInk mb-1">
+          Pemain • Negeri
+        </span>
+        <h3 class="font-display text-2xl font-extrabold text-ink">Tahniah! Selesai!</h3>
+        <p id="win-subtitle" class="text-xs sm:text-sm text-slateInk mt-1">
+          Semua petak berjaya disambung dalam satu laluan.
         </p>
       </div>
 
-      <!-- Kad Ringkasan Prestasi -->
-      <div class="grid grid-cols-3 gap-2 bg-paper p-3 rounded-2xl border-2 border-ink text-center">
+      <div class="grid grid-cols-3 gap-2 p-3 rounded-2xl bg-paper border-2 border-ink">
         <div>
-          <div class="text-[10px] text-slateInk uppercase font-extrabold">Masa Siap</div>
-          <div id="vic-time" class="font-mono text-sm sm:text-base font-extrabold text-ink mt-0.5">00:12.4</div>
+          <span class="block text-[10px] font-bold uppercase text-slateInk">Masa Diambil</span>
+          <span id="win-time" class="font-mono text-sm font-extrabold text-ink">00:12.4</span>
+        </div>
+        <div class="border-x border-zinc-300">
+          <span class="block text-[10px] font-bold uppercase text-slateInk">Baki Masa</span>
+          <span id="win-remaining" class="font-mono text-sm font-extrabold text-mint">+32.6s</span>
         </div>
         <div>
-          <div class="text-[10px] text-slateInk uppercase font-extrabold">Baki Masa</div>
-          <div id="vic-remaining" class="font-mono text-sm sm:text-base font-extrabold text-amber-600 mt-0.5">00:32.6</div>
-        </div>
-        <div>
-          <div class="text-[10px] text-slateInk uppercase font-extrabold">Markah</div>
-          <div id="vic-score" class="font-mono text-sm sm:text-base font-extrabold text-mint mt-0.5">+980</div>
+          <span class="block text-[10px] font-bold uppercase text-slateInk">Markah Tahap</span>
+          <span id="win-score" class="font-mono text-sm font-extrabold text-coral">1,326</span>
         </div>
       </div>
 
-      <!-- Pengesahan Rekod Disimpan Automatik -->
-      <div class="p-3 rounded-2xl bg-emerald-50 border-2 border-emerald-400 flex items-center justify-between gap-2">
-        <div class="min-w-0">
-          <div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800">Disimpan ke Papan Skor SAMBUNG JE</div>
-          <div id="vic-player-info" class="text-xs font-bold text-ink truncate"></div>
-        </div>
-        <button id="btn-vic-open-sb" type="button"
-          class="shrink-0 px-3 py-1.5 rounded-xl bg-white border border-ink text-xs font-extrabold text-ink hover:bg-cream">
-          Lihat Skor
-        </button>
-      </div>
-
-      <!-- Butang Kongsi Keputusan -->
-      <button id="btn-share-victory" type="button"
-        class="w-full py-2.5 px-4 rounded-2xl bg-cream hover:bg-zinc-200 text-ink font-display font-extrabold text-xs sm:text-sm btn-tactile flex items-center justify-center gap-2">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
-        </svg>
-        <span id="share-victory-label">Kongsi Keputusan</span>
-      </button>
-
-      <!-- Navigasi Seterusnya -->
-      <div class="grid grid-cols-2 gap-2.5 pt-1">
-        <button id="btn-vic-replay" type="button"
-          class="py-3 rounded-2xl bg-white hover:bg-cream text-ink font-display font-extrabold text-xs sm:text-sm btn-tactile">
-          Main Semula
-        </button>
-        <button id="btn-vic-next" type="button"
-          class="py-3 rounded-2xl bg-coral hover:bg-coralDark text-white font-display font-extrabold text-xs sm:text-sm btn-tactile">
+      <div class="flex flex-col gap-2">
+        <button id="btn-next-level" type="button"
+          class="w-full py-3.5 px-4 rounded-2xl bg-coral hover:bg-coralDark text-white font-display font-extrabold text-base btn-tactile cursor-pointer">
           Tahap Seterusnya &rarr;
         </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-win-scoreboard" type="button"
+            class="py-2.5 px-3 rounded-2xl bg-amber-300 hover:bg-amber-400 text-ink font-extrabold text-xs btn-tactile cursor-pointer">
+            🏆 Papan Skor
+          </button>
+          <button id="btn-replay-level" type="button"
+            class="py-2.5 px-3 rounded-2xl bg-white hover:bg-cream text-ink font-bold text-xs btn-tactile cursor-pointer">
+            Main Semula
+          </button>
+        </div>
       </div>
     </div>
   </div>
 
   <!-- =========================================================================
-       MODAL 1B: MASA TAMAT! (APABILA COUNTDOWN MENCECAH 00:00.0)
+       MODAL MASA TAMAT (TIME UP!)
        ========================================================================= -->
-  <div id="timeout-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink/75 backdrop-blur-xs">
-    <div class="w-full max-w-md rounded-3xl bg-white border-2 border-ink shadow-tactile-lg p-5 sm:p-6 space-y-4">
-      <div class="text-center space-y-1.5">
-        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-rose-600 text-white border-2 border-ink shadow-tactile-sm text-2xl font-display font-extrabold mb-1">
-          ⏱️
-        </div>
-        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-rose-600 tracking-tight">MASA TAMAT!</h2>
-        <p id="timeout-subtitle" class="text-xs sm:text-sm text-slateInk font-semibold">
-          Had masa 45 saat untuk Tahap 1 telah habis.
+  <div id="timeout-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-ink/55 backdrop-blur-xs">
+    <div class="w-full max-w-sm rounded-3xl bg-white border-2 border-ink shadow-tactile-lg p-6 text-center space-y-4">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-red-500 border-2 border-ink shadow-tactile-sm flex items-center justify-center">
+        <svg class="w-9 h-9 text-white" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+
+      <div>
+        <span id="timeout-stage-badge" class="inline-block px-2.5 py-0.5 rounded-full bg-red-100 border border-red-300 text-[11px] font-extrabold text-red-700 mb-1">
+          Tahap 1
+        </span>
+        <h3 class="font-display text-2xl font-extrabold text-ink">Masa Tamat!</h3>
+        <p class="text-xs sm:text-sm text-slateInk mt-1">
+          Anda kehabisan masa sebelum berjaya menyambung semua petak. Cuba lagi dengan lebih pantas!
         </p>
       </div>
 
-      <!-- Ringkasan Kemajuan Semasa Masa Tamat -->
-      <div class="grid grid-cols-2 gap-2.5 bg-rose-50 p-3.5 rounded-2xl border-2 border-rose-300 text-center">
-        <div>
-          <div class="text-[10px] text-rose-800 uppercase font-extrabold">Petak Terisi</div>
-          <div id="timeout-cells" class="font-mono text-base sm:text-lg font-extrabold text-ink mt-0.5">18 / 25</div>
-        </div>
-        <div>
-          <div class="text-[10px] text-rose-800 uppercase font-extrabold">Nombor Dicapai</div>
-          <div id="timeout-nodes" class="font-mono text-base sm:text-lg font-extrabold text-coral mt-0.5">4 / 6</div>
-        </div>
-      </div>
-
-      <p class="text-xs text-center text-slateInk font-medium">
-        Selesaikan sebelum masa mencecah <strong class="text-ink">00:00.0</strong> untuk merekod markah ke papan skor.
-      </p>
-
-      <div class="grid grid-cols-2 gap-2.5 pt-1">
-        <button id="btn-timeout-sb" type="button"
-          class="py-3 rounded-2xl bg-white hover:bg-cream text-ink font-display font-extrabold text-xs sm:text-sm btn-tactile">
-          Lihat Papan Skor
-        </button>
+      <div class="flex flex-col gap-2">
         <button id="btn-timeout-retry" type="button"
-          class="py-3 rounded-2xl bg-coral hover:bg-coralDark text-white font-display font-extrabold text-xs sm:text-sm btn-tactile">
-          Cuba Semula ↻
+          class="w-full py-3.5 px-4 rounded-2xl bg-coral hover:bg-coralDark text-white font-display font-extrabold text-base btn-tactile cursor-pointer">
+          Cuba Lagi Sekarang
+        </button>
+        <button id="btn-timeout-scoreboard" type="button"
+          class="w-full py-2.5 px-4 rounded-2xl bg-amber-300 hover:bg-amber-400 text-ink font-extrabold text-xs btn-tactile cursor-pointer">
+          🏆 Lihat Papan Skor
         </button>
       </div>
     </div>
   </div>
 
   <!-- =========================================================================
-       MODAL 2: PAPAN SKOR TERASING (SAMBUNG JE SAHAJA)
+       MODAL PAPAN SKOR KHUSUS SAMBUNG JE
        ========================================================================= -->
-  <div id="scoreboard-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink/70 backdrop-blur-xs">
-    <div class="w-full max-w-lg max-h-[88dvh] flex flex-col rounded-3xl bg-white border-2 border-ink shadow-tactile-lg overflow-hidden">
-      <div class="px-5 py-4 border-b-2 border-ink flex items-center justify-between bg-paper">
-        <div>
-          <div class="flex items-center gap-2">
-            <h2 class="font-display text-lg font-extrabold text-ink">Papan Skor SAMBUNG JE</h2>
-            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-coral text-white border border-ink">
-              Tersendiri
-            </span>
+  <div id="scoreboard-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-ink/55 backdrop-blur-xs">
+    <div class="w-full max-w-lg max-h-[88dvh] rounded-3xl bg-white border-2 border-ink shadow-tactile-lg p-4 sm:p-5 flex flex-col gap-3">
+      <div class="flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-amber-300 border-2 border-ink shadow-tactile-sm flex items-center justify-center text-lg">
+            🏆
           </div>
-          <p class="text-[11px] text-slateInk font-medium">Hanya mengira rekod dalam SAMBUNG JE sahaja.</p>
+          <div>
+            <h3 class="font-display text-lg sm:text-xl font-extrabold text-ink leading-none">
+              Papan Skor SAMBUNG JE
+            </h3>
+            <p class="text-[11px] font-semibold text-slateInk mt-0.5">
+              10 Tahap &bull; Rekod masa terpantas setiap pemain
+            </p>
+          </div>
         </div>
-        <button id="btn-close-scoreboard" type="button"
-          class="p-2 rounded-xl bg-white hover:bg-cream text-ink border-2 border-ink transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
+        <button id="close-scoreboard-btn" type="button"
+          class="w-9 h-9 rounded-xl bg-paper hover:bg-cream border-2 border-ink font-extrabold text-sm text-ink flex items-center justify-center cursor-pointer">
+          ✕
         </button>
       </div>
 
-      <!-- Tab Penapis -->
-      <div class="px-5 pt-3 pb-2.5 flex items-center gap-1.5 overflow-x-auto border-b border-zinc-200 bg-white" id="sb-tabs"></div>
-
-      <!-- Ringkasan Kedudukan Pemain Aktif -->
-      <div id="personal-summary-bar" class="mx-5 mt-3 p-3 rounded-2xl bg-cream border-2 border-ink flex items-center justify-between gap-2"></div>
+      <!-- Penapis Papan Skor -->
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 shrink-0" id="sb-filter-tabs">
+        <button type="button" data-filter="overall"
+          class="sb-tab px-3 py-1.5 rounded-xl border-2 border-ink bg-ink text-white text-xs font-extrabold whitespace-nowrap cursor-pointer">
+          Keseluruhan
+        </button>
+        <button type="button" data-filter="1"
+          class="sb-tab px-2.5 py-1.5 rounded-xl border-2 border-ink bg-paper text-ink text-xs font-bold whitespace-nowrap cursor-pointer">
+          T1
+        </button>
+        <button type="button" data-filter="2"
+          class="sb-tab px-2.5 py-1.5 rounded-xl border-2 border-ink bg-paper text-ink text-xs font-bold whitespace-nowrap cursor-pointer">
+          T2
+        </button>
+        <button type="button" data-filter="3"
+          class="sb-tab px-2.5 py-1.5 rounded-xl border-2 border-ink bg-paper text-ink text-xs font-bold whitespace-nowrap cursor-pointer">
+          T3
+        </button>
+        <button type="button" data-filter="4"
+          class="sb-tab px-2.5 py-1.5 rounded-xl border-2 border-ink bg-paper text-ink text-xs font-bold whitespace-nowrap cursor-pointer">
+          T4
+        </button>
+        <button type="button" data-filter="5"
+          class="sb-tab px-2.5 py-1.5 rounded-xl border-2 border-ink bg-paper text-ink text-xs font-bold whitespace-nowrap cursor-pointer">
+          T5
+        </button>
+        <button type="button" data-filter="6"
+          class="sb-tab px-2.5 py-1.5 rounded-xl border-2 border-ink bg-paper text-ink text-xs font-bold whitespace-nowrap cursor-pointer">
+          T6
+        </button>
+        <button type="button" data-filter="7"
+          class="sb-tab px-2.5 py-1.5 rounded-xl border-2 border-ink bg-paper text-ink text-xs font-bold whitespace-nowrap cursor-pointer">
+          T7
+        </button>
+        <button type="button" data-filter="8"
+          class="sb-tab px-2.5 py-1.5 rounded-xl border-2 border-ink bg-paper text-ink text-xs font-bold whitespace-nowrap cursor-pointer">
+          T8
+        </button>
+        <button type="button" data-filter="9"
+          class="sb-tab px-2.5 py-1.5 rounded-xl border-2 border-ink bg-paper text-ink text-xs font-bold whitespace-nowrap cursor-pointer">
+          T9
+        </button>
+        <button type="button" data-filter="10"
+          class="sb-tab px-2.5 py-1.5 rounded-xl border-2 border-ink bg-paper text-ink text-xs font-bold whitespace-nowrap cursor-pointer">
+          T10
+        </button>
+      </div>
 
       <!-- Senarai Kedudukan -->
-      <div id="scoreboard-list" class="p-5 space-y-2 overflow-y-auto flex-1 bg-paper/40"></div>
-
-      <!-- Footer Papan Skor -->
-      <div class="px-5 py-3 border-t-2 border-ink bg-paper flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 min-w-0">
-          <button id="btn-share-sb" type="button"
-            class="px-3 py-2 rounded-xl bg-white hover:bg-cream border-2 border-ink text-xs font-extrabold text-ink flex items-center gap-1.5 shrink-0">
-            <span>📋</span>
-            <span id="share-sb-label">Kongsi Keputusan</span>
-          </button>
-          <span id="sj-sb-live-status" class="text-[10px] font-bold text-slateInk truncate">Menyambung carta...</span>
-        </div>
-        <button id="btn-done-scoreboard" type="button"
-          class="px-4 py-2 rounded-xl bg-ink text-white font-display text-xs font-extrabold shrink-0">
-          Tutup
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- =========================================================================
-       MODAL 3: PANDUAN CARA MAIN
-       ========================================================================= -->
-  <div id="help-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink/70 backdrop-blur-xs">
-    <div class="w-full max-w-md rounded-3xl bg-white border-2 border-ink shadow-tactile-lg p-5 sm:p-6 space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 class="font-display text-lg font-extrabold text-ink">Cara Main SAMBUNG JE</h2>
-        <button id="btn-close-help" type="button" class="p-1.5 rounded-lg bg-paper text-ink hover:bg-cream border-2 border-ink">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
+      <div id="scoreboard-list" class="flex-1 min-h-0 overflow-y-auto space-y-2 pr-0.5">
+        <!-- Dijana secara dinamik -->
       </div>
 
-      <ul class="space-y-2.5 text-xs sm:text-sm text-zinc-700 font-medium">
-        <li class="flex items-start gap-2.5">
-          <span class="w-6 h-6 rounded-full bg-coral text-white border border-ink font-display font-extrabold flex items-center justify-center shrink-0 mt-0.5 text-xs">1</span>
-          <span>Seret jari atau tetikus dari nombor <strong class="text-ink">1</strong> ke <strong class="text-ink">2</strong>, <strong class="text-ink">3</strong> dan seterusnya mengikut urutan menaik.</span>
-        </li>
-        <li class="flex items-start gap-2.5">
-          <span class="w-6 h-6 rounded-full bg-ink text-white font-display font-extrabold flex items-center justify-center shrink-0 mt-0.5 text-xs">2</span>
-          <span>Laluan <strong class="text-ink">mesti memenuhi 100% petak</strong> pada grid sebelum menyentuh nombor terakhir.</span>
-        </li>
-        <li class="flex items-start gap-2.5">
-          <span class="w-6 h-6 rounded-full bg-amber-300 text-ink border border-ink font-display font-extrabold flex items-center justify-center shrink-0 mt-0.5 text-xs">3</span>
-          <span>Tersilap langkah? Seret patah balik ke petak sebelumnya atau sentuh mana-mana petak laluan lama untuk <strong class="text-ink">Undur pantas</strong>.</span>
-        </li>
-        <li class="flex items-start gap-2.5">
-          <span class="w-6 h-6 rounded-full bg-red-600 text-white border border-ink font-display font-extrabold flex items-center justify-center shrink-0 mt-0.5 text-xs">4</span>
-          <span>Garisan <strong class="text-red-700">merah pekat</strong> pada Tahap 4–6 ialah dinding penghalang yang tidak boleh ditembusi.</span>
-        </li>
-      </ul>
-
-      <button id="btn-start-playing" type="button"
-        class="w-full py-3 rounded-2xl bg-coral hover:bg-coralDark text-white font-display font-extrabold text-sm btn-tactile">
-        Faham, Sambung Main!
-      </button>
+      <div class="pt-1 border-t border-zinc-200 flex items-center justify-between text-[11px] text-slateInk shrink-0">
+        <span id="sb-player-rank-note">Lengkapkan tahap untuk masuk carta!</span>
+        <span id="sb-live-status" class="font-mono font-bold text-ink">SAMBUNG JE • Live</span>
+      </div>
     </div>
   </div>
 
   <script>
     /**
      * ============================================================================
-     * SAMBUNG JE — Enjin Teka-Teki Laluan, Audio Web API & Papan Skor Terasing
+     * SAMBUNG JE — Teka-Teki Laluan Hamiltonian (10 Tahap) | mainkejab.my
      * ============================================================================
      */
 
@@ -700,6 +543,23 @@
     const SCOREBOARD_STORAGE_KEY = 'sambungje_isolated_scoreboard_v1';
     const SOUND_PREF_KEY = 'sambungje_sound_enabled_v1';
     const API_SAMBUNG_JE_SCORES = '/api/sambung-je/scores';
+    const memoryStorage = {};
+
+    function safeStorageGet(key) {
+      try {
+        return window.localStorage.getItem(key);
+      } catch (_) {
+        return Object.prototype.hasOwnProperty.call(memoryStorage, key) ? memoryStorage[key] : null;
+      }
+    }
+
+    function safeStorageSet(key, value) {
+      memoryStorage[key] = String(value);
+      try {
+        window.localStorage.setItem(key, String(value));
+      } catch (_) {}
+    }
+
     // 16 Negeri & Wilayah Persekutuan Malaysia
     const MALAYSIA_STATES = [
       'Johor',
@@ -721,18 +581,14 @@
     ];
 
     /**
-     * ============================================================================
-     * ENJIN BUNYI WEB AUDIO API (TANPA FAIL AUDIO LUARAN)
-     * ============================================================================
+     * Enjin Kesan Bunyi Web Audio API (Tiada fail luaran diperlukan)
      */
     const SoundFX = (() => {
       let ctx = null;
       let enabled = true;
 
-      try {
-        const savedPref = localStorage.getItem(SOUND_PREF_KEY);
-        if (savedPref === 'false') enabled = false;
-      } catch (_) {}
+      const savedPref = safeStorageGet(SOUND_PREF_KEY);
+      if (savedPref === 'false') enabled = false;
 
       function ensureContext() {
         if (!ctx) {
@@ -742,9 +598,90 @@
           }
         }
         if (ctx && ctx.state === 'suspended') {
-          ctx.resume().catch(() => {});
+          ctx.resume();
         }
         return ctx;
+      }
+
+      function playTone({ freq = 440, endFreq = null, type = 'sine', duration = 0.1, gain = 0.12, delay = 0 }) {
+        if (!enabled) return;
+        const audioCtx = ensureContext();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const amp = audioCtx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (endFreq !== null) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+        }
+
+        amp.gain.setValueAtTime(0.0001, now);
+        amp.gain.linearRampToValueAtTime(gain, now + 0.012);
+        amp.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(amp);
+        amp.connect(audioCtx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      function playStep(stepIndex) {
+        const pentatonic = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99];
+        const note = pentatonic[stepIndex % pentatonic.length];
+        playTone({ freq: note, endFreq: note * 1.03, type: 'triangle', duration: 0.085, gain: 0.09 });
+      }
+
+      function playCheckpoint(checkpointNumber) {
+        const base = 440 + Math.min(checkpointNumber, 12) * 35;
+        playTone({ freq: base, type: 'sine', duration: 0.11, gain: 0.13 });
+        playTone({ freq: base * 1.25, type: 'triangle', duration: 0.14, gain: 0.11, delay: 0.055 });
+      }
+
+      function playUndo() {
+        playTone({ freq: 340, endFreq: 210, type: 'sine', duration: 0.09, gain: 0.08 });
+      }
+
+      function playBlocked() {
+        playTone({ freq: 145, endFreq: 95, type: 'sawtooth', duration: 0.13, gain: 0.09 });
+      }
+
+      function playHint() {
+        playTone({ freq: 587.33, type: 'sine', duration: 0.1, gain: 0.1 });
+        playTone({ freq: 880, type: 'sine', duration: 0.16, gain: 0.1, delay: 0.07 });
+      }
+
+      function playWin() {
+        const fanfare = [523.25, 659.25, 783.99, 1046.50];
+        fanfare.forEach((f, idx) => {
+          playTone({
+            freq: f,
+            type: 'triangle',
+            duration: idx === fanfare.length - 1 ? 0.34 : 0.14,
+            gain: 0.14,
+            delay: idx * 0.085
+          });
+        });
+      }
+
+      function playTimeout() {
+        const notes = [392.00, 349.23, 311.13, 261.63];
+        notes.forEach((f, idx) => {
+          playTone({
+            freq: f,
+            type: 'sawtooth',
+            duration: 0.18,
+            gain: 0.09,
+            delay: idx * 0.11
+          });
+        });
+      }
+
+      function playTickUrgent() {
+        playTone({ freq: 920, type: 'sine', duration: 0.05, gain: 0.06 });
       }
 
       function isEnabled() {
@@ -753,220 +690,12 @@
 
       function toggle() {
         enabled = !enabled;
-        try {
-          localStorage.setItem(SOUND_PREF_KEY, String(enabled));
-        } catch (_) {}
+        safeStorageSet(SOUND_PREF_KEY, String(enabled));
         if (enabled) {
           ensureContext();
           playStep(0);
         }
         return enabled;
-      }
-
-      // 1. Bunyi langkah sah (Pop taktil lembut dengan pic menaik sedikit ikut panjang laluan)
-      function playStep(pathLength = 1) {
-        if (!enabled) return;
-        const audio = ensureContext();
-        if (!audio) return;
-
-        const now = audio.currentTime;
-        const osc = audio.createOscillator();
-        const gain = audio.createGain();
-
-        const baseFreq = 320 + Math.min(pathLength, 36) * 7;
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(baseFreq, now);
-        osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.28, now + 0.055);
-
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.11, now + 0.008);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
-
-        osc.connect(gain);
-        gain.connect(audio.destination);
-        osc.start(now);
-        osc.stop(now + 0.07);
-      }
-
-      // 2. Bunyi sambung titik bernombor (Chime cerah dua nada)
-      function playCheckpoint(nodeNum = 2) {
-        if (!enabled) return;
-        const audio = ensureContext();
-        if (!audio) return;
-
-        const now = audio.currentTime;
-        const root = 523.25 + (nodeNum % 6) * 35; // C5 naik perlahan
-        const freqs = [root, root * 1.25];
-
-        freqs.forEach((f, idx) => {
-          const osc = audio.createOscillator();
-          const gain = audio.createGain();
-          const t0 = now + idx * 0.055;
-
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(f, t0);
-
-          gain.gain.setValueAtTime(0.001, t0);
-          gain.gain.linearRampToValueAtTime(0.14, t0 + 0.01);
-          gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.16);
-
-          osc.connect(gain);
-          gain.connect(audio.destination);
-          osc.start(t0);
-          osc.stop(t0 + 0.17);
-        });
-      }
-
-      // 3. Bunyi undur / patah balik (Blip menurun pendek)
-      function playUndo() {
-        if (!enabled) return;
-        const audio = ensureContext();
-        if (!audio) return;
-
-        const now = audio.currentTime;
-        const osc = audio.createOscillator();
-        const gain = audio.createGain();
-
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(340, now);
-        osc.frequency.exponentialRampToValueAtTime(210, now + 0.065);
-
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.09, now + 0.008);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
-
-        osc.connect(gain);
-        gain.connect(audio.destination);
-        osc.start(now);
-        osc.stop(now + 0.075);
-      }
-
-      // 4. Bunyi SALAH / KESILAPAN (Low descending sawtooth/square buzz + getaran ringan)
-      function playError() {
-        if (navigator.vibrate) {
-          try { navigator.vibrate([35, 30, 45]); } catch (_) {}
-        }
-        if (!enabled) return;
-        const audio = ensureContext();
-        if (!audio) return;
-
-        const now = audio.currentTime;
-
-        [0, 0.11].forEach((offset, idx) => {
-          const osc = audio.createOscillator();
-          const filter = audio.createBiquadFilter();
-          const gain = audio.createGain();
-
-          const t0 = now + offset;
-          osc.type = idx === 0 ? 'sawtooth' : 'square';
-          osc.frequency.setValueAtTime(idx === 0 ? 175 : 142, t0);
-          osc.frequency.exponentialRampToValueAtTime(idx === 0 ? 128 : 98, t0 + 0.095);
-
-          filter.type = 'lowpass';
-          filter.frequency.setValueAtTime(680, t0);
-
-          gain.gain.setValueAtTime(0.001, t0);
-          gain.gain.linearRampToValueAtTime(0.15, t0 + 0.01);
-          gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.105);
-
-          osc.connect(filter);
-          filter.connect(gain);
-          gain.connect(audio.destination);
-
-          osc.start(t0);
-          osc.stop(t0 + 0.11);
-        });
-      }
-
-      // 5. Bunyi MENANG / TAHAP SELESAI (Arpeggio kord ceria)
-      function playVictory() {
-        if (!enabled) return;
-        const audio = ensureContext();
-        if (!audio) return;
-
-        const now = audio.currentTime;
-        const notes = [523.25, 659.25, 783.99, 1046.5];
-
-        notes.forEach((freq, i) => {
-          const osc = audio.createOscillator();
-          const gain = audio.createGain();
-          const t0 = now + i * 0.08;
-
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(freq, t0);
-
-          gain.gain.setValueAtTime(0.001, t0);
-          gain.gain.linearRampToValueAtTime(0.16, t0 + 0.015);
-          gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.34);
-
-          osc.connect(gain);
-          gain.connect(audio.destination);
-          osc.start(t0);
-          osc.stop(t0 + 0.36);
-        });
-      }
-
-      // 6. Bunyi TICK AMARAN 10 SAAT TERAKHIR
-      function playCountdownTick(secondsLeft) {
-        if (!enabled) return;
-        const audio = ensureContext();
-        if (!audio) return;
-
-        const now = audio.currentTime;
-        const osc = audio.createOscillator();
-        const gain = audio.createGain();
-
-        const pitch = secondsLeft <= 3 ? 980 : 780;
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(pitch, now);
-        osc.frequency.exponentialRampToValueAtTime(pitch * 0.72, now + 0.045);
-
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(secondsLeft <= 3 ? 0.16 : 0.11, now + 0.006);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
-
-        osc.connect(gain);
-        gain.connect(audio.destination);
-        osc.start(now);
-        osc.stop(now + 0.06);
-      }
-
-      // 7. Bunyi PENGGETAR MASA TAMAT (Descending alarm buzzer)
-      function playTimeOver() {
-        if (navigator.vibrate) {
-          try { navigator.vibrate([120, 60, 180]); } catch (_) {}
-        }
-        if (!enabled) return;
-        const audio = ensureContext();
-        if (!audio) return;
-
-        const now = audio.currentTime;
-        const tones = [310, 245, 175];
-
-        tones.forEach((freq, i) => {
-          const osc = audio.createOscillator();
-          const filter = audio.createBiquadFilter();
-          const gain = audio.createGain();
-          const t0 = now + i * 0.14;
-
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(freq, t0);
-          osc.frequency.linearRampToValueAtTime(freq * 0.85, t0 + 0.13);
-
-          filter.type = 'lowpass';
-          filter.frequency.setValueAtTime(720, t0);
-
-          gain.gain.setValueAtTime(0.001, t0);
-          gain.gain.linearRampToValueAtTime(0.16, t0 + 0.015);
-          gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.15);
-
-          osc.connect(filter);
-          filter.connect(gain);
-          gain.connect(audio.destination);
-
-          osc.start(t0);
-          osc.stop(t0 + 0.16);
-        });
       }
 
       return {
@@ -975,518 +704,426 @@
         playStep,
         playCheckpoint,
         playUndo,
-        playError,
-        playVictory,
-        playCountdownTick,
-        playTimeOver
+        playBlocked,
+        playHint,
+        playWin,
+        playTimeout,
+        playTickUrgent
       };
     })();
 
     /**
-     * ============================================================================
-     * 6 TAHAP TERJAMIN BOLEH DISELESAIKAN DENGAN HAD MASA KETAT (45s - 120s)
-     * Setiap laluan disahkan Hamiltonian (100% petak unik) & titik nombor menaik.
-     * ============================================================================
+     * Pembina laluan Hamiltonian untuk grid bersaiz besar (Tahap 1 hingga 10)
+     */
+    function buildSerpentineRowsPath(size) {
+      const path = [];
+      for (let r = 0; r < size; r++) {
+        if (r % 2 === 0) {
+          for (let c = 0; c < size; c++) path.push(r * size + c);
+        } else {
+          for (let c = size - 1; c >= 0; c--) path.push(r * size + c);
+        }
+      }
+      return path;
+    }
+
+    function buildSerpentineColsPath(size) {
+      const path = [];
+      for (let c = 0; c < size; c++) {
+        if (c % 2 === 0) {
+          for (let r = 0; r < size; r++) path.push(r * size + c);
+        } else {
+          for (let r = size - 1; r >= 0; r--) path.push(r * size + c);
+        }
+      }
+      return path;
+    }
+
+    function buildSpiralInwardPath(size) {
+      const path = [];
+      let top = 0, bottom = size - 1, left = 0, right = size - 1;
+      while (top <= bottom && left <= right) {
+        for (let c = left; c <= right; c++) path.push(top * size + c);
+        top++;
+        for (let r = top; r <= bottom; r++) path.push(r * size + right);
+        right--;
+        if (top <= bottom) {
+          for (let c = right; c >= left; c--) path.push(bottom * size + c);
+          bottom--;
+        }
+        if (left <= right) {
+          for (let r = bottom; r >= top; r--) path.push(r * size + left);
+          left++;
+        }
+      }
+      return path;
+    }
+
+    function buildDoubleSwitchbackPath(size) {
+      // Corak zig-zag berlapis berpasangan untuk grid besar (7x7, 8x8, 9x9)
+      const path = [];
+      let r = 0;
+      while (r < size) {
+        if (r + 1 < size) {
+          const bandIndex = Math.floor(r / 2);
+          if (bandIndex % 2 === 0) {
+            for (let c = 0; c < size; c++) {
+              if (c % 2 === 0) {
+                path.push(r * size + c, (r + 1) * size + c);
+              } else {
+                path.push((r + 1) * size + c, r * size + c);
+              }
+            }
+          } else {
+            for (let c = size - 1; c >= 0; c--) {
+              const offset = size - 1 - c;
+              if (offset % 2 === 0) {
+                path.push(r * size + c, (r + 1) * size + c);
+              } else {
+                path.push((r + 1) * size + c, r * size + c);
+              }
+            }
+          }
+          r += 2;
+        } else {
+          // Baris tunggal terakhir (untuk grid ganjil seperti 7x7 dan 9x9)
+          const prevEndCol = path[path.length - 1] % size;
+          if (prevEndCol === 0) {
+            for (let c = 0; c < size; c++) path.push(r * size + c);
+          } else {
+            for (let c = size - 1; c >= 0; c--) path.push(r * size + c);
+          }
+          r += 1;
+        }
+      }
+      return path;
+    }
+
+    /**
+     * 10 Tahap Permainan SAMBUNG JE:
+     * Tahap 1–5: Pemanas badan (5x5 hingga 7x7, 0–8 dinding)
+     * Tahap 6–10: Cabaran Sukar & Pakar (7x7 hingga 9x9, 12–26 dinding merah)
      */
     const LEVELS = [
       {
         id: 1,
-        name: 'Tahap 1',
-        subtitle: 'Mudah',
+        title: "Pemanas Badan",
+        difficultyLabel: "Santai",
+        difficultyTone: "easy",
         size: 5,
         timeLimitSec: 45,
-        solutionPath: [
-          [0,0],[0,1],[0,2],[0,3],[0,4],
-          [1,4],[1,3],[1,2],[1,1],[1,0],
-          [2,0],[2,1],[2,2],[2,3],[2,4],
-          [3,4],[3,3],[3,2],[3,1],[3,0],
-          [4,0],[4,1],[4,2],[4,3],[4,4]
-        ],
-        checkpointIndices: [0, 4, 9, 14, 19, 24],
+        baseScore: 700,
+        solutionPath: buildSerpentineRowsPath(5),
+        checkpointSteps: [0, 4, 9, 14, 19, 24],
         walls: []
       },
       {
         id: 2,
-        name: 'Tahap 2',
-        subtitle: 'Liku',
+        title: "Lingkaran Kota",
+        difficultyLabel: "Santai",
+        difficultyTone: "easy",
         size: 5,
-        timeLimitSec: 55,
-        solutionPath: [
-          [0,0],[0,1],[0,2],[0,3],[0,4],
-          [1,4],[2,4],[3,4],[4,4],
-          [4,3],[4,2],[4,1],[4,0],
-          [3,0],[2,0],[1,0],
-          [1,1],[1,2],[1,3],
-          [2,3],[3,3],
-          [3,2],[3,1],
-          [2,1],[2,2]
-        ],
-        checkpointIndices: [0, 4, 8, 12, 16, 20, 24],
+        timeLimitSec: 50,
+        baseScore: 800,
+        solutionPath: buildSpiralInwardPath(5),
+        checkpointSteps: [0, 4, 8, 12, 16, 20, 24],
         walls: []
       },
       {
         id: 3,
-        name: 'Tahap 3',
-        subtitle: 'Dinding',
+        title: "Lorong Menegak",
+        difficultyLabel: "Sederhana",
+        difficultyTone: "medium",
         size: 6,
-        timeLimitSec: 75,
-        solutionPath: [
-          [0,0],[1,0],[2,0],[3,0],[4,0],[5,0],
-          [5,1],[4,1],[3,1],[2,1],[1,1],[0,1],
-          [0,2],[1,2],[2,2],[3,2],[4,2],[5,2],
-          [5,3],[4,3],[3,3],[2,3],[1,3],[0,3],
-          [0,4],[1,4],[2,4],[3,4],[4,4],[5,4],
-          [5,5],[4,5],[3,5],[2,5],[1,5],[0,5]
-        ],
-        checkpointIndices: [0, 5, 11, 17, 23, 29, 35],
+        timeLimitSec: 65,
+        baseScore: 950,
+        solutionPath: buildSerpentineColsPath(6),
+        checkpointSteps: [0, 5, 11, 17, 23, 29, 35],
         walls: []
       },
       {
         id: 4,
-        name: 'Tahap 4',
-        subtitle: 'Berliku',
+        title: "Simpang Berliku",
+        difficultyLabel: "Sederhana",
+        difficultyTone: "medium",
         size: 6,
-        timeLimitSec: 90,
-        solutionPath: [
-          [0,0],[0,1],[0,2],[0,3],[0,4],[0,5],
-          [1,5],[2,5],[3,5],[4,5],[5,5],
-          [5,4],[5,3],[5,2],[5,1],[5,0],
-          [4,0],[3,0],[2,0],[1,0],
-          [1,1],[1,2],[1,3],[1,4],
-          [2,4],[3,4],[4,4],
-          [4,3],[4,2],[4,1],
-          [3,1],[2,1],
-          [2,2],[2,3],
-          [3,3],[3,2]
-        ],
-        checkpointIndices: [0, 5, 10, 15, 19, 23, 26, 29, 35],
+        timeLimitSec: 75,
+        baseScore: 1100,
+        solutionPath: buildSpiralInwardPath(6),
+        checkpointSteps: [0, 5, 10, 15, 19, 23, 27, 31, 35],
         walls: []
       },
       {
         id: 5,
-        name: 'Tahap 5',
-        subtitle: 'Cabaran',
+        title: "Ujian Sempadan",
+        difficultyLabel: "Sederhana",
+        difficultyTone: "medium",
         size: 7,
-        timeLimitSec: 105,
-        solutionPath: [
-          [0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],
-          [1,6],[1,5],[1,4],[1,3],[1,2],[1,1],[1,0],
-          [2,0],[2,1],[2,2],[2,3],[2,4],[2,5],[2,6],
-          [3,6],[3,5],[3,4],[3,3],[3,2],[3,1],[3,0],
-          [4,0],[4,1],[4,2],[4,3],[4,4],[4,5],[4,6],
-          [5,6],[5,5],[5,4],[5,3],[5,2],[5,1],[5,0],
-          [6,0],[6,1],[6,2],[6,3],[6,4],[6,5],[6,6]
-        ],
-        checkpointIndices: [0, 6, 13, 20, 27, 34, 41, 48],
+        timeLimitSec: 90,
+        baseScore: 1250,
+        solutionPath: buildSerpentineRowsPath(7),
+        checkpointSteps: [0, 6, 13, 20, 27, 34, 41, 48],
         walls: []
       },
       {
         id: 6,
-        name: 'Tahap 6',
-        subtitle: 'Pakar',
+        title: "Pusaran Teras",
+        difficultyLabel: "Susah I",
+        difficultyTone: "hard",
         size: 7,
-        timeLimitSec: 120,
-        solutionPath: [
-          [0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],
-          [6,1],[6,2],[6,3],[6,4],[6,5],[6,6],
-          [5,6],[4,6],[3,6],[2,6],[1,6],[0,6],
-          [0,5],[0,4],[0,3],[0,2],[0,1],
-          [1,1],[2,1],[3,1],[4,1],[5,1],
-          [5,2],[5,3],[5,4],[5,5],
-          [4,5],[3,5],[2,5],[1,5],
-          [1,4],[1,3],[1,2],
-          [2,2],[3,2],[4,2],
-          [4,3],[4,4],
-          [3,4],[2,4],
-          [2,3],[3,3]
-        ],
-        checkpointIndices: [0, 6, 12, 18, 23, 28, 32, 36, 42, 48],
+        timeLimitSec: 100,
+        baseScore: 1450,
+        solutionPath: buildSpiralInwardPath(7),
+        checkpointSteps: [0, 6, 12, 18, 23, 28, 33, 38, 43, 48],
+        walls: []
+      },
+      {
+        id: 7,
+        title: "Zig-Zag Berkembar",
+        difficultyLabel: "Susah II",
+        difficultyTone: "hard",
+        size: 7,
+        timeLimitSec: 110,
+        baseScore: 1600,
+        solutionPath: buildDoubleSwitchbackPath(7),
+        checkpointSteps: [0, 6, 13, 20, 27, 34, 41, 48],
+        walls: []
+      },
+      {
+        id: 8,
+        title: "Labirin Gentar",
+        difficultyLabel: "Gentar",
+        difficultyTone: "extreme",
+        size: 8,
+        timeLimitSec: 125,
+        baseScore: 1800,
+        solutionPath: buildSpiralInwardPath(8),
+        checkpointSteps: [0, 7, 14, 21, 27, 33, 39, 45, 51, 57, 63],
+        walls: []
+      },
+      {
+        id: 9,
+        title: "Perangkap Maut",
+        difficultyLabel: "Maut",
+        difficultyTone: "extreme",
+        size: 8,
+        timeLimitSec: 140,
+        baseScore: 2000,
+        solutionPath: buildDoubleSwitchbackPath(8),
+        checkpointSteps: [0, 7, 15, 23, 31, 39, 47, 55, 63],
+        walls: []
+      },
+      {
+        id: 10,
+        title: "Dewa Laluan",
+        difficultyLabel: "Pakar Akhir",
+        difficultyTone: "extreme",
+        size: 9,
+        timeLimitSec: 165,
+        baseScore: 2250,
+        solutionPath: buildDoubleSwitchbackPath(9),
+        checkpointSteps: [0, 8, 17, 26, 35, 44, 53, 62, 71, 80],
         walls: []
       }
     ];
 
-    function verifyAllLevelsIntegrity() {
-      LEVELS.forEach((level) => {
-        const expectedLen = level.size * level.size;
-        const seen = new Set();
-        let valid = level.solutionPath.length === expectedLen;
-
-        for (let i = 0; i < level.solutionPath.length; i++) {
-          const [r, c] = level.solutionPath[i];
-          const key = `${r},${c}`;
-          if (r < 0 || r >= level.size || c < 0 || c >= level.size || seen.has(key)) {
-            valid = false;
-            break;
-          }
-          seen.add(key);
-          if (i > 0) {
-            const [pr, pc] = level.solutionPath[i - 1];
-            if (Math.abs(pr - r) + Math.abs(pc - c) !== 1) {
-              valid = false;
-              break;
-            }
-          }
-        }
-
-        const cps = level.checkpointIndices;
-        if (!cps.length || cps[0] !== 0 || cps[cps.length - 1] !== expectedLen - 1) {
-          valid = false;
-        }
-        for (let i = 1; i < cps.length; i++) {
-          if (cps[i] <= cps[i - 1]) valid = false;
-        }
-
-        if (!valid) {
-          console.error(`Konfigurasi laluan tidak sah pada ${level.name}`);
-        }
-      });
-    }
-
-    function generateVerifiedWalls(level, count) {
+    /**
+     * Jana dinding penghalang secara automatik HANYA pada sempadan bukan laluan penyelesaian
+     */
+    function generateVerifiedWalls(level, maxWalls) {
+      const { size, solutionPath } = level;
       const usedEdges = new Set();
-      for (let i = 0; i < level.solutionPath.length - 1; i++) {
-        const [r1, c1] = level.solutionPath[i];
-        const [r2, c2] = level.solutionPath[i + 1];
-        usedEdges.add(`${r1},${c1}-${r2},${c2}`);
-        usedEdges.add(`${r2},${c2}-${r1},${c1}`);
+      for (let i = 0; i < solutionPath.length - 1; i++) {
+        const a = solutionPath[i];
+        const b = solutionPath[i + 1];
+        usedEdges.add(a < b ? `${a}-${b}` : `${b}-${a}`);
       }
 
-      const validBoundaries = [];
-      for (let r = 0; r < level.size; r++) {
-        for (let c = 0; c < level.size; c++) {
-          if (r + 1 < level.size && !usedEdges.has(`${r},${c}-${r+1},${c}`)) {
-            validBoundaries.push([[r, c], [r + 1, c]]);
+      const candidateWalls = [];
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const idx = r * size + c;
+          if (c + 1 < size) {
+            const rightIdx = r * size + (c + 1);
+            const key = `${idx}-${rightIdx}`;
+            if (!usedEdges.has(key)) candidateWalls.push([idx, rightIdx]);
           }
-          if (c + 1 < level.size && !usedEdges.has(`${r},${c}-${r},${c+1}`)) {
-            validBoundaries.push([[r, c], [r, c + 1]]);
+          if (r + 1 < size) {
+            const downIdx = (r + 1) * size + c;
+            const key = `${idx}-${downIdx}`;
+            if (!usedEdges.has(key)) candidateWalls.push([idx, downIdx]);
           }
         }
       }
 
-      const walls = [];
-      if (validBoundaries.length > 0 && count > 0) {
-        const step = Math.max(1, Math.floor(validBoundaries.length / count));
-        for (let i = 1; i < validBoundaries.length && walls.length < count; i += step) {
-          walls.push(validBoundaries[i]);
-        }
+      const selected = [];
+      if (candidateWalls.length === 0 || maxWalls <= 0) return selected;
+      const step = Math.max(1, Math.floor(candidateWalls.length / maxWalls));
+      for (let i = 1; i < candidateWalls.length && selected.length < maxWalls; i += step) {
+        selected.push(candidateWalls[i]);
       }
-      return walls;
+      return selected;
     }
 
-    verifyAllLevelsIntegrity();
+    // Dinding penghalang meningkat drastik selepas Tahap 5
     LEVELS[2].walls = generateVerifiedWalls(LEVELS[2], 4);
     LEVELS[3].walls = generateVerifiedWalls(LEVELS[3], 6);
     LEVELS[4].walls = generateVerifiedWalls(LEVELS[4], 8);
-    LEVELS[5].walls = generateVerifiedWalls(LEVELS[5], 10);
+    LEVELS[5].walls = generateVerifiedWalls(LEVELS[5], 12);
+    LEVELS[6].walls = generateVerifiedWalls(LEVELS[6], 15);
+    LEVELS[7].walls = generateVerifiedWalls(LEVELS[7], 18);
+    LEVELS[8].walls = generateVerifiedWalls(LEVELS[8], 22);
+    LEVELS[9].walls = generateVerifiedWalls(LEVELS[9], 26);
 
-    // ============================================================================
-    // KEADAAN APLIKASI & PERMAINAN
-    // ============================================================================
+    // Keadaan Pemain & Permainan
     let activeProfile = null;
     let currentLevelIndex = 0;
-    let userPath = [];
-    let checkpointsMap = new Map();
-    let totalNodes = 0;
+    let playerPath = [];
+    let checkpointMap = new Map();
+    let totalCheckpoints = 0;
     let wallSet = new Set();
+    let isPointerDown = false;
+    let isLevelCompleted = false;
+    let isTimeExpired = false;
 
-    let isDragging = false;
-    let isCompleted = false;
-    let isTimeOver = false;
-    let lastErrorStamp = 0;
+    // Keadaan Undur Masa (Countdown)
     let timerInterval = null;
-    let startTimeMs = null;
-    let elapsedMs = 0;
-    let hintPenaltyMs = 0;
-    let lastWarnedSecond = null;
-    let hintCount = 0;
-    let resetCount = 0;
-    let lastVictorySummary = null;
-    let activeScoreboardTab = 'overall';
+    let levelDurationMs = 45000;
+    let endTimestamp = 0;
+    let timerStarted = false;
+    let lastUrgentSecond = -1;
 
     // Rujukan DOM
     const registrationGate = document.getElementById('registration-gate');
-    const gameShell = document.getElementById('game-shell');
-    const gridLayer = document.getElementById('grid-layer');
+    const registrationForm = document.getElementById('registration-form');
+    const regNameInput = document.getElementById('reg-name');
+    const regStateSelect = document.getElementById('reg-state');
+    const regThreadsInput = document.getElementById('reg-threads');
+    const regErrorEl = document.getElementById('reg-error');
+    const hudPlayerSummary = document.getElementById('hud-player-summary');
+
+    const gridContainer = document.getElementById('grid-container');
     const boardWrapper = document.getElementById('board-wrapper');
-    const svgLineShadow = document.getElementById('svg-line-shadow');
-    const svgLineCore = document.getElementById('svg-line-core');
-    const svgHeadDot = document.getElementById('svg-head-dot');
+    const trailLine = document.getElementById('trail-line');
+    const trailGlow = document.getElementById('trail-glow');
+    const wallsLayer = document.getElementById('walls-layer');
+    const levelSelector = document.getElementById('level-selector');
+    const levelBadge = document.getElementById('level-badge');
+    const levelDifficultyTag = document.getElementById('level-difficulty-tag');
+    const levelTitle = document.getElementById('level-title');
+    const progressCounter = document.getElementById('progress-counter');
+    const progressBar = document.getElementById('progress-bar');
     const timerBox = document.getElementById('timer-box');
     const timerDisplay = document.getElementById('timer-display');
-    const timeLimitBadge = document.getElementById('time-limit-badge');
-    const timeBarFill = document.getElementById('time-bar-fill');
-    const progressDisplay = document.getElementById('progress-display');
-    const nextNodeDisplay = document.getElementById('next-node-display');
-    const statusBanner = document.getElementById('status-banner');
-    const stageSelector = document.getElementById('stage-selector');
+    const toastBanner = document.getElementById('toast-banner');
+    const toastText = document.getElementById('toast-text');
+    const winModal = document.getElementById('win-modal');
+    const timeoutModal = document.getElementById('timeout-modal');
+    const scoreboardModal = document.getElementById('scoreboard-modal');
+
+    let toastTimeout = null;
+    let activeScoreboardFilter = 'overall';
 
     // ============================================================================
-    // KAWALAN TOGOL BUNYI UI
-    // ============================================================================
-    function syncSoundToggleUI() {
-      const on = SoundFX.isEnabled();
-      document.getElementById('sound-icon').textContent = on ? '🔊' : '🔇';
-      document.getElementById('sound-label').textContent = on ? 'Hidup' : 'Senyap';
-    }
-
-    document.getElementById('btn-toggle-sound').addEventListener('click', () => {
-      SoundFX.toggle();
-      syncSoundToggleUI();
-    });
-
-    // ============================================================================
-    // PENGURUSAN PROFIL PEMAIN (SEMUA 3 MEDAN WAJIB DIISI)
+    // PENGURUSAN PROFIL PEMAIN (NAMA, NEGERI, THREADS USERNAME)
     // ============================================================================
     function normalizeThreadsHandle(raw) {
-      const cleaned = (raw || '').trim().replace(/\s+/g, '').replace(/^@+/, '');
-      if (!cleaned) return '';
-      return '@' + cleaned;
+      const cleaned = String(raw || '').trim().replace(/^@+/, '').replace(/\s+/g, '');
+      return cleaned ? `@${cleaned}` : '';
     }
 
-    function isProfileComplete(p) {
-      if (!p) return false;
-      const validName = typeof p.name === 'string' && p.name.trim().length > 0;
-      const validState = typeof p.state === 'string' && p.state.trim().length > 0;
-      const normalizedThreads = normalizeThreadsHandle(p.threads);
-      const validThreads = normalizedThreads.length >= 2;
-      return validName && validState && validThreads;
+    function isProfileComplete(profile) {
+      if (!profile) return false;
+      const nameOk = typeof profile.name === 'string' && profile.name.trim().length >= 2;
+      const stateOk = typeof profile.state === 'string' && MALAYSIA_STATES.includes(profile.state);
+      const threadsOk = typeof profile.threads === 'string' && /^@[a-zA-Z0-9._]{1,30}$/.test(profile.threads);
+      return nameOk && stateOk && threadsOk;
     }
 
     function loadSavedProfile() {
       try {
-        const raw = localStorage.getItem(PROFILE_STORAGE_KEY);
+        const raw = safeStorageGet(PROFILE_STORAGE_KEY);
         if (!raw) return null;
         const parsed = JSON.parse(raw);
         if (isProfileComplete(parsed)) {
           parsed.threads = normalizeThreadsHandle(parsed.threads);
           return parsed;
         }
-      } catch (_) {}
+      } catch (err) {
+        console.debug('Profile read skipped:', err);
+      }
       return null;
     }
 
     function persistProfile(profile) {
       try {
-        localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
-      } catch (_) {}
-    }
-
-    function populateStatesDropdown() {
-      const select = document.getElementById('reg-state');
-      MALAYSIA_STATES.forEach(st => {
-        const opt = document.createElement('option');
-        opt.value = st;
-        opt.textContent = st;
-        select.appendChild(opt);
-      });
-    }
-
-    function clearFieldErrors() {
-      ['reg-name', 'reg-state', 'reg-threads'].forEach(id => {
-        const el = document.getElementById(id);
-        el.classList.remove('border-rose-500', 'bg-rose-50');
-        el.classList.add('border-ink/25');
-      });
-      document.getElementById('reg-error-msg').classList.add('hidden');
-    }
-
-    function markFieldInvalid(el) {
-      el.classList.remove('border-ink/25');
-      el.classList.add('border-rose-500', 'bg-rose-50');
-    }
-
-    function initRegistrationGate() {
-      populateStatesDropdown();
-      syncSoundToggleUI();
-
-      const saved = loadSavedProfile();
-      const nameInput = document.getElementById('reg-name');
-      const stateSelect = document.getElementById('reg-state');
-      const threadsInput = document.getElementById('reg-threads');
-      const returningCard = document.getElementById('returning-player-card');
-      const returningSummary = document.getElementById('returning-player-summary');
-
-      if (saved) {
-        nameInput.value = saved.name;
-        stateSelect.value = saved.state;
-        threadsInput.value = saved.threads;
-
-        returningSummary.textContent = `${saved.name} • ${saved.state} • ${saved.threads}`;
-        returningCard.classList.remove('hidden');
-
-        document.getElementById('btn-quick-continue').addEventListener('click', () => {
-          SoundFX.playStep(2);
-          enterGameWithProfile(saved);
-        });
+        safeStorageSet(PROFILE_STORAGE_KEY, JSON.stringify(profile));
+      } catch (err) {
+        console.debug('Profile write skipped:', err);
       }
-
-      [nameInput, stateSelect, threadsInput].forEach(inputEl => {
-        inputEl.addEventListener('input', () => {
-          inputEl.classList.remove('border-rose-500', 'bg-rose-50');
-          inputEl.classList.add('border-ink/25');
-        });
-      });
-
-      threadsInput.addEventListener('blur', () => {
-        if (threadsInput.value.trim()) {
-          threadsInput.value = normalizeThreadsHandle(threadsInput.value);
-        }
-      });
-
-      document.getElementById('registration-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        clearFieldErrors();
-
-        const errBox = document.getElementById('reg-error-msg');
-        const cleanName = nameInput.value.trim();
-        const cleanState = stateSelect.value.trim();
-        const cleanThreads = normalizeThreadsHandle(threadsInput.value);
-
-        const missingFields = [];
-        let firstInvalidEl = null;
-
-        if (!cleanName) {
-          missingFields.push('Nama Pemain');
-          markFieldInvalid(nameInput);
-          if (!firstInvalidEl) firstInvalidEl = nameInput;
-        }
-        if (!cleanState) {
-          missingFields.push('Negeri');
-          markFieldInvalid(stateSelect);
-          if (!firstInvalidEl) firstInvalidEl = stateSelect;
-        }
-        if (cleanThreads.length < 2) {
-          missingFields.push('Username Threads');
-          markFieldInvalid(threadsInput);
-          if (!firstInvalidEl) firstInvalidEl = threadsInput;
-        }
-
-        if (missingFields.length > 0) {
-          SoundFX.playError();
-          errBox.textContent = `Sila isi medan wajib berikut sebelum bermain: ${missingFields.join(', ')}.`;
-          errBox.classList.remove('hidden');
-          if (firstInvalidEl) firstInvalidEl.focus();
-          return;
-        }
-
-        threadsInput.value = cleanThreads;
-
-        const existing = loadSavedProfile();
-        const playerId = (
-          existing &&
-          existing.name.toLowerCase() === cleanName.toLowerCase() &&
-          existing.threads.toLowerCase() === cleanThreads.toLowerCase()
-        )
-          ? existing.playerId
-          : 'sj-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
-
-        const profile = {
-          playerId,
-          name: cleanName,
-          state: cleanState,
-          threads: cleanThreads
-        };
-
-        persistProfile(profile);
-        SoundFX.playStep(3);
-        enterGameWithProfile(profile);
-      });
-
-      document.getElementById('btn-gate-view-sb').addEventListener('click', () => {
-        activeScoreboardTab = 'overall';
-        renderScoreboardModal();
-        openModal('scoreboard-modal');
-      });
     }
 
-    function enterGameWithProfile(profile) {
+    function activateProfileAndEnterGame(profile) {
       activeProfile = profile;
-      updateActivePlayerHeaderPill();
-
+      persistProfile(profile);
+      hudPlayerSummary.textContent = `${profile.name} • ${profile.state} • ${profile.threads}`;
       registrationGate.classList.add('hidden');
-      gameShell.classList.remove('hidden');
-      gameShell.classList.add('flex');
-
       loadLevel(currentLevelIndex);
     }
 
-    function updateActivePlayerHeaderPill() {
-      if (!activeProfile) return;
-      const pill = document.getElementById('active-player-pill');
-      pill.innerHTML = `${escapeHtml(activeProfile.name)} <span class="text-slateInk font-medium">&bull;</span> <span class="text-slateInk">${escapeHtml(activeProfile.state)}</span> <span class="text-slateInk font-medium">&bull;</span> <span class="text-coral font-mono">${escapeHtml(activeProfile.threads)}</span>`;
+    function openRegistrationGateForEdit() {
+      stopTimer();
+      if (activeProfile) {
+        regNameInput.value = activeProfile.name;
+        regStateSelect.value = activeProfile.state;
+        regThreadsInput.value = activeProfile.threads.replace(/^@/, '');
+      }
+      regErrorEl.classList.add('hidden');
+      registrationGate.classList.remove('hidden');
     }
 
-    document.getElementById('btn-switch-profile').addEventListener('click', () => {
-      stopTimer();
-      clearFieldErrors();
-      const saved = loadSavedProfile();
-      if (saved) {
-        document.getElementById('reg-name').value = saved.name;
-        document.getElementById('reg-state').value = saved.state;
-        document.getElementById('reg-threads').value = saved.threads;
-        const returningCard = document.getElementById('returning-player-card');
-        document.getElementById('returning-player-summary').textContent =
-          `${saved.name} • ${saved.state} • ${saved.threads}`;
-        returningCard.classList.remove('hidden');
-      }
-      gameShell.classList.add('hidden');
-      gameShell.classList.remove('flex');
-      registrationGate.classList.remove('hidden');
-    });
-
     // ============================================================================
-    // PAPAN SKOR TERASING (SAMBUNG JE SAHAJA)
+    // PAPAN SKOR KHUSUS SAMBUNG JE (LIVE CLOUDFLARE KV + SANDARAN LOCAL)
     // ============================================================================
     function getSeedScoreboard() {
       return [
         {
-          id: 'seed-1',
-          name: 'ZarulKL',
-          threads: '@zarulkl',
+          id: 'seed-sj-1',
+          name: 'Hafiz KL',
           state: 'W.P. Kuala Lumpur',
+          threads: '@hafizkl.my',
           stageScores: {
-            1: { timeMs: 7900, score: 968 },
-            2: { timeMs: 10800, score: 956 },
-            3: { timeMs: 17400, score: 1180 },
-            4: { timeMs: 22900, score: 1158 },
-            5: { timeMs: 31200, score: 1375 },
-            6: { timeMs: 39800, score: 1340 }
+            1: { timeMs: 11200, remainingMs: 33800, score: 1038 },
+            2: { timeMs: 14800, remainingMs: 35200, score: 1152 },
+            3: { timeMs: 19400, remainingMs: 45600, score: 1406 },
+            4: { timeMs: 24100, remainingMs: 50900, score: 1609 },
+            5: { timeMs: 31500, remainingMs: 58500, score: 1835 },
+            6: { timeMs: 38200, remainingMs: 61800, score: 2068 },
+            7: { timeMs: 44600, remainingMs: 65400, score: 2254 }
           }
         },
         {
-          id: 'seed-2',
-          name: 'AisyahShahAlam',
-          threads: '@aisyahsa',
-          state: 'Selangor',
-          stageScores: {
-            1: { timeMs: 8600, score: 965 },
-            2: { timeMs: 11900, score: 952 },
-            3: { timeMs: 19200, score: 1173 },
-            4: { timeMs: 25400, score: 1148 },
-            5: { timeMs: 34900, score: 1360 }
-          }
-        },
-        {
-          id: 'seed-3',
-          name: 'DanialJB',
-          threads: '@danialjb',
+          id: 'seed-sj-2',
+          name: 'Aina Johor',
           state: 'Johor',
+          threads: '@ainajb_',
           stageScores: {
-            1: { timeMs: 9500, score: 962 },
-            2: { timeMs: 13400, score: 946 },
-            3: { timeMs: 21500, score: 1164 },
-            4: { timeMs: 28100, score: 1137 }
+            1: { timeMs: 12900, remainingMs: 32100, score: 1021 },
+            2: { timeMs: 16100, remainingMs: 33900, score: 1139 },
+            3: { timeMs: 22300, remainingMs: 42700, score: 1377 },
+            4: { timeMs: 28900, remainingMs: 46100, score: 1561 },
+            5: { timeMs: 36800, remainingMs: 53200, score: 1782 }
           }
         },
         {
-          id: 'seed-4',
-          name: 'FarahPenang',
-          threads: '@farahpg',
+          id: 'seed-sj-3',
+          name: 'Faris Penang',
           state: 'Pulau Pinang',
+          threads: '@farispenang',
           stageScores: {
-            1: { timeMs: 10200, score: 959 },
-            2: { timeMs: 14700, score: 941 },
-            3: { timeMs: 23800, score: 1154 }
+            1: { timeMs: 14500, remainingMs: 30500, score: 1005 },
+            2: { timeMs: 18200, remainingMs: 31800, score: 1118 },
+            3: { timeMs: 25400, remainingMs: 39600, score: 1346 }
           }
         }
       ];
@@ -1494,7 +1131,7 @@
 
     function loadIsolatedScoreboard() {
       try {
-        const raw = localStorage.getItem(SCOREBOARD_STORAGE_KEY);
+        const raw = safeStorageGet(SCOREBOARD_STORAGE_KEY);
         if (!raw) {
           const initial = getSeedScoreboard();
           saveIsolatedScoreboard(initial);
@@ -1502,937 +1139,149 @@
         }
         const parsed = JSON.parse(raw);
         return Array.isArray(parsed) ? parsed : getSeedScoreboard();
-      } catch (_) {
+      } catch (err) {
+        console.debug('Scoreboard load fallback:', err);
         return getSeedScoreboard();
       }
     }
 
     function saveIsolatedScoreboard(entries) {
       try {
-        localStorage.setItem(SCOREBOARD_STORAGE_KEY, JSON.stringify(entries));
-      } catch (_) {}
+        safeStorageSet(SCOREBOARD_STORAGE_KEY, JSON.stringify(entries));
+      } catch (err) {
+        console.debug('Scoreboard save skipped:', err);
+      }
     }
 
     function mergeSambungJeEntries(localList, remoteList) {
-      const map = new Map();
-      const ingest = (list) => {
-        if (!Array.isArray(list)) return;
-        list.forEach((item) => {
-          if (!item || !item.name) return;
-          const key = String(item.threads || item.id || item.name).trim().toLowerCase();
-          const existing = map.get(key);
-          if (!existing) {
-            map.set(key, {
-              id: item.id || `sj-${key}`,
-              name: item.name,
-              threads: normalizeThreadsHandle(item.threads) || '@pemain',
-              state: item.state || 'Selangor',
-              stageScores: { ...(item.stageScores || {}) }
-            });
-          } else {
-            existing.name = item.name || existing.name;
-            existing.state = item.state || existing.state;
-            if (item.threads) existing.threads = normalizeThreadsHandle(item.threads);
-            const incomingStages = item.stageScores || {};
-            Object.keys(incomingStages).forEach((stKey) => {
-              const inc = incomingStages[stKey];
-              const prev = existing.stageScores[stKey];
-              if (!prev || inc.timeMs < prev.timeMs || (inc.timeMs === prev.timeMs && inc.score > prev.score)) {
-                existing.stageScores[stKey] = inc;
-              }
-            });
-          }
-        });
+      const byHandle = new Map();
+      const ingest = (entry) => {
+        if (!entry || typeof entry !== 'object') return;
+        const handle = normalizeThreadsHandle(entry.threads || entry.name);
+        if (!handle) return;
+        const key = handle.toLowerCase();
+        const existing = byHandle.get(key);
+        if (!existing) {
+          byHandle.set(key, {
+            id: entry.id || `sj-${key}`,
+            name: entry.name || 'Pemain',
+            state: entry.state || 'Selangor',
+            threads: handle,
+            stageScores: { ...(entry.stageScores || {}) }
+          });
+        } else {
+          existing.name = entry.name || existing.name;
+          existing.state = entry.state || existing.state;
+          const incomingStages = entry.stageScores || {};
+          Object.keys(incomingStages).forEach((stKey) => {
+            const inc = incomingStages[stKey];
+            const prev = existing.stageScores[stKey];
+            if (!prev || (inc && inc.timeMs < prev.timeMs) || (inc && inc.timeMs === prev.timeMs && inc.score > prev.score)) {
+              existing.stageScores[stKey] = inc;
+            }
+          });
+        }
       };
-      ingest(localList);
-      ingest(remoteList);
-      return Array.from(map.values());
+
+      localList.forEach(ingest);
+      remoteList.forEach(ingest);
+      return Array.from(byHandle.values());
     }
 
     async function syncSambungJeLeaderboardFromApi() {
-      const statusEl = document.getElementById('sj-sb-live-status');
+      const liveStatusEl = document.getElementById('sb-live-status');
+      const proto = window.location && window.location.protocol;
+      if (proto !== 'http:' && proto !== 'https:') {
+        if (liveStatusEl) liveStatusEl.textContent = 'SAMBUNG JE • Pratonton';
+        return;
+      }
       try {
         const res = await fetch(API_SAMBUNG_JE_SCORES, { headers: { Accept: 'application/json' } });
-        if (!res.ok) throw new Error('API unavailable');
+        if (!res.ok) throw new Error('API offline');
         const data = await res.json();
         const remoteList = Array.isArray(data) ? data : data.scores;
-        if (Array.isArray(remoteList) && remoteList.length > 0) {
-          const merged = mergeSambungJeEntries(loadIsolatedScoreboard(), remoteList);
-          saveIsolatedScoreboard(merged);
-          renderStageSelector();
-          if (!document.getElementById('scoreboard-modal').classList.contains('hidden')) {
-            renderScoreboardModal();
-          }
+        if (!Array.isArray(remoteList)) throw new Error('Invalid format');
+
+        const merged = mergeSambungJeEntries(loadIsolatedScoreboard(), remoteList);
+        saveIsolatedScoreboard(merged);
+        if (liveStatusEl) {
+          liveStatusEl.textContent = `Carta Langsung (${merged.length} pemain)`;
         }
-        if (statusEl) {
-          statusEl.textContent = `Carta Langsung (${loadIsolatedScoreboard().length} pemain)`;
+        if (!scoreboardModal.classList.contains('hidden')) {
+          renderScoreboard(activeScoreboardFilter);
         }
-      } catch (_) {
-        if (statusEl) {
-          statusEl.textContent = `Carta Tempatan (${loadIsolatedScoreboard().length} pemain)`;
+      } catch (err) {
+        if (liveStatusEl) {
+          liveStatusEl.textContent = 'SAMBUNG JE • Mod Tempatan';
         }
       }
     }
 
-    function calculateStageScore(level, timeTakenMs, remainingMs, hintsUsed) {
-      const base = level.size === 5 ? 1000 : level.size === 6 ? 1250 : 1500;
-      const timeLimitMs = level.timeLimitSec * 1000;
-      const remainingRatio = Math.max(0, Math.min(1, remainingMs / timeLimitMs));
-      const speedBonus = Math.round(remainingRatio * 450);
-      const hintDeduction = hintsUsed * 75;
-      return Math.max(250, base + speedBonus - hintDeduction);
+    function calculateStageScore(level, remainingMs) {
+      const speedBonus = Math.round((remainingMs / 1000) * 10);
+      return level.baseScore + speedBonus;
     }
 
-    async function recordStageCompletion(profile, stageId, timeTakenMs, remainingMs, score) {
-      if (!profile) return;
+    async function recordStageCompletion(level, timeTakenMs, remainingMs, stageScore) {
+      if (!activeProfile) return;
       const entries = loadIsolatedScoreboard();
-      let entry = entries.find(e => e.id === profile.playerId);
+      const playerKey = activeProfile.threads.toLowerCase();
 
-      if (!entry) {
-        entry = {
-          id: profile.playerId,
-          name: profile.name,
-          threads: profile.threads,
-          state: profile.state,
+      let playerEntry = entries.find(
+        (e) => e.id === activeProfile.playerId || normalizeThreadsHandle(e.threads).toLowerCase() === playerKey
+      );
+      if (!playerEntry) {
+        playerEntry = {
+          id: activeProfile.playerId,
+          name: activeProfile.name,
+          state: activeProfile.state,
+          threads: activeProfile.threads,
           stageScores: {}
         };
-        entries.push(entry);
+        entries.push(playerEntry);
       } else {
-        entry.name = profile.name;
-        entry.threads = profile.threads;
-        entry.state = profile.state;
+        playerEntry.id = activeProfile.playerId;
+        playerEntry.name = activeProfile.name;
+        playerEntry.state = activeProfile.state;
+        playerEntry.threads = activeProfile.threads;
       }
 
-      const prev = entry.stageScores[stageId];
-      if (!prev || timeTakenMs < prev.timeMs || (timeTakenMs === prev.timeMs && score > prev.score)) {
-        entry.stageScores[stageId] = { timeMs: timeTakenMs, remainingMs, score };
+      const prevRecord = playerEntry.stageScores[level.id];
+      if (!prevRecord || timeTakenMs < prevRecord.timeMs || (timeTakenMs === prevRecord.timeMs && stageScore > prevRecord.score)) {
+        playerEntry.stageScores[level.id] = {
+          timeMs: timeTakenMs,
+          remainingMs,
+          score: stageScore
+        };
       }
 
       saveIsolatedScoreboard(entries);
+
+      const proto = window.location && window.location.protocol;
+      if (proto !== 'http:' && proto !== 'https:') return;
 
       try {
         const res = await fetch(API_SAMBUNG_JE_SCORES, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify({
-            id: profile.playerId,
-            name: profile.name,
-            state: profile.state,
-            threads: profile.threads,
-            stageId: Number(stageId),
-            timeMs: Math.round(timeTakenMs),
-            remainingMs: Math.round(remainingMs),
-            score: Math.round(score)
+            id: activeProfile.playerId,
+            name: activeProfile.name,
+            state: activeProfile.state,
+            threads: activeProfile.threads,
+            stageId: level.id,
+            timeMs: timeTakenMs,
+            remainingMs,
+            score: stageScore
           })
         });
         if (res.ok) {
           await syncSambungJeLeaderboardFromApi();
         }
-      } catch (_) {}
-    }
-
-    // ============================================================================
-    // PEMFORMATAN MASA, HAD MASA COUNTDOWN & MAKLUM BALAS KESILAPAN
-    // ============================================================================
-    function getStageTimeLimitMs(level = LEVELS[currentLevelIndex]) {
-      return level.timeLimitSec * 1000;
-    }
-
-    function getTimeTakenMs() {
-      const limitMs = getStageTimeLimitMs();
-      return Math.min(limitMs, elapsedMs + hintPenaltyMs);
-    }
-
-    function getRemainingTimeMs() {
-      const limitMs = getStageTimeLimitMs();
-      return Math.max(0, limitMs - (elapsedMs + hintPenaltyMs));
-    }
-
-    function formatTime(ms) {
-      const clamped = Math.max(0, ms);
-      const totalTenths = Math.ceil(clamped / 100);
-      const minutes = Math.floor(totalTenths / 600);
-      const seconds = Math.floor((totalTenths % 600) / 10);
-      const tenths = totalTenths % 10;
-      return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}.${tenths}`;
-    }
-
-    function updateCountdownHUD() {
-      const limitMs = getStageTimeLimitMs();
-      const remainingMs = getRemainingTimeMs();
-      const pct = Math.max(0, Math.min(100, (remainingMs / limitMs) * 100));
-
-      timerDisplay.textContent = formatTime(remainingMs);
-      timeBarFill.style.width = `${pct.toFixed(1)}%`;
-
-      if (remainingMs <= 10000 && !isCompleted) {
-        timerDisplay.classList.add('timer-urgent');
-        timerBox.classList.add('border-rose-500', 'bg-rose-50');
-        timerBox.classList.remove('border-ink/15', 'bg-paper');
-        timeBarFill.className = 'h-full bg-rose-600 transition-all duration-100 rounded-full';
-
-        const wholeSec = Math.ceil(remainingMs / 1000);
-        if (wholeSec > 0 && wholeSec <= 10 && wholeSec !== lastWarnedSecond && timerInterval) {
-          lastWarnedSecond = wholeSec;
-          SoundFX.playCountdownTick(wholeSec);
-        }
-      } else if (pct <= 50 && !isCompleted) {
-        timerDisplay.classList.remove('timer-urgent');
-        timerBox.classList.remove('border-rose-500', 'bg-rose-50');
-        timerBox.classList.add('border-ink/15', 'bg-paper');
-        timeBarFill.className = 'h-full bg-amber-400 transition-all duration-100 rounded-full';
-      } else {
-        timerDisplay.classList.remove('timer-urgent');
-        timerBox.classList.remove('border-rose-500', 'bg-rose-50');
-        timerBox.classList.add('border-ink/15', 'bg-paper');
-        timeBarFill.className = 'h-full bg-mint transition-all duration-100 rounded-full';
+      } catch (err) {
+        console.debug('Score sync offline fallback:', err);
       }
     }
-
-    function startTimerIfNeeded() {
-      if (timerInterval || isCompleted || isTimeOver) return;
-      startTimeMs = performance.now() - elapsedMs;
-      timerInterval = setInterval(() => {
-        elapsedMs = performance.now() - startTimeMs;
-        updateCountdownHUD();
-
-        if (getRemainingTimeMs() <= 0) {
-          handleTimeOver();
-        }
-      }, 80);
-    }
-
-    function stopTimer() {
-      if (timerInterval) {
-        clearInterval(timerInterval);
-        timerInterval = null;
-      }
-    }
-
-    function resetTimer() {
-      stopTimer();
-      elapsedMs = 0;
-      hintPenaltyMs = 0;
-      startTimeMs = null;
-      lastWarnedSecond = null;
-      const level = LEVELS[currentLevelIndex];
-      timeLimitBadge.textContent = `${level.timeLimitSec}s`;
-      updateCountdownHUD();
-    }
-
-    function handleTimeOver() {
-      if (isCompleted || isTimeOver) return;
-      isTimeOver = true;
-      isDragging = false;
-      stopTimer();
-      updateCountdownHUD();
-      SoundFX.playTimeOver();
-
-      const level = LEVELS[currentLevelIndex];
-      const totalCells = level.size * level.size;
-      const highestNode = getHighestReachedNode();
-
-      showBannerMessage(`<strong>MASA TAMAT!</strong> Had masa ${level.timeLimitSec}s telah habis.`, 'error', true);
-
-      document.getElementById('timeout-subtitle').textContent =
-        `Had masa ${level.timeLimitSec} saat untuk ${level.name} (${level.subtitle}) telah habis.`;
-      document.getElementById('timeout-cells').textContent = `${userPath.length} / ${totalCells}`;
-      document.getElementById('timeout-nodes').textContent = `${highestNode} / ${totalNodes}`;
-
-      openModal('timeout-modal');
-    }
-
-    function triggerMistakeFeedback(htmlText, type = 'error') {
-      const now = performance.now();
-      if (now - lastErrorStamp > 240) {
-        SoundFX.playError();
-        lastErrorStamp = now;
-      }
-      showBannerMessage(htmlText, type, true);
-    }
-
-    function showBannerMessage(htmlText, type = 'normal', shake = false) {
-      statusBanner.innerHTML = htmlText;
-      statusBanner.className = 'min-h-[36px] flex items-center justify-center px-3 py-1.5 rounded-xl border-2 text-xs sm:text-sm text-center font-semibold transition-all ';
-
-      if (type === 'error') {
-        statusBanner.className += 'bg-rose-50 border-rose-500 text-rose-800';
-      } else if (type === 'success') {
-        statusBanner.className += 'bg-emerald-50 border-emerald-500 text-emerald-900';
-      } else if (type === 'warn') {
-        statusBanner.className += 'bg-amber-50 border-amber-400 text-amber-900';
-      } else {
-        statusBanner.className += 'bg-white border-ink/20 text-ink';
-      }
-
-      if (shake) {
-        boardWrapper.classList.remove('shake-anim');
-        void boardWrapper.offsetWidth;
-        boardWrapper.classList.add('shake-anim');
-      }
-    }
-
-    // ============================================================================
-    // LOGIK TERAS PERMAINAN LALUAN (SAMBUNG JE)
-    // ============================================================================
-    function renderStageSelector() {
-      const entries = loadIsolatedScoreboard();
-      const myRecord = activeProfile ? entries.find(e => e.id === activeProfile.playerId) : null;
-
-      stageSelector.innerHTML = '';
-      LEVELS.forEach((lvl, idx) => {
-        const isCurrent = idx === currentLevelIndex;
-        const isCleared = myRecord && myRecord.stageScores && myRecord.stageScores[lvl.id];
-
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `py-1.5 px-1 rounded-xl text-[11px] font-display font-extrabold transition flex flex-col items-center justify-center ${
-          isCurrent
-            ? 'bg-ink text-white shadow-xs'
-            : isCleared
-              ? 'bg-emerald-100 text-emerald-900 border border-emerald-400 hover:bg-emerald-200'
-              : 'text-slateInk hover:text-ink hover:bg-white/80'
-        }`;
-
-        btn.innerHTML = `
-          <span>T${lvl.id}${isCleared && !isCurrent ? ' ✓' : ''}</span>
-          <span class="text-[9px] font-mono opacity-80">${lvl.size}×${lvl.size}</span>
-        `;
-        btn.addEventListener('click', () => {
-          SoundFX.playStep(1);
-          loadLevel(idx);
-        });
-        stageSelector.appendChild(btn);
-      });
-    }
-
-    function loadLevel(index) {
-      currentLevelIndex = index;
-      const level = LEVELS[currentLevelIndex];
-
-      isDragging = false;
-      isCompleted = false;
-      isTimeOver = false;
-      hintCount = 0;
-      resetCount = 0;
-      resetTimer();
-
-      checkpointsMap.clear();
-      level.checkpointIndices.forEach((pathIdx, i) => {
-        const [r, c] = level.solutionPath[pathIdx];
-        checkpointsMap.set(`${r},${c}`, i + 1);
-      });
-      totalNodes = level.checkpointIndices.length;
-
-      wallSet.clear();
-      (level.walls || []).forEach(([[r1, c1], [r2, c2]]) => {
-        wallSet.add(`${r1},${c1}-${r2},${c2}`);
-        wallSet.add(`${r2},${c2}-${r1},${c1}`);
-      });
-
-      const startCoord = level.solutionPath[0];
-      userPath = [[startCoord[0], startCoord[1]]];
-
-      buildGridDOM(level);
-      renderStageSelector();
-      updateBoardVisuals();
-
-      const wallNote = level.walls && level.walls.length > 0 ? ' Elak dinding merah!' : '';
-      showBannerMessage(`<strong>${level.name} (${level.subtitle} • ${level.timeLimitSec}s):</strong> Seret dari <strong class="text-coral">1</strong> &amp; isi semua ${level.size * level.size} petak.${wallNote}`);
-    }
-
-    function buildGridDOM(level) {
-      gridLayer.innerHTML = '';
-      gridLayer.style.gridTemplateColumns = `repeat(${level.size}, minmax(0, 1fr))`;
-      gridLayer.style.gridTemplateRows = `repeat(${level.size}, minmax(0, 1fr))`;
-
-      const fontSizeClass = level.size === 5 ? 'text-base sm:text-lg' : level.size === 6 ? 'text-sm sm:text-base' : 'text-xs sm:text-sm';
-
-      for (let r = 0; r < level.size; r++) {
-        for (let c = 0; c < level.size; c++) {
-          const cell = document.createElement('div');
-          cell.className = 'grid-cell';
-          cell.dataset.r = r;
-          cell.dataset.c = c;
-
-          if (wallSet.has(`${r},${c}-${r-1},${c}`)) cell.classList.add('wall-top');
-          if (wallSet.has(`${r},${c}-${r+1},${c}`)) cell.classList.add('wall-bottom');
-          if (wallSet.has(`${r},${c}-${r},${c-1}`)) cell.classList.add('wall-left');
-          if (wallSet.has(`${r},${c}-${r},${c+1}`)) cell.classList.add('wall-right');
-
-          const nodeNum = checkpointsMap.get(`${r},${c}`);
-          if (nodeNum) {
-            const badge = document.createElement('div');
-            badge.className = `node-badge ${fontSizeClass} node-pending`;
-            badge.textContent = nodeNum;
-            badge.dataset.node = nodeNum;
-            cell.appendChild(badge);
-          }
-
-          gridLayer.appendChild(cell);
-        }
-      }
-    }
-
-    function getHighestReachedNode() {
-      let maxNode = 1;
-      for (const [r, c] of userPath) {
-        const n = checkpointsMap.get(`${r},${c}`);
-        if (n && n > maxNode) maxNode = n;
-      }
-      return maxNode;
-    }
-
-    function updateBoardVisuals() {
-      const level = LEVELS[currentLevelIndex];
-      const totalCells = level.size * level.size;
-      const visitedSet = new Set(userPath.map(([r, c]) => `${r},${c}`));
-      const head = userPath[userPath.length - 1];
-      const highestNode = getHighestReachedNode();
-      const nextTargetNode = Math.min(totalNodes, highestNode + 1);
-
-      progressDisplay.textContent = `${userPath.length} / ${totalCells}`;
-      nextNodeDisplay.textContent = isCompleted ? 'SELESAI' : isTimeOver ? 'TAMAT' : `Ke ${nextTargetNode}`;
-
-      const cells = gridLayer.children;
-      for (let i = 0; i < cells.length; i++) {
-        const cell = cells[i];
-        const r = Number(cell.dataset.r);
-        const c = Number(cell.dataset.c);
-        const key = `${r},${c}`;
-
-        cell.classList.remove('visited', 'head', 'completed-cell', 'hint-highlight');
-        if (isCompleted) {
-          cell.classList.add('completed-cell');
-        } else if (visitedSet.has(key)) {
-          cell.classList.add('visited');
-        }
-
-        if (!isCompleted && head && head[0] === r && head[1] === c) {
-          cell.classList.add('head');
-        }
-
-        const badge = cell.querySelector('.node-badge');
-        if (badge) {
-          const num = Number(badge.dataset.node);
-          badge.classList.remove('node-pending', 'node-target', 'node-done', 'node-final-locked', 'node-victory');
-
-          if (isCompleted) {
-            badge.classList.add('node-victory');
-          } else if (visitedSet.has(key)) {
-            badge.classList.add('node-done');
-          } else if (num === totalNodes && userPath.length < totalCells - 1) {
-            badge.classList.add('node-final-locked');
-          } else if (num === nextTargetNode) {
-            badge.classList.add('node-target');
-          } else {
-            badge.classList.add('node-pending');
-          }
-        }
-      }
-
-      drawSvgPath();
-    }
-
-    function drawSvgPath() {
-      const level = LEVELS[currentLevelIndex];
-      const wrapperRect = boardWrapper.getBoundingClientRect();
-      if (!wrapperRect.width || userPath.length === 0) {
-        svgLineShadow.setAttribute('points', '');
-        svgLineCore.setAttribute('points', '');
-        svgHeadDot.setAttribute('r', '0');
-        return;
-      }
-
-      const strokeW = Math.max(10, Math.round((wrapperRect.width / level.size) * 0.34));
-      svgLineShadow.setAttribute('stroke-width', strokeW + 4);
-      svgLineCore.setAttribute('stroke-width', strokeW);
-      svgLineCore.setAttribute('stroke', isCompleted ? '#10B981' : '#FF5A36');
-
-      const points = userPath.map(([r, c]) => {
-        const cellEl = gridLayer.children[r * level.size + c];
-        const cellRect = cellEl.getBoundingClientRect();
-        const cx = (cellRect.left - wrapperRect.left) + cellRect.width / 2;
-        const cy = (cellRect.top - wrapperRect.top) + cellRect.height / 2;
-        return `${cx.toFixed(1)},${cy.toFixed(1)}`;
-      });
-
-      const pointsStr = points.join(' ');
-      svgLineShadow.setAttribute('points', pointsStr);
-      svgLineCore.setAttribute('points', pointsStr);
-
-      const lastPt = points[points.length - 1].split(',');
-      svgHeadDot.setAttribute('cx', lastPt[0]);
-      svgHeadDot.setAttribute('cy', lastPt[1]);
-      svgHeadDot.setAttribute('r', Math.max(4, Math.round(strokeW * 0.25)));
-    }
-
-    function tryStepToCell(r, c) {
-      if (isCompleted || isTimeOver) return;
-      const level = LEVELS[currentLevelIndex];
-      if (r < 0 || r >= level.size || c < 0 || c >= level.size) return;
-
-      const head = userPath[userPath.length - 1];
-      if (head[0] === r && head[1] === c) return;
-
-      // 1. Patah balik (natural drag backtrack)
-      if (userPath.length >= 2) {
-        const prev = userPath[userPath.length - 2];
-        if (prev[0] === r && prev[1] === c) {
-          userPath.pop();
-          SoundFX.playUndo();
-          updateBoardVisuals();
-          return;
-        }
-      }
-
-      // 2. Mesti bersebelahan secara ortogon
-      if (Math.abs(head[0] - r) + Math.abs(head[1] - c) !== 1) {
-        triggerMistakeFeedback('Sambung dari petak hujung laluan semasa sahaja!', 'error');
-        return;
-      }
-
-      // 3. Semak dinding penghalang merah
-      if (wallSet.has(`${head[0]},${head[1]}-${r},${c}`)) {
-        triggerMistakeFeedback('Dinding penghalang merah! Cari laluan lain.', 'error');
-        return;
-      }
-
-      // 4. Tidak boleh tindih petak yang sudah dilalui
-      if (userPath.some(([pr, pc]) => pr === r && pc === c)) {
-        return;
-      }
-
-      // 5. Semak urutan nombor & syarat 100% petak penuh
-      const targetNode = checkpointsMap.get(`${r},${c}`);
-      const highestNode = getHighestReachedNode();
-      const expectedNextNode = highestNode + 1;
-      const totalCells = level.size * level.size;
-
-      if (targetNode) {
-        if (targetNode !== expectedNextNode) {
-          triggerMistakeFeedback(`Salah urutan! Sentuh nombor <strong>${expectedNextNode}</strong> dahulu.`, 'error');
-          return;
-        }
-
-        if (targetNode === totalNodes && userPath.length + 1 < totalCells) {
-          const remaining = totalCells - (userPath.length + 1);
-          triggerMistakeFeedback(`Belum boleh tamat di <strong>${totalNodes}</strong>! Isi baki <strong>${remaining} petak</strong> dahulu.`, 'warn');
-          return;
-        }
-      }
-
-      startTimerIfNeeded();
-      userPath.push([r, c]);
-      updateBoardVisuals();
-
-      if (userPath.length === totalCells && targetNode === totalNodes) {
-        handleLevelVictory();
-      } else if (targetNode) {
-        SoundFX.playCheckpoint(targetNode);
-      } else {
-        SoundFX.playStep(userPath.length);
-      }
-    }
-
-    function handleLevelVictory() {
-      isCompleted = true;
-      isDragging = false;
-      stopTimer();
-      timerDisplay.classList.remove('timer-urgent');
-      SoundFX.playVictory();
-
-      const level = LEVELS[currentLevelIndex];
-      const timeTakenMs = getTimeTakenMs();
-      const remainingMs = getRemainingTimeMs();
-      const score = calculateStageScore(level, timeTakenMs, remainingMs, hintCount);
-
-      updateBoardVisuals();
-      recordStageCompletion(activeProfile, level.id, timeTakenMs, remainingMs, score);
-      renderStageSelector();
-
-      lastVictorySummary = {
-        level,
-        timeTakenMs,
-        remainingMs,
-        score,
-        hintCount
-      };
-
-      showBannerMessage(`Tahniah! <strong>${level.name}</strong> selesai dalam <strong>${formatTime(timeTakenMs)}</strong> (baki ${formatTime(remainingMs)})!`, 'success');
-
-      document.getElementById('victory-subtitle').textContent = `${level.name} — ${level.subtitle} (${level.size}×${level.size} • Had ${level.timeLimitSec}s)`;
-      document.getElementById('vic-time').textContent = formatTime(timeTakenMs);
-      document.getElementById('vic-remaining').textContent = formatTime(remainingMs);
-      document.getElementById('vic-score').textContent = `+${score}`;
-      document.getElementById('vic-player-info').textContent =
-        `${activeProfile.name} (${activeProfile.state}) • ${activeProfile.threads}`;
-
-      openModal('victory-modal');
-    }
-
-    // ============================================================================
-    // KAWALAN SENTUH & TETIKUS
-    // ============================================================================
-    function getCellFromClientPoint(clientX, clientY) {
-      const el = document.elementFromPoint(clientX, clientY);
-      if (!el) return null;
-      const cell = el.closest('.grid-cell');
-      if (!cell || !gridLayer.contains(cell)) return null;
-      return [Number(cell.dataset.r), Number(cell.dataset.c)];
-    }
-
-    boardWrapper.addEventListener('pointerdown', (e) => {
-      if (isCompleted || isTimeOver) return;
-      const coords = getCellFromClientPoint(e.clientX, e.clientY);
-      if (!coords) return;
-
-      const [r, c] = coords;
-      const head = userPath[userPath.length - 1];
-
-      if (head && head[0] === r && head[1] === c) {
-        startTimerIfNeeded();
-        isDragging = true;
-        return;
-      }
-
-      const existingIdx = userPath.findIndex(([pr, pc]) => pr === r && pc === c);
-      if (existingIdx !== -1 && existingIdx < userPath.length - 1) {
-        userPath = userPath.slice(0, existingIdx + 1);
-        SoundFX.playUndo();
-        updateBoardVisuals();
-        isDragging = true;
-        return;
-      }
-
-      isDragging = true;
-      tryStepToCell(r, c);
-    });
-
-    window.addEventListener('pointermove', (e) => {
-      if (!isDragging || isCompleted || isTimeOver) return;
-      const coords = getCellFromClientPoint(e.clientX, e.clientY);
-      if (!coords) return;
-      const [r, c] = coords;
-      const head = userPath[userPath.length - 1];
-      const prev = userPath.length >= 2 ? userPath[userPath.length - 2] : null;
-      const isBacktrack = prev && prev[0] === r && prev[1] === c;
-      if (!isBacktrack && userPath.some(([pr, pc]) => pr === r && pc === c)) {
-        return;
-      }
-      if (head && head[0] === r && head[1] === c) return;
-      tryStepToCell(r, c);
-    });
-
-    window.addEventListener('pointerup', () => { isDragging = false; });
-    window.addEventListener('pointercancel', () => { isDragging = false; });
-    window.addEventListener('resize', () => { drawSvgPath(); });
-
-    // ============================================================================
-    // BUTANG KAWALAN: UNDUR, PETUNJUK (-5S), SET SEMULA
-    // ============================================================================
-    document.getElementById('btn-undo').addEventListener('click', () => {
-      if (isCompleted || isTimeOver) return;
-      if (userPath.length > 1) {
-        userPath.pop();
-        SoundFX.playUndo();
-        updateBoardVisuals();
-        showBannerMessage('Undur 1 langkah.');
-      } else {
-        triggerMistakeFeedback('Sudah berada di titik permulaan 1.', 'warn');
-      }
-    });
-
-    document.getElementById('btn-reset').addEventListener('click', () => {
-      loadLevel(currentLevelIndex);
-    });
-
-    document.getElementById('btn-hint').addEventListener('click', () => {
-      if (isCompleted || isTimeOver) return;
-      const level = LEVELS[currentLevelIndex];
-      const sol = level.solutionPath;
-
-      let validPrefix = 0;
-      for (let i = 0; i < userPath.length && i < sol.length; i++) {
-        if (userPath[i][0] === sol[i][0] && userPath[i][1] === sol[i][1]) {
-          validPrefix++;
-        } else {
-          break;
-        }
-      }
-
-      hintCount++;
-      hintPenaltyMs += 5000;
-      startTimerIfNeeded();
-      updateCountdownHUD();
-
-      if (getRemainingTimeMs() <= 0) {
-        handleTimeOver();
-        return;
-      }
-
-      const nextLen = Math.min(sol.length, validPrefix + 2);
-      userPath = sol.slice(0, nextLen).map(([r, c]) => [r, c]);
-      SoundFX.playCheckpoint(hintCount + 1);
-      updateBoardVisuals();
-
-      for (let i = validPrefix; i < nextLen; i++) {
-        const [hr, hc] = sol[i];
-        const cellEl = gridLayer.children[hr * level.size + hc];
-        if (cellEl) cellEl.classList.add('hint-highlight');
-      }
-
-      showBannerMessage('Petunjuk digunakan (-5.0s baki masa). 2 langkah sah disambung!', 'warn');
-
-      if (userPath.length === sol.length) {
-        handleLevelVictory();
-      }
-    });
-
-    // ============================================================================
-    // PAPAN SKOR TERASING & FUNGSI KONGSI KEPUTUSAN
-    // ============================================================================
-    function renderScoreboardModal() {
-      const entries = loadIsolatedScoreboard();
-      const sbTabs = document.getElementById('sb-tabs');
-      sbTabs.innerHTML = '';
-
-      const tabs = [
-        { key: 'overall', label: 'Semua Tahap' },
-        ...LEVELS.map(l => ({ key: `stage-${l.id}`, label: `Tahap ${l.id}` }))
-      ];
-
-      tabs.forEach(t => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        const isActive = activeScoreboardTab === t.key;
-        btn.className = `px-3 py-1.5 rounded-xl text-xs font-display font-extrabold whitespace-nowrap transition ${
-          isActive
-            ? 'bg-ink text-white'
-            : 'bg-paper text-slateInk hover:text-ink border border-ink/15'
-        }`;
-        btn.textContent = t.label;
-        btn.addEventListener('click', () => {
-          activeScoreboardTab = t.key;
-          renderScoreboardModal();
-        });
-        sbTabs.appendChild(btn);
-      });
-
-      let ranked = [];
-      if (activeScoreboardTab === 'overall') {
-        ranked = entries
-          .map(entry => {
-            const cleared = Object.values(entry.stageScores || {});
-            const totalScore = cleared.reduce((acc, s) => acc + s.score, 0);
-            const totalTimeMs = cleared.reduce((acc, s) => acc + s.timeMs, 0);
-            return {
-              ...entry,
-              metricScore: totalScore,
-              metricTimeMs: totalTimeMs,
-              clearedCount: cleared.length
-            };
-          })
-          .filter(item => item.clearedCount > 0)
-          .sort((a, b) => b.metricScore - a.metricScore || a.metricTimeMs - b.metricTimeMs);
-      } else {
-        const stageId = Number(activeScoreboardTab.split('-')[1]);
-        ranked = entries
-          .filter(entry => entry.stageScores && entry.stageScores[stageId])
-          .map(entry => ({
-            ...entry,
-            metricScore: entry.stageScores[stageId].score,
-            metricTimeMs: entry.stageScores[stageId].timeMs,
-            clearedCount: 1
-          }))
-          .sort((a, b) => a.metricTimeMs - b.metricTimeMs || b.metricScore - a.metricScore);
-      }
-
-      const summaryBar = document.getElementById('personal-summary-bar');
-      const myIdx = activeProfile ? ranked.findIndex(r => r.id === activeProfile.playerId) : -1;
-
-      if (activeProfile && myIdx !== -1) {
-        const me = ranked[myIdx];
-        summaryBar.innerHTML = `
-          <div class="min-w-0">
-            <div class="text-[10px] font-extrabold uppercase tracking-wider text-coral">Kedudukan Anda</div>
-            <div class="text-xs sm:text-sm font-extrabold text-ink truncate">
-              #${myIdx + 1} &bull; ${escapeHtml(me.name)} <span class="font-medium text-slateInk">(${escapeHtml(me.state)})</span>
-            </div>
-          </div>
-          <div class="text-right font-mono shrink-0">
-            <div class="text-xs sm:text-sm font-extrabold text-ink">${me.metricScore} pts</div>
-            <div class="text-[11px] font-bold text-coral">${formatTime(me.metricTimeMs)}</div>
-          </div>
-        `;
-      } else {
-        summaryBar.innerHTML = `
-          <div class="text-xs font-semibold text-slateInk">
-            ${activeProfile
-              ? `<strong>${escapeHtml(activeProfile.name)}</strong> belum ada rekod dalam kategori ini. Selesaikan tahap untuk masuk senarai!`
-              : 'Lengkapkan profil dan selesaikan tahap untuk rekodkan skor anda.'}
-          </div>
-        `;
-      }
-
-      const listEl = document.getElementById('scoreboard-list');
-      listEl.innerHTML = '';
-
-      if (ranked.length === 0) {
-        listEl.innerHTML = `<div class="text-center py-8 text-xs font-semibold text-slateInk">Belum ada rekod untuk kategori ini.</div>`;
-        return;
-      }
-
-      ranked.forEach((item, idx) => {
-        const isMe = activeProfile && item.id === activeProfile.playerId;
-        const rankBadge = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
-
-        const row = document.createElement('div');
-        row.className = `p-3 rounded-2xl border-2 flex items-center justify-between gap-3 ${
-          isMe
-            ? 'bg-coral/10 border-coral'
-            : 'bg-white border-ink/15'
-        }`;
-
-        row.innerHTML = `
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-8 h-8 rounded-xl bg-paper border border-ink/25 flex items-center justify-center font-mono text-xs font-extrabold text-ink shrink-0">
-              ${rankBadge}
-            </div>
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5">
-                <span class="text-xs sm:text-sm font-extrabold text-ink truncate">${escapeHtml(item.name)}</span>
-                ${isMe ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-ink text-white font-extrabold">ANDA</span>' : ''}
-              </div>
-              <div class="text-[11px] text-slateInk font-medium truncate">
-                ${escapeHtml(item.state)}${item.threads ? ` &bull; <span class="text-coral font-mono">${escapeHtml(item.threads)}</span>` : ''}
-                ${activeScoreboardTab === 'overall' ? ` &bull; ${item.clearedCount}/${LEVELS.length} Tahap` : ''}
-              </div>
-            </div>
-          </div>
-
-          <div class="text-right font-mono shrink-0">
-            <div class="text-xs sm:text-sm font-extrabold text-ink">${item.metricScore} pts</div>
-            <div class="text-[11px] font-bold text-slateInk">${formatTime(item.metricTimeMs)}</div>
-          </div>
-        `;
-        listEl.appendChild(row);
-      });
-    }
-
-    function copyTextToClipboard(text, buttonLabelEl, originalText) {
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-      try {
-        document.execCommand('copy');
-        SoundFX.playStep(5);
-        buttonLabelEl.textContent = 'Disalin! Sedia tampal ✓';
-        setTimeout(() => { buttonLabelEl.textContent = originalText; }, 2400);
-      } catch (_) {
-        buttonLabelEl.textContent = 'Gagal menyalin teks';
-      }
-      document.body.removeChild(textarea);
-    }
-
-    document.getElementById('btn-share-victory').addEventListener('click', () => {
-      if (!lastVictorySummary || !activeProfile) return;
-      const { level, timeTakenMs, remainingMs, score, hintCount: hCount } = lastVictorySummary;
-      const shareText = [
-        `🧩 SAMBUNG JE — ${level.name} (${level.size}×${level.size} • Had ${level.timeLimitSec}s)`,
-        `👤 ${activeProfile.name} (${activeProfile.threads}) • ${activeProfile.state}`,
-        `⏱️ Masa Siap: ${formatTime(timeTakenMs)} (Baki ${formatTime(remainingMs)}) | ⭐ Skor: ${score} pts${hCount > 0 ? ` | 💡 Hint: ${hCount}` : ''}`,
-        `Cuba pecahkan rekod aku dekat mainkejab.my!`
-      ].join('\n');
-
-      copyTextToClipboard(
-        shareText,
-        document.getElementById('share-victory-label'),
-        'Kongsi Keputusan'
-      );
-    });
-
-    document.getElementById('btn-share-sb').addEventListener('click', () => {
-      const entries = loadIsolatedScoreboard();
-      const me = activeProfile ? entries.find(e => e.id === activeProfile.playerId) : null;
-      let shareText = '🧩 SAMBUNG JE — Teka-Teki Laluan Penuh di mainkejab.my!';
-
-      if (me && Object.keys(me.stageScores || {}).length > 0) {
-        const stages = Object.values(me.stageScores);
-        const totalPts = stages.reduce((s, x) => s + x.score, 0);
-        shareText = [
-          `🧩 Rekod SAMBUNG JE — ${me.name} (${me.threads}) • ${me.state}`,
-          `🏆 Tahap Selesai: ${stages.length}/${LEVELS.length} | Jumlah Markah: ${totalPts} pts`,
-          `Jom lawan skor negeri dekat mainkejab.my!`
-        ].join('\n');
-      }
-
-      copyTextToClipboard(
-        shareText,
-        document.getElementById('share-sb-label'),
-        'Kongsi Keputusan'
-      );
-    });
-
-    // ============================================================================
-    // PENGENDALI MODAL
-    // ============================================================================
-    function openModal(id) {
-      const el = document.getElementById(id);
-      el.classList.remove('hidden');
-      el.classList.add('flex');
-    }
-
-    function closeModal(id) {
-      const el = document.getElementById(id);
-      el.classList.add('hidden');
-      el.classList.remove('flex');
-    }
-
-    document.getElementById('btn-vic-open-sb').addEventListener('click', () => {
-      closeModal('victory-modal');
-      activeScoreboardTab = `stage-${LEVELS[currentLevelIndex].id}`;
-      renderScoreboardModal();
-      openModal('scoreboard-modal');
-    });
-
-    document.getElementById('btn-vic-replay').addEventListener('click', () => {
-      closeModal('victory-modal');
-      loadLevel(currentLevelIndex);
-    });
-
-    document.getElementById('btn-vic-next').addEventListener('click', () => {
-      closeModal('victory-modal');
-      loadLevel((currentLevelIndex + 1) % LEVELS.length);
-    });
-
-    document.getElementById('btn-timeout-retry').addEventListener('click', () => {
-      closeModal('timeout-modal');
-      loadLevel(currentLevelIndex);
-    });
-
-    document.getElementById('btn-timeout-sb').addEventListener('click', () => {
-      closeModal('timeout-modal');
-      activeScoreboardTab = `stage-${LEVELS[currentLevelIndex].id}`;
-      renderScoreboardModal();
-      openModal('scoreboard-modal');
-    });
-
-    document.getElementById('btn-open-scoreboard').addEventListener('click', () => {
-      renderScoreboardModal();
-      openModal('scoreboard-modal');
-      syncSambungJeLeaderboardFromApi();
-    });
-
-    document.getElementById('btn-close-scoreboard').addEventListener('click', () => closeModal('scoreboard-modal'));
-    document.getElementById('btn-done-scoreboard').addEventListener('click', () => closeModal('scoreboard-modal'));
-
-    document.getElementById('btn-help').addEventListener('click', () => openModal('help-modal'));
-    document.getElementById('btn-close-help').addEventListener('click', () => closeModal('help-modal'));
-    document.getElementById('btn-start-playing').addEventListener('click', () => closeModal('help-modal'));
 
     function escapeHtml(str) {
       return String(str)
@@ -2442,13 +1291,773 @@
         .replace(/"/g, '&quot;');
     }
 
+    function renderScoreboard(filter = 'overall') {
+      activeScoreboardFilter = filter;
+      const entries = loadIsolatedScoreboard();
+      const listEl = document.getElementById('scoreboard-list');
+      const rankNoteEl = document.getElementById('sb-player-rank-note');
+
+      document.querySelectorAll('.sb-tab').forEach((btn) => {
+        const isSelected = btn.dataset.filter === String(filter);
+        btn.className = isSelected
+          ? 'sb-tab px-3 py-1.5 rounded-xl border-2 border-ink bg-ink text-white text-xs font-extrabold whitespace-nowrap cursor-pointer'
+          : 'sb-tab px-2.5 py-1.5 rounded-xl border-2 border-ink bg-paper text-ink text-xs font-bold whitespace-nowrap cursor-pointer';
+      });
+
+      let ranked = [];
+      if (filter === 'overall') {
+        ranked = entries
+          .map((e) => {
+            const stages = Object.values(e.stageScores || {});
+            const totalScore = stages.reduce((sum, s) => sum + (s.score || 0), 0);
+            const totalTimeMs = stages.reduce((sum, s) => sum + (s.timeMs || 0), 0);
+            const clearedCount = stages.length;
+            return { ...e, totalScore, totalTimeMs, clearedCount };
+          })
+          .filter((e) => e.totalScore > 0)
+          .sort((a, b) => {
+            if (b.totalScore !== a.totalScore) return b.totalScore - a.totalScore;
+            return a.totalTimeMs - b.totalTimeMs;
+          });
+      } else {
+        const stageNum = Number(filter);
+        ranked = entries
+          .filter((e) => e.stageScores && e.stageScores[stageNum])
+          .map((e) => {
+            const rec = e.stageScores[stageNum];
+            return {
+              ...e,
+              stageScore: rec.score,
+              stageTimeMs: rec.timeMs,
+              stageRemainingMs: rec.remainingMs
+            };
+          })
+          .sort((a, b) => {
+            if (a.stageTimeMs !== b.stageTimeMs) return a.stageTimeMs - b.stageTimeMs;
+            return b.stageScore - a.stageScore;
+          });
+      }
+
+      if (ranked.length === 0) {
+        listEl.innerHTML = `
+          <div class="p-6 text-center rounded-2xl bg-paper border-2 border-dashed border-zinc-300 text-xs text-slateInk font-semibold">
+            Belum ada rekod masa untuk kategori ini. Jadilah pemain pertama!
+          </div>
+        `;
+        rankNoteEl.textContent = 'Tiada rekod lagi';
+        return;
+      }
+
+      listEl.innerHTML = ranked
+        .map((item, idx) => {
+          const rank = idx + 1;
+          const isMe = activeProfile && (
+            item.id === activeProfile.playerId ||
+            normalizeThreadsHandle(item.threads).toLowerCase() === activeProfile.threads.toLowerCase()
+          );
+          const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
+          const rowBg = isMe ? 'bg-amber-50 border-coral' : 'bg-paper border-ink/20';
+
+          const rightMetric =
+            filter === 'overall'
+              ? `
+                <div class="text-right shrink-0">
+                  <div class="font-mono text-sm font-extrabold text-coral">${item.totalScore.toLocaleString()} pts</div>
+                  <div class="font-mono text-[10px] font-bold text-slateInk">${item.clearedCount}/${LEVELS.length} Tahap • ${formatTime(item.totalTimeMs)}</div>
+                </div>
+              `
+              : `
+                <div class="text-right shrink-0">
+                  <div class="font-mono text-sm font-extrabold text-ink">${formatTime(item.stageTimeMs)}</div>
+                  <div class="font-mono text-[10px] font-bold text-coral">${item.stageScore.toLocaleString()} pts</div>
+                </div>
+              `;
+
+          return `
+            <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-2xl border-2 ${rowBg}">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-xl bg-white border border-ink/25 font-mono text-xs font-extrabold flex items-center justify-center shrink-0">
+                  ${medal}
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-xs sm:text-sm font-extrabold text-ink truncate">${escapeHtml(item.name)}</span>
+                    ${isMe ? '<span class="px-1.5 py-0.2 rounded bg-coral text-white text-[9px] font-extrabold">ANDA</span>' : ''}
+                  </div>
+                  <div class="text-[11px] font-semibold text-slateInk truncate">
+                    ${escapeHtml(item.state)} • <span class="font-mono text-ink">${escapeHtml(item.threads)}</span>
+                  </div>
+                </div>
+              </div>
+              ${rightMetric}
+            </div>
+          `;
+        })
+        .join('');
+
+      if (activeProfile) {
+        const myIndex = ranked.findIndex(
+          (r) => r.id === activeProfile.playerId || normalizeThreadsHandle(r.threads).toLowerCase() === activeProfile.threads.toLowerCase()
+        );
+        rankNoteEl.textContent =
+          myIndex >= 0
+            ? `Kedudukan anda: #${myIndex + 1} daripada ${ranked.length} pemain`
+            : 'Lengkapkan tahap ini untuk tersenarai!';
+      } else {
+        rankNoteEl.textContent = `Jumlah ${ranked.length} rekod direkodkan`;
+      }
+    }
+
+    function openScoreboardModal(initialFilter = 'overall') {
+      renderScoreboard(initialFilter);
+      scoreboardModal.classList.remove('hidden');
+      scoreboardModal.classList.add('flex');
+      syncSambungJeLeaderboardFromApi();
+    }
+
+    function closeScoreboardModal() {
+      scoreboardModal.classList.add('hidden');
+      scoreboardModal.classList.remove('flex');
+    }
+
+    // ============================================================================
+    // LOGIK PEMASA UNDUR & TAHAP PERMAINAN
+    // ============================================================================
+    function getWallKey(a, b) {
+      return a < b ? `${a}-${b}` : `${b}-${a}`;
+    }
+
+    function showToast(message, isWarning = false) {
+      toastText.textContent = message;
+      toastText.className = isWarning
+        ? 'px-3 py-1 rounded-full bg-red-600 text-white text-[11px] font-bold shadow-md whitespace-nowrap'
+        : 'px-3 py-1 rounded-full bg-ink text-white text-[11px] font-semibold shadow-md whitespace-nowrap';
+
+      toastBanner.classList.remove('opacity-0', 'translate-y-1');
+      toastBanner.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toastBanner.classList.remove('opacity-100', 'translate-y-0');
+        toastBanner.classList.add('opacity-0', 'translate-y-1');
+      }, 2100);
+    }
+
+    function formatTime(ms) {
+      const safeMs = Math.max(0, ms);
+      const totalSeconds = Math.floor(safeMs / 1000);
+      const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+      const seconds = String(totalSeconds % 60).padStart(2, '0');
+      const tenths = Math.floor((safeMs % 1000) / 100);
+      return `${minutes}:${seconds}.${tenths}`;
+    }
+
+    function getRemainingTimeMs() {
+      if (!timerStarted) return levelDurationMs;
+      return Math.max(0, endTimestamp - performance.now());
+    }
+
+    function getTimeTakenMs() {
+      return Math.max(100, levelDurationMs - getRemainingTimeMs());
+    }
+
+    function updateCountdownHUD() {
+      const remMs = getRemainingTimeMs();
+      timerDisplay.textContent = formatTime(remMs);
+
+      if (timerStarted && remMs <= 10000 && remMs > 0) {
+        timerBox.classList.remove('bg-paper', 'border-ink');
+        timerBox.classList.add('bg-red-100', 'border-red-600', 'timer-urgent');
+        timerDisplay.classList.remove('text-ink');
+        timerDisplay.classList.add('text-red-700');
+
+        const wholeSec = Math.ceil(remMs / 1000);
+        if (wholeSec !== lastUrgentSecond) {
+          lastUrgentSecond = wholeSec;
+          SoundFX.playTickUrgent();
+        }
+      } else {
+        timerBox.classList.remove('bg-red-100', 'border-red-600', 'timer-urgent');
+        timerBox.classList.add('bg-paper', 'border-ink');
+        timerDisplay.classList.remove('text-red-700');
+        timerDisplay.classList.add('text-ink');
+      }
+    }
+
+    function startTimerIfNeeded() {
+      if (timerStarted || isLevelCompleted || isTimeExpired) return;
+      timerStarted = true;
+      lastUrgentSecond = -1;
+      endTimestamp = performance.now() + levelDurationMs;
+
+      timerInterval = setInterval(() => {
+        const remMs = getRemainingTimeMs();
+        updateCountdownHUD();
+
+        if (remMs <= 0) {
+          handleTimeExpired();
+        }
+      }, 100);
+    }
+
+    function stopTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+
+    function handleTimeExpired() {
+      if (isTimeExpired || isLevelCompleted) return;
+      isTimeExpired = true;
+      isPointerDown = false;
+      stopTimer();
+      timerDisplay.textContent = '00:00.0';
+      SoundFX.playTimeout();
+
+      const level = LEVELS[currentLevelIndex];
+      document.getElementById('timeout-stage-badge').textContent = `Tahap ${level.id}: ${level.title}`;
+      timeoutModal.classList.remove('hidden');
+      timeoutModal.classList.add('flex');
+    }
+
+    function renderLevelSelector() {
+      levelSelector.innerHTML = '';
+      LEVELS.forEach((lvl, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = `T${lvl.id}`;
+        const isActive = idx === currentLevelIndex;
+        btn.className = isActive
+          ? 'px-1.5 py-0.5 rounded-md bg-ink text-white font-display text-[10px] font-bold transition cursor-pointer'
+          : 'px-1.5 py-0.5 rounded-md text-slateInk hover:text-ink font-display text-[10px] font-bold transition cursor-pointer';
+        btn.addEventListener('click', () => loadLevel(idx));
+        levelSelector.appendChild(btn);
+      });
+    }
+
+    function applyDifficultyBadge(level) {
+      levelDifficultyTag.textContent = level.difficultyLabel || 'Santai';
+      if (level.difficultyTone === 'extreme') {
+        levelDifficultyTag.className = 'inline-block px-1.5 py-0.5 rounded-md bg-red-100 text-red-800 border border-red-400 text-[9px] font-extrabold uppercase';
+      } else if (level.difficultyTone === 'hard') {
+        levelDifficultyTag.className = 'inline-block px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-400 text-[9px] font-extrabold uppercase';
+      } else if (level.difficultyTone === 'medium') {
+        levelDifficultyTag.className = 'inline-block px-1.5 py-0.5 rounded-md bg-sky-100 text-sky-900 border border-sky-400 text-[9px] font-extrabold uppercase';
+      } else {
+        levelDifficultyTag.className = 'inline-block px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-900 border border-emerald-400 text-[9px] font-extrabold uppercase';
+      }
+    }
+
+    function loadLevel(index) {
+      currentLevelIndex = index;
+      const level = LEVELS[index];
+      isLevelCompleted = false;
+      isTimeExpired = false;
+      isPointerDown = false;
+
+      stopTimer();
+      timerStarted = false;
+      levelDurationMs = level.timeLimitSec * 1000;
+      endTimestamp = 0;
+      updateCountdownHUD();
+
+      winModal.classList.add('hidden');
+      winModal.classList.remove('flex');
+      timeoutModal.classList.add('hidden');
+      timeoutModal.classList.remove('flex');
+
+      checkpointMap = new Map();
+      level.checkpointSteps.forEach((stepIdx, cpIdx) => {
+        const cellIndex = level.solutionPath[stepIdx];
+        checkpointMap.set(cellIndex, cpIdx + 1);
+      });
+      totalCheckpoints = level.checkpointSteps.length;
+
+      wallSet = new Set();
+      (level.walls || []).forEach(([a, b]) => wallSet.add(getWallKey(a, b)));
+
+      const startCell = level.solutionPath[0];
+      playerPath = [startCell];
+
+      levelBadge.textContent = `Tahap ${level.id}/${LEVELS.length}`;
+      applyDifficultyBadge(level);
+      levelTitle.textContent = level.title;
+      renderLevelSelector();
+      buildGridDOM(level);
+      renderWallsSVG(level);
+      updateBoardVisuals();
+    }
+
+    function buildGridDOM(level) {
+      const { size } = level;
+      gridContainer.innerHTML = '';
+      gridContainer.style.gridTemplateColumns = `repeat(${size}, minmax(0, 1fr))`;
+      gridContainer.style.gridTemplateRows = `repeat(${size}, minmax(0, 1fr))`;
+
+      const totalCells = size * size;
+      const isCompact = size >= 8;
+      const badgeSizeClass = isCompact ? 'w-5 h-5 sm:w-6 sm:h-6 text-[10px] sm:text-xs' : 'w-7 h-7 sm:w-8 sm:h-8 text-xs sm:text-sm';
+
+      for (let i = 0; i < totalCells; i++) {
+        const cell = document.createElement('div');
+        cell.dataset.index = String(i);
+        cell.className = 'grid-cell border border-zinc-200/80 flex items-center justify-center';
+
+        const cpNumber = checkpointMap.get(i);
+        if (cpNumber !== undefined) {
+          const badge = document.createElement('div');
+          badge.className = `cp-badge relative z-10 ${badgeSizeClass} rounded-full border-2 border-ink font-display font-extrabold flex items-center justify-center transition-all duration-150 bg-white text-ink shadow-tactile-sm`;
+          badge.textContent = String(cpNumber);
+          cell.appendChild(badge);
+        }
+
+        gridContainer.appendChild(cell);
+      }
+    }
+
+    function renderWallsSVG(level) {
+      wallsLayer.innerHTML = '';
+      const { size, walls } = level;
+      if (!walls || walls.length === 0) return;
+
+      const step = 100 / size;
+      walls.forEach(([a, b]) => {
+        const r1 = Math.floor(a / size);
+        const c1 = a % size;
+        const r2 = Math.floor(b / size);
+        const c2 = b % size;
+
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        if (r1 === r2) {
+          const wallX = Math.max(c1, c2) * step;
+          line.setAttribute('x1', wallX.toFixed(2));
+          line.setAttribute('y1', (r1 * step + 1.2).toFixed(2));
+          line.setAttribute('x2', wallX.toFixed(2));
+          line.setAttribute('y2', ((r1 + 1) * step - 1.2).toFixed(2));
+        } else {
+          const wallY = Math.max(r1, r2) * step;
+          line.setAttribute('x1', (c1 * step + 1.2).toFixed(2));
+          line.setAttribute('y1', wallY.toFixed(2));
+          line.setAttribute('x2', ((c1 + 1) * step - 1.2).toFixed(2));
+          line.setAttribute('y2', wallY.toFixed(2));
+        }
+        line.setAttribute('stroke', '#DC2626');
+        line.setAttribute('stroke-width', size >= 8 ? '1.8' : '2.2');
+        line.setAttribute('stroke-linecap', 'round');
+        wallsLayer.appendChild(line);
+      });
+    }
+
+    function getHighestReachedCheckpoint() {
+      let highest = 0;
+      for (const cellIdx of playerPath) {
+        const cp = checkpointMap.get(cellIdx);
+        if (cp !== undefined && cp > highest) {
+          highest = cp;
+        }
+      }
+      return highest;
+    }
+
+    function areAdjacent(idxA, idxB, size) {
+      const rA = Math.floor(idxA / size);
+      const cA = idxA % size;
+      const rB = Math.floor(idxB / size);
+      const cB = idxB % size;
+      return Math.abs(rA - rB) + Math.abs(cA - cB) === 1;
+    }
+
+    function handleCellEnter(targetIndex) {
+      if (isLevelCompleted || isTimeExpired) return;
+      if (!activeProfile) return;
+
+      const level = LEVELS[currentLevelIndex];
+      const { size } = level;
+      const headIndex = playerPath[playerPath.length - 1];
+
+      if (targetIndex === headIndex) return;
+
+      // 1. Undur selangkah jika menyeret kembali ke petak sebelumnya
+      if (playerPath.length >= 2 && targetIndex === playerPath[playerPath.length - 2]) {
+        playerPath.pop();
+        SoundFX.playUndo();
+        updateBoardVisuals();
+        return;
+      }
+
+      // 2. Pastikan bersebelahan secara ortogon
+      if (!areAdjacent(headIndex, targetIndex, size)) return;
+
+      // 3. Semak dinding merah
+      if (wallSet.has(getWallKey(headIndex, targetIndex))) {
+        triggerBoardShake();
+        SoundFX.playBlocked();
+        showToast('Laluan disekat dinding merah!', true);
+        return;
+      }
+
+      // 4. Tidak boleh melintas petak yang sudah dilalui
+      if (playerPath.includes(targetIndex)) {
+        triggerBoardShake();
+        SoundFX.playBlocked();
+        showToast('Petak sudah dilalui! Tarik undur untuk ubah haluan.', true);
+        return;
+      }
+
+      // 5. Semak urutan titik nombor (checkpoint)
+      const targetCp = checkpointMap.get(targetIndex);
+      const currentHighestCp = getHighestReachedCheckpoint();
+      const nextRequiredCp = currentHighestCp + 1;
+
+      if (targetCp !== undefined && targetCp !== nextRequiredCp) {
+        triggerBoardShake();
+        SoundFX.playBlocked();
+        showToast(`Perlu sambung nombor ${nextRequiredCp} dahulu!`, true);
+        return;
+      }
+
+      // Langkah sah — mulakan pemasa undur jika belum bermula
+      startTimerIfNeeded();
+      playerPath.push(targetIndex);
+
+      if (targetCp !== undefined) {
+        SoundFX.playCheckpoint(targetCp);
+      } else {
+        SoundFX.playStep(playerPath.length - 1);
+      }
+
+      updateBoardVisuals();
+      checkWinCondition();
+    }
+
+    function triggerBoardShake() {
+      boardWrapper.classList.remove('shake-board');
+      void boardWrapper.offsetWidth;
+      boardWrapper.classList.add('shake-board');
+    }
+
+    function updateBoardVisuals() {
+      const level = LEVELS[currentLevelIndex];
+      const { size } = level;
+      const totalCells = size * size;
+      const visitedSet = new Set(playerPath);
+      const headIndex = playerPath[playerPath.length - 1];
+      const cells = gridContainer.children;
+
+      for (let i = 0; i < totalCells; i++) {
+        const cell = cells[i];
+        cell.classList.remove('visited', 'head-cell', 'hint-glow');
+
+        if (visitedSet.has(i)) {
+          cell.classList.add('visited');
+        }
+        if (i === headIndex) {
+          cell.classList.add('head-cell');
+        }
+
+        const badge = cell.querySelector('.cp-badge');
+        if (badge) {
+          if (visitedSet.has(i)) {
+            badge.classList.remove('bg-white', 'text-ink');
+            badge.classList.add('bg-coral', 'text-white', 'scale-105');
+          } else {
+            badge.classList.remove('bg-coral', 'text-white', 'scale-105');
+            badge.classList.add('bg-white', 'text-ink');
+          }
+        }
+      }
+
+      const step = 100 / size;
+      const pointsStr = playerPath
+        .map((idx) => {
+          const r = Math.floor(idx / size);
+          const c = idx % size;
+          const x = (c + 0.5) * step;
+          const y = (r + 0.5) * step;
+          return `${x.toFixed(2)},${y.toFixed(2)}`;
+        })
+        .join(' ');
+
+      trailLine.setAttribute('points', pointsStr);
+      trailGlow.setAttribute('points', pointsStr);
+
+      progressCounter.textContent = `${playerPath.length} / ${totalCells}`;
+      const pct = Math.round((playerPath.length / totalCells) * 100);
+      progressBar.style.width = `${pct}%`;
+    }
+
+    function checkWinCondition() {
+      const level = LEVELS[currentLevelIndex];
+      const totalCells = level.size * level.size;
+      const headIndex = playerPath[playerPath.length - 1];
+      const finalCp = checkpointMap.get(headIndex);
+
+      if (playerPath.length === totalCells && finalCp === totalCheckpoints) {
+        isLevelCompleted = true;
+        isPointerDown = false;
+        stopTimer();
+        SoundFX.playWin();
+
+        const remainingMs = getRemainingTimeMs();
+        const timeTakenMs = getTimeTakenMs();
+        const stageScore = calculateStageScore(level, remainingMs);
+
+        recordStageCompletion(level, timeTakenMs, remainingMs, stageScore);
+
+        if (activeProfile) {
+          document.getElementById('win-player-tag').textContent = `${activeProfile.name} • ${activeProfile.state}`;
+        }
+        document.getElementById('win-time').textContent = formatTime(timeTakenMs);
+        document.getElementById('win-remaining').textContent = `+${(remainingMs / 1000).toFixed(1)}s`;
+        document.getElementById('win-score').textContent = stageScore.toLocaleString();
+
+        const nextBtn = document.getElementById('btn-next-level');
+        if (currentLevelIndex < LEVELS.length - 1) {
+          document.getElementById('win-subtitle').textContent = `Tahap ${level.id} selesai! Sedia untuk Tahap ${level.id + 1}?`;
+          nextBtn.textContent = 'Tahap Seterusnya →';
+        } else {
+          document.getElementById('win-subtitle').textContent = 'Anda telah menamatkan kesemua 10 tahap SAMBUNG JE!';
+          nextBtn.textContent = 'Main Semula dari Tahap 1';
+        }
+
+        setTimeout(() => {
+          winModal.classList.remove('hidden');
+          winModal.classList.add('flex');
+        }, 220);
+      }
+    }
+
+    function showHint() {
+      if (isLevelCompleted || isTimeExpired) return;
+      const level = LEVELS[currentLevelIndex];
+      const { solutionPath } = level;
+
+      let divergeIndex = 0;
+      while (
+        divergeIndex < playerPath.length &&
+        playerPath[divergeIndex] === solutionPath[divergeIndex]
+      ) {
+        divergeIndex++;
+      }
+
+      if (divergeIndex < playerPath.length) {
+        playerPath = playerPath.slice(0, divergeIndex);
+        updateBoardVisuals();
+        showToast('Laluan dibetulkan ke titik selamat terakhir.');
+      }
+
+      const nextStepCellIndex = solutionPath[playerPath.length];
+      if (nextStepCellIndex !== undefined) {
+        const targetCell = gridContainer.children[nextStepCellIndex];
+        if (targetCell) {
+          targetCell.classList.add('hint-glow');
+          SoundFX.playHint();
+          showToast('Ikut petak kuning yang berkelip!');
+        }
+      }
+    }
+
+    // ============================================================================
+    // PENGENDALI INTERAKSI SENTUHAN & TETIKUS
+    // ============================================================================
+    function getCellIndexFromPoint(clientX, clientY) {
+      const rect = gridContainer.getBoundingClientRect();
+      if (
+        clientX < rect.left ||
+        clientX > rect.right ||
+        clientY < rect.top ||
+        clientY > rect.bottom
+      ) {
+        return null;
+      }
+      const level = LEVELS[currentLevelIndex];
+      const col = Math.floor(((clientX - rect.left) / rect.width) * level.size);
+      const row = Math.floor(((clientY - rect.top) / rect.height) * level.size);
+      const clampedCol = Math.max(0, Math.min(level.size - 1, col));
+      const clampedRow = Math.max(0, Math.min(level.size - 1, row));
+      return clampedRow * level.size + clampedCol;
+    }
+
+    boardWrapper.addEventListener('pointerdown', (e) => {
+      if (isLevelCompleted || isTimeExpired || !activeProfile) return;
+      isPointerDown = true;
+      if (boardWrapper.setPointerCapture) {
+        try {
+          boardWrapper.setPointerCapture(e.pointerId);
+        } catch (_) {}
+      }
+      const idx = getCellIndexFromPoint(e.clientX, e.clientY);
+      if (idx !== null) handleCellEnter(idx);
+    });
+
+    boardWrapper.addEventListener('pointermove', (e) => {
+      if (!isPointerDown || isLevelCompleted || isTimeExpired) return;
+      const idx = getCellIndexFromPoint(e.clientX, e.clientY);
+      if (idx !== null) handleCellEnter(idx);
+    });
+
+    window.addEventListener('pointerup', () => {
+      isPointerDown = false;
+    });
+
+    window.addEventListener('pointercancel', () => {
+      isPointerDown = false;
+    });
+
+    // ============================================================================
+    // BUTANG KAWALAN, MODAL & PENDAFTARAN
+    // ============================================================================
+    function updateSoundButtonUI() {
+      const on = SoundFX.isEnabled();
+      document.getElementById('icon-sound-on').classList.toggle('hidden', !on);
+      document.getElementById('icon-sound-off').classList.toggle('hidden', on);
+      document.getElementById('label-sound').textContent = on ? 'Bunyi' : 'Senyap';
+    }
+
+    document.getElementById('btn-sound').addEventListener('click', () => {
+      const enabled = SoundFX.toggle();
+      updateSoundButtonUI();
+      showToast(enabled ? 'Kesan bunyi diaktifkan' : 'Kesan bunyi disenyapkan');
+    });
+
+    document.getElementById('btn-undo').addEventListener('click', () => {
+      if (isLevelCompleted || isTimeExpired) return;
+      if (playerPath.length > 1) {
+        playerPath.pop();
+        SoundFX.playUndo();
+        updateBoardVisuals();
+      } else {
+        showToast('Anda sudah berada di titik permulaan.');
+      }
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      SoundFX.playUndo();
+      loadLevel(currentLevelIndex);
+      showToast('Tahap ditetapkan semula.');
+    });
+
+    document.getElementById('btn-hint').addEventListener('click', showHint);
+
+    document.getElementById('btn-next-level').addEventListener('click', () => {
+      const nextIdx = (currentLevelIndex + 1) % LEVELS.length;
+      loadLevel(nextIdx);
+    });
+
+    document.getElementById('btn-replay-level').addEventListener('click', () => {
+      loadLevel(currentLevelIndex);
+    });
+
+    document.getElementById('btn-win-scoreboard').addEventListener('click', () => {
+      openScoreboardModal(String(LEVELS[currentLevelIndex].id));
+    });
+
+    document.getElementById('btn-timeout-retry').addEventListener('click', () => {
+      loadLevel(currentLevelIndex);
+    });
+
+    document.getElementById('btn-timeout-scoreboard').addEventListener('click', () => {
+      openScoreboardModal(String(LEVELS[currentLevelIndex].id));
+    });
+
+    document.getElementById('open-scoreboard-btn').addEventListener('click', () => {
+      openScoreboardModal('overall');
+    });
+
+    document.getElementById('gate-scoreboard-btn').addEventListener('click', () => {
+      openScoreboardModal('overall');
+    });
+
+    document.getElementById('close-scoreboard-btn').addEventListener('click', closeScoreboardModal);
+
+    scoreboardModal.addEventListener('click', (e) => {
+      if (e.target === scoreboardModal) closeScoreboardModal();
+    });
+
+    document.querySelectorAll('.sb-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        renderScoreboard(btn.dataset.filter || 'overall');
+      });
+    });
+
+    document.getElementById('player-badge-btn').addEventListener('click', openRegistrationGateForEdit);
+
+    registrationForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const rawName = regNameInput.value.trim();
+      const selectedState = regStateSelect.value;
+      const normalizedThreads = normalizeThreadsHandle(regThreadsInput.value);
+
+      if (rawName.length < 2) {
+        regErrorEl.textContent = 'Sila masukkan nama pemain sekurang-kurangnya 2 aksara.';
+        regErrorEl.classList.remove('hidden');
+        regNameInput.focus();
+        return;
+      }
+
+      if (!MALAYSIA_STATES.includes(selectedState)) {
+        regErrorEl.textContent = 'Sila pilih Negeri atau Wilayah Persekutuan anda.';
+        regErrorEl.classList.remove('hidden');
+        regStateSelect.focus();
+        return;
+      }
+
+      if (!/^@[a-zA-Z0-9._]{1,30}$/.test(normalizedThreads)) {
+        regErrorEl.textContent = 'Sila masukkan Threads username yang sah (huruf, nombor, titik atau garis bawah).';
+        regErrorEl.classList.remove('hidden');
+        regThreadsInput.focus();
+        return;
+      }
+
+      regErrorEl.classList.add('hidden');
+
+      const existing = loadSavedProfile();
+      const playerId = existing && existing.threads.toLowerCase() === normalizedThreads.toLowerCase()
+        ? existing.playerId
+        : `sj-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+
+      const profile = {
+        playerId,
+        name: rawName,
+        state: selectedState,
+        threads: normalizedThreads
+      };
+
+      activateProfileAndEnterGame(profile);
+      showToast(`Selamat datang, ${profile.name}!`);
+    });
+
     // ============================================================================
     // INISIALISASI APLIKASI
     // ============================================================================
-    window.addEventListener('DOMContentLoaded', () => {
+    function initRegistrationGate() {
+      regStateSelect.innerHTML = '<option value="">-- Pilih Negeri / Wilayah --</option>';
+      MALAYSIA_STATES.forEach((st) => {
+        const opt = document.createElement('option');
+        opt.value = st;
+        opt.textContent = st;
+        regStateSelect.appendChild(opt);
+      });
+
+      const saved = loadSavedProfile();
+      if (saved) {
+        activateProfileAndEnterGame(saved);
+      } else {
+        loadLevel(0);
+        registrationGate.classList.remove('hidden');
+      }
+      updateSoundButtonUI();
+    }
+
+    function bootSambungJe() {
       initRegistrationGate();
       syncSambungJeLeaderboardFromApi();
-    });
+    }
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', bootSambungJe);
+    } else {
+      bootSambungJe();
+    }
   </script>
 </body>
 </html>
