@@ -138,7 +138,6 @@
       transform-origin: left;
     }
 
-    /* Sembunyikan scrollbar jika ada kandungan dalaman */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -542,7 +541,8 @@
 
     (function () {
       const STORAGE_KEY = "mainkejab_tap_kilat_original_scores_v1";
-      const API_ENDPOINT = "/api/scores";
+      const API_SCORES_ENDPOINT = "/api/scores";
+      const API_SESSION_ENDPOINT = "/api/session";
       const INITIAL_TIME = 20.0;
       const GRID_SIZE = 9;
 
@@ -576,6 +576,7 @@
       let playerName = "";
       let playerState = "Selangor";
       let playerThreads = "";
+      let activeSessionToken = "";
       let score = 0;
       let highScore = 0;
       let timeLeft = INITIAL_TIME;
@@ -631,6 +632,21 @@
         return "JARI SIPUT SANTAI 🐌";
       }
 
+      function deduplicateEntries(entries) {
+        const map = new Map();
+        for (const item of entries) {
+          if (!item) continue;
+          const key = String(item.threads || item.name || "").trim().toLowerCase();
+          if (!key) continue;
+          const sc = Number(item.score) || 0;
+          const prev = map.get(key);
+          if (!prev || sc > prev.score) {
+            map.set(key, { ...item, score: sc });
+          }
+        }
+        return Array.from(map.values()).sort((a, b) => b.score - a.score);
+      }
+
       function loadLocalLeaderboard() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
@@ -641,21 +657,37 @@
             }
           }
         } catch (e) {}
-        leaderboardEntries.sort((a, b) => b.score - a.score);
+        leaderboardEntries = deduplicateEntries(leaderboardEntries);
         scoreCountBadge.textContent = String(leaderboardEntries.length);
       }
 
       function saveLocalLeaderboard() {
+        leaderboardEntries = deduplicateEntries(leaderboardEntries);
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(leaderboardEntries));
         } catch (e) {}
         scoreCountBadge.textContent = String(leaderboardEntries.length);
       }
 
+      async function requestRoundSessionToken(name, state, threads) {
+        try {
+          const res = await fetch(API_SESSION_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify({ name, state, threads })
+          });
+          if (!res.ok) return "";
+          const data = await res.json();
+          return data && data.token ? String(data.token) : "";
+        } catch (err) {
+          return "";
+        }
+      }
+
       async function syncLeaderboardFromApi() {
         const statusText = document.getElementById("lb-status-text");
         try {
-          const res = await fetch(API_ENDPOINT, { headers: { Accept: "application/json" } });
+          const res = await fetch(API_SCORES_ENDPOINT, { headers: { Accept: "application/json" } });
           if (!res.ok) throw new Error("API unavailable");
           const data = await res.json();
           const list = Array.isArray(data) ? data : data.scores;
@@ -671,13 +703,12 @@
               rank: item.rank || getRankTitle(Number(item.score) || 0)
             }));
           }
-          leaderboardEntries.sort((a, b) => b.score - a.score);
           saveLocalLeaderboard();
-          statusText.textContent = `Carta Langsung Malaysia (${leaderboardEntries.length} rekod disimpan)`;
+          statusText.textContent = `Carta Langsung Malaysia (${leaderboardEntries.length} pemain direkod)`;
           renderLeaderboard();
         } catch (err) {
           loadLocalLeaderboard();
-          statusText.textContent = `Carta Langsung Malaysia (${leaderboardEntries.length} rekod disimpan)`;
+          statusText.textContent = `Carta Langsung Malaysia (${leaderboardEntries.length} pemain direkod)`;
           renderLeaderboard();
         }
       }
@@ -694,15 +725,20 @@
         };
 
         leaderboardEntries.push(entry);
-        leaderboardEntries.sort((a, b) => b.score - a.score);
         saveLocalLeaderboard();
         renderLeaderboard();
 
+        const tokenToSend = activeSessionToken;
+        activeSessionToken = "";
+
         try {
-          const res = await fetch(API_ENDPOINT, {
+          const res = await fetch(API_SCORES_ENDPOINT, {
             method: "POST",
             headers: { "Content-Type": "application/json", Accept: "application/json" },
-            body: JSON.stringify(entry)
+            body: JSON.stringify({
+              token: tokenToSend,
+              score: finalScore
+            })
           });
           if (res.ok) {
             await syncLeaderboardFromApi();
@@ -1028,7 +1064,7 @@
         }
       }
 
-      function startGame(e) {
+      async function startGame(e) {
         if (e && typeof e.preventDefault === "function") {
           e.preventDefault();
         }
@@ -1060,6 +1096,12 @@
         playerName = rawName;
         playerState = selectPlayerState.value || "Selangor";
         playerThreads = normThreads;
+
+        // Dapatkan token sesi sekali guna dari pelayan secara tidak menyekat
+        activeSessionToken = "";
+        requestRoundSessionToken(playerName, playerState, playerThreads).then((tok) => {
+          activeSessionToken = tok;
+        });
 
         audio.init();
         clearAllPads();
@@ -1145,7 +1187,6 @@
         document.body.removeChild(tempArea);
       }
 
-      // Sambungkan kedua-dua klik butang MULA MAIN & submit borang
       btnStart.addEventListener("click", startGame);
       profileForm.addEventListener("submit", startGame);
 
@@ -1185,7 +1226,6 @@
         document.getElementById("icon-sound-off").classList.toggle("hidden", !muted);
       });
 
-      // Jalankan inisialisasi segera
       initGrid();
       updateHUD();
       loadLocalLeaderboard();
