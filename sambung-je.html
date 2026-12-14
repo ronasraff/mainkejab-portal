@@ -1588,34 +1588,6 @@
       } catch (_) {}
     }
 
-    function recordStageCompletion(profile, stageId, timeTakenMs, remainingMs, score) {
-      if (!profile) return;
-      const entries = loadIsolatedScoreboard();
-      let entry = entries.find(e => e.id === profile.playerId);
-
-      if (!entry) {
-        entry = {
-          id: profile.playerId,
-          name: profile.name,
-          threads: profile.threads,
-          state: profile.state,
-          stageScores: {}
-        };
-        entries.push(entry);
-      } else {
-        entry.name = profile.name;
-        entry.threads = profile.threads;
-        entry.state = profile.state;
-      }
-
-      const prev = entry.stageScores[stageId];
-      if (!prev || timeTakenMs < prev.timeMs || (timeTakenMs === prev.timeMs && score > prev.score)) {
-        entry.stageScores[stageId] = { timeMs: timeTakenMs, remainingMs, score };
-      }
-
-      saveIsolatedScoreboard(entries);
-    }
-
     // ============================================================================
     // PEMFORMATAN MASA, HAD MASA COUNTDOWN & MAKLUM BALAS KESILAPAN
     // ============================================================================
