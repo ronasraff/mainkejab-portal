@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>mainkejab.my — Portal Mini-Game Santai Malaysia</title>
+
+  <!-- Favicon & Icon Aplikasi / Bookmark -->
+  <link rel="icon" type="image/png" sizes="32x32" href="./logo-mainkejab.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="./logo-mainkejab.png" />
+  <link rel="shortcut icon" href="./logo-mainkejab.png" />
+  <link rel="apple-touch-icon" href="./logo-mainkejab.png" />
+
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -89,16 +96,95 @@
   <header class="w-full max-w-2xl mx-auto px-4 pt-6 pb-3">
     <div class="flex items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <!-- Logo Rasmi mainkejab.my (Custom SVG) -->
-        <div class="w-12 h-12 rounded-2xl bg-ink border-2 border-ink shadow-tactile-sm flex items-center justify-center shrink-0 relative overflow-hidden">
-          <svg class="w-8 h-8" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo mainkejab.my">
-            <!-- Bintang Kilat (TAP KILAT) & Laluan Bersambung (SAMBUNG JE) -->
-            <path d="M6 10H15V26H25" stroke="#FF5A36" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="6" cy="10" r="3" fill="#FCD34D"/>
-            <circle cx="25" cy="26" r="3" fill="#10B981"/>
-            <path d="M24.5 6L19.5 14.5H24L22.5 21L29 12.5H24.5L24.5 6Z" fill="#FCD34D" stroke="#18181B" stroke-width="1.2" stroke-linejoin="round"/>
+        <!-- Logo Rasmi mainkejab.my (Pratonton Gambar Logo) -->
+        <a href="./" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#041E68] border-2 border-ink shadow-tactile-sm flex items-center justify-center shrink-0 overflow-hidden">
+          <!-- Representasi SVG tepat logo yang dimuat naik untuk pratonton live -->
+          <svg class="w-full h-full" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-label="Logo mainkejab.my">
+            <defs>
+              <radialGradient id="bgGrad" cx="50%" cy="45%" r="65%">
+                <stop offset="0%" stop-color="#0A3A9C" />
+                <stop offset="100%" stop-color="#03164D" />
+              </radialGradient>
+              <linearGradient id="swooshGold" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#FFEA00" />
+                <stop offset="60%" stop-color="#FFC107" />
+                <stop offset="100%" stop-color="#FF9100" />
+              </linearGradient>
+              <linearGradient id="myGold" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#FFF176" />
+                <stop offset="50%" stop-color="#FFD600" />
+                <stop offset="100%" stop-color="#FF9100" />
+              </linearGradient>
+            </defs>
+
+            <!-- Latar Belakang Biru Diraja -->
+            <rect width="200" height="200" fill="url(#bgGrad)" />
+
+            <!-- Siluet Controller Samar di Sudut -->
+            <g opacity="0.22" fill="#2979FF">
+              <path d="M12 22c6-4 14-2 20 0l10-3c7-2 14 2 16 9l4 14c1 4-2 8-6 7l-9-3h-16l-9 3c-4 1-7-3-6-7l4-14c1-3 0-5 2-6z" transform="rotate(-18 32 32)" />
+              <path d="M142 18c6-4 14-2 20 0l10-3c7-2 14 2 16 9l4 14c1 4-2 8-6 7l-9-3h-16l-9 3c-4 1-7-3-6-7l4-14c1-3 0-5 2-6z" transform="rotate(16 165 30)" />
+              <path d="M14 156c6-4 14-2 20 0l10-3c7-2 14 2 16 9l4 14c1 4-2 8-6 7l-9-3h-16l-9 3c-4 1-7-3-6-7l4-14c1-3 0-5 2-6z" transform="rotate(14 35 170)" />
+              <path d="M146 154c6-4 14-2 20 0l10-3c7-2 14 2 16 9l4 14c1 4-2 8-6 7l-9-3h-16l-9 3c-4 1-7-3-6-7l4-14c1-3 0-5 2-6z" transform="rotate(-16 170 168)" />
+            </g>
+
+            <!-- Gelung Kuning & Biru di Belakang Controller -->
+            <path d="M 48 64 A 56 56 0 0 1 142 52" fill="none" stroke="url(#swooshGold)" stroke-width="8" stroke-linecap="round" />
+            <path d="M 152 136 A 56 56 0 0 1 56 146" fill="none" stroke="url(#swooshGold)" stroke-width="7" stroke-linecap="round" />
+            <path d="M 65 156 A 64 64 0 0 0 146 144" fill="none" stroke="#00B0FF" stroke-width="4" stroke-linecap="round" />
+
+            <!-- Ikon Dekorasi: Bintang Kuning & Plus Biru (Kiri) -->
+            <polygon points="22,72 25,79 33,80 27,85 29,93 22,89 15,93 17,85 11,80 19,79" fill="#FFD600" stroke="#071236" stroke-width="2.5" stroke-linejoin="round" />
+            <path d="M36 62h6v-6h6v6h6v6h-6v6h-6v-6h-6z" fill="#00B0FF" stroke="#071236" stroke-width="2.5" stroke-linejoin="round" transform="rotate(-12 45 65)" />
+
+            <!-- Garis Aksi Kuning (Kanan Atas) -->
+            <polygon points="146,38 156,41 148,57 143,55" fill="#FFD600" stroke="#071236" stroke-width="2.5" stroke-linejoin="round" />
+            <polygon points="161,48 168,55 152,63 149,58" fill="#FFD600" stroke="#071236" stroke-width="2.5" stroke-linejoin="round" />
+
+            <!-- Ikon Dekorasi: Bulat Merah & Segitiga Hijau (Kanan) -->
+            <circle cx="166" cy="70" r="7" fill="none" stroke="#FF2A6D" stroke-width="4.5" />
+            <polygon points="184,74 192,90 175,88" fill="none" stroke="#00E676" stroke-width="4.2" stroke-linejoin="round" />
+
+            <!-- Gamepad Putih Utama -->
+            <g transform="rotate(-6 100 84)">
+              <!-- Badan Gamepad -->
+              <path d="M46 98 L54 64 C57 52 70 48 80 54 L86 58 L114 58 L120 54 C130 48 143 52 146 64 L154 98 C156 108 146 114 138 107 L126 94 L74 94 L62 107 C54 114 44 108 46 98 Z"
+                    fill="#F8FAFC" stroke="#0A194E" stroke-width="5.5" stroke-linejoin="round" />
+              <!-- Bayang bawah gamepad -->
+              <path d="M52 94 L73 86 L127 86 L148 94 L142 103 L125 91 L75 91 L58 103 Z" fill="#CBD5E1" />
+              <!-- D-Pad Kiri -->
+              <path d="M64 71h6v-6h6v6h6v6h-6v6h-6v-6h-6z" fill="#1E293B" />
+              <!-- Butang Tengah -->
+              <rect x="90" y="74" width="7" height="3.5" rx="1.7" fill="#1E293B" />
+              <rect x="103" y="74" width="7" height="3.5" rx="1.7" fill="#1E293B" />
+              <!-- 4 Butang Aksi Kanan -->
+              <circle cx="127" cy="65" r="4.2" fill="#00B0FF" stroke="#0A194E" stroke-width="1.5" />
+              <circle cx="135" cy="73" r="4.2" fill="#FF2A6D" stroke="#0A194E" stroke-width="1.5" />
+              <circle cx="127" cy="81" r="4.2" fill="#FFD600" stroke="#0A194E" stroke-width="1.5" />
+              <circle cx="119" cy="73" r="4.2" fill="#00E676" stroke="#0A194E" stroke-width="1.5" />
+            </g>
+
+            <!-- Swoosh Kuning di Bawah Teks -->
+            <path d="M22 124 Q 100 144 176 116 Q 112 133 22 124 Z" fill="url(#swooshGold)" stroke="#071236" stroke-width="2" />
+
+            <!-- Teks Utama: mainkejab.my -->
+            <g transform="rotate(-3 100 112)">
+              <!-- Outline Biru Gelap Tebal -->
+              <text x="100" y="117" text-anchor="middle" font-family="'Space Grotesk', 'Plus Jakarta Sans', sans-serif" font-weight="900" font-style="italic" font-size="27" letter-spacing="-1"
+                    stroke="#071236" stroke-width="8" stroke-linejoin="round" fill="#071236">
+                mainkejab.my
+              </text>
+              <!-- Isi Teks Putih & Kuning -->
+              <text x="100" y="117" text-anchor="middle" font-family="'Space Grotesk', 'Plus Jakarta Sans', sans-serif" font-weight="900" font-style="italic" font-size="27" letter-spacing="-1">
+                <tspan fill="#FFFFFF">mainkejab</tspan><tspan fill="url(#myGold)">.my</tspan>
+              </text>
+            </g>
+
+            <!-- Kilauan Bintang Putih -->
+            <polygon points="42,46 44,51 49,53 44,55 42,60 40,55 35,53 40,51" fill="#FFFFFF" />
+            <polygon points="154,142 156,146 160,148 156,150 154,154 152,150 148,148 152,146" fill="#FFFFFF" />
           </svg>
-        </div>
+        </a>
         <div>
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-ink leading-none">
@@ -190,7 +276,7 @@
           </div>
         </div>
 
-        <a href="./tap-kilat.html"
+        <a href="#tap-kilat" onclick="showPreviewNotice(event, 'TAP KILAT', './tap-kilat.html')"
           class="w-full py-3.5 px-4 rounded-2xl bg-amber-300 hover:bg-amber-400 text-ink font-display font-extrabold text-sm tracking-tight btn-tactile flex items-center justify-center gap-2">
           <span>Main TAP KILAT</span>
           <span>&rarr;</span>
@@ -234,13 +320,21 @@
           </div>
         </div>
 
-        <a href="./sambung-je.html"
+        <a href="#sambung-je" onclick="showPreviewNotice(event, 'SAMBUNG JE', './sambung-je.html')"
           class="w-full py-3.5 px-4 rounded-2xl bg-coral hover:bg-coralDark text-white font-display font-extrabold text-sm tracking-tight btn-tactile flex items-center justify-center gap-2">
           <span>Main SAMBUNG JE</span>
           <span>&rarr;</span>
         </a>
       </article>
 
+    </div>
+
+    <!-- Notis Interaktif Semasa Mod Pratonton -->
+    <div id="preview-toast" class="hidden mt-4 p-3 rounded-2xl bg-ink text-white text-xs sm:text-sm font-medium flex items-center justify-between gap-3 border-2 border-ink shadow-tactile-sm">
+      <span id="preview-toast-msg"></span>
+      <button type="button" onclick="document.getElementById('preview-toast').classList.add('hidden')" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold shrink-0">
+        Tutup
+      </button>
     </div>
   </main>
 
@@ -306,6 +400,14 @@
         }
       } catch (_) {}
     });
+
+    function showPreviewNotice(e, gameName, targetPath) {
+      e.preventDefault();
+      const toast = document.getElementById('preview-toast');
+      const msg = document.getElementById('preview-toast-msg');
+      msg.innerHTML = `<strong>Mod Pratonton:</strong> Butang <em>${gameName}</em> berfungsi dan akan membuka <code>${targetPath}</code> di laman sebenar.`;
+      toast.classList.remove('hidden');
+    }
   </script>
 </body>
 </html>
