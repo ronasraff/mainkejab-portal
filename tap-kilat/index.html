@@ -504,4 +504,36 @@
     document.getElementById("btnReplay").addEventListener("click", startGame);
     document.getElementById("btnProfileToggle").addEventListener("click", () => {
       endScreen.classList.add("hidden");
-      startScreen.
+      startScreen.classList.remove("hidden");
+    });
+
+    document.getElementById("btnShare").addEventListener("click", async () => {
+      if (!lastShareText) return;
+      try {
+        await navigator.clipboard.writeText(lastShareText);
+        toastEl.textContent = "Teks skor disalin! Boleh terus paste untuk share.";
+      } catch (_) {
+        toastEl.textContent = lastShareText;
+      }
+    });
+
+    tabPlayers.addEventListener("click", () => {
+      activeTab = "players";
+      tabPlayers.classList.add("active");
+      tabStates.classList.remove("active");
+      renderBoard();
+    });
+
+    tabStates.addEventListener("click", () => {
+      activeTab = "states";
+      tabStates.classList.add("active");
+      tabPlayers.classList.remove("active");
+      renderBoard();
+    });
+
+    buildGrid();
+    loadProfile();
+    renderBoard();
+  </script>
+</body>
+</html>
