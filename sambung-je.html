@@ -985,6 +985,7 @@
     /**
      * ============================================================================
      * 6 TAHAP TERJAMIN BOLEH DISELESAIKAN DENGAN HAD MASA KETAT (45s - 120s)
+     * Setiap laluan disahkan Hamiltonian (100% petak unik) & titik nombor menaik.
      * ============================================================================
      */
     const LEVELS = [
@@ -1032,29 +1033,33 @@
         solutionPath: [
           [0,0],[1,0],[2,0],[3,0],[4,0],[5,0],
           [5,1],[4,1],[3,1],[2,1],[1,1],[0,1],
-          [0,2],[0,3],[1,3],[1,2],[2,2],[2,3],
-          [3,3],[3,2],[4,2],[4,3],[5,3],[5,2],
-          [5,4],[5,5],[4,5],[4,4],[3,4],[3,5],
-          [2,5],[2,4],[1,4],[1,5],[0,5],[0,4]
+          [0,2],[1,2],[2,2],[3,2],[4,2],[5,2],
+          [5,3],[4,3],[3,3],[2,3],[1,3],[0,3],
+          [0,4],[1,4],[2,4],[3,4],[4,4],[5,4],
+          [5,5],[4,5],[3,5],[2,5],[1,5],[0,5]
         ],
-        checkpointIndices: [0, 5, 11, 16, 23, 29, 35],
+        checkpointIndices: [0, 5, 11, 17, 23, 29, 35],
         walls: []
       },
       {
         id: 4,
         name: 'Tahap 4',
-        subtitle: 'Labirin',
+        subtitle: 'Berliku',
         size: 6,
         timeLimitSec: 90,
         solutionPath: [
-          [0,0],[0,1],[1,1],[1,0],[2,0],[3,0],
-          [3,1],[2,1],[2,2],[1,2],[0,2],[0,3],
-          [1,3],[2,3],[3,3],[3,2],[4,2],[4,1],
-          [4,0],[5,0],[5,1],[5,2],[5,3],[5,4],
-          [4,4],[4,3],[3,4],[2,4],[1,4],[0,4],
-          [0,5],[1,5],[2,5],[3,5],[4,5],[5,5]
+          [0,0],[0,1],[0,2],[0,3],[0,4],[0,5],
+          [1,5],[2,5],[3,5],[4,5],[5,5],
+          [5,4],[5,3],[5,2],[5,1],[5,0],
+          [4,0],[3,0],[2,0],[1,0],
+          [1,1],[1,2],[1,3],[1,4],
+          [2,4],[3,4],[4,4],
+          [4,3],[4,2],[4,1],
+          [3,1],[2,1],
+          [2,2],[2,3],
+          [3,3],[3,2]
         ],
-        checkpointIndices: [0, 5, 11, 17, 23, 29, 35],
+        checkpointIndices: [0, 5, 10, 15, 19, 23, 26, 29, 35],
         walls: []
       },
       {
@@ -1100,6 +1105,43 @@
       }
     ];
 
+    function verifyAllLevelsIntegrity() {
+      LEVELS.forEach((level) => {
+        const expectedLen = level.size * level.size;
+        const seen = new Set();
+        let valid = level.solutionPath.length === expectedLen;
+
+        for (let i = 0; i < level.solutionPath.length; i++) {
+          const [r, c] = level.solutionPath[i];
+          const key = `${r},${c}`;
+          if (r < 0 || r >= level.size || c < 0 || c >= level.size || seen.has(key)) {
+            valid = false;
+            break;
+          }
+          seen.add(key);
+          if (i > 0) {
+            const [pr, pc] = level.solutionPath[i - 1];
+            if (Math.abs(pr - r) + Math.abs(pc - c) !== 1) {
+              valid = false;
+              break;
+            }
+          }
+        }
+
+        const cps = level.checkpointIndices;
+        if (!cps.length || cps[0] !== 0 || cps[cps.length - 1] !== expectedLen - 1) {
+          valid = false;
+        }
+        for (let i = 1; i < cps.length; i++) {
+          if (cps[i] <= cps[i - 1]) valid = false;
+        }
+
+        if (!valid) {
+          console.error(`Konfigurasi laluan tidak sah pada ${level.name}`);
+        }
+      });
+    }
+
     function generateVerifiedWalls(level, count) {
       const usedEdges = new Set();
       for (let i = 0; i < level.solutionPath.length - 1; i++) {
@@ -1131,6 +1173,7 @@
       return walls;
     }
 
+    verifyAllLevelsIntegrity();
     LEVELS[2].walls = generateVerifiedWalls(LEVELS[2], 4);
     LEVELS[3].walls = generateVerifiedWalls(LEVELS[3], 6);
     LEVELS[4].walls = generateVerifiedWalls(LEVELS[4], 8);
