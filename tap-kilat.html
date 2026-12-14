@@ -9,10 +9,31 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Orbitron:wght@700;800;900&display=swap" rel="stylesheet" />
 
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#F6F4EF',
+            cream: '#EDE9DF',
+            ink: '#18181B',
+            slateInk: '#52525B',
+            coral: '#FF5A36',
+          },
+          boxShadow: {
+            tactile: '3px 3px 0px #18181B',
+            'tactile-lg': '5px 5px 0px #18181B',
+            'tactile-sm': '2px 2px 0px #18181B',
+          }
+        }
+      }
+    };
+  </script>
+
   <style>
     :root {
-      color-scheme: dark;
-      --bg-obsidian: #070b14;
+      color-scheme: light;
+      --bg-paper: #F6F4EF;
     }
 
     * {
@@ -31,50 +52,64 @@
 
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: var(--bg-obsidian);
+      background-color: var(--bg-paper);
       background-image:
-        radial-gradient(circle at 20% 10%, rgba(6, 182, 212, 0.14) 0%, transparent 45%),
-        radial-gradient(circle at 80% 90%, rgba(245, 158, 11, 0.1) 0%, transparent 45%);
-      color: #f8fafc;
+        radial-gradient(#D5CFC1 1px, transparent 1px),
+        radial-gradient(#E5DFD2 1px, #F6F4EF 1px);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+      color: #18181B;
     }
 
     .font-cyber {
       font-family: 'Orbitron', sans-serif;
     }
 
+    .btn-tactile {
+      border: 2px solid #18181B;
+      box-shadow: 3px 3px 0px #18181B;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease;
+    }
+
+    .btn-tactile:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px #18181B;
+    }
+
     .game-pad {
       position: relative;
       user-select: none;
       -webkit-user-select: none;
-      background: linear-gradient(145deg, #111827, #0b1120);
-      border: 2px solid rgba(51, 65, 85, 0.75);
-      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.6), 0 4px 10px rgba(0, 0, 0, 0.35);
+      background: #FAF9F6;
+      border: 2px solid #18181B;
+      box-shadow: 2px 2px 0px #18181B;
       transition: transform 0.07s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.1s ease, box-shadow 0.1s ease, background 0.1s ease;
       overflow: hidden;
     }
 
     .game-pad:active {
-      transform: scale(0.93);
+      transform: translate(1px, 1px) scale(0.95);
+      box-shadow: 0px 0px 0px #18181B;
     }
 
     .pad-cyan {
-      background: radial-gradient(circle at center, rgba(6, 182, 212, 0.42) 0%, rgba(8, 51, 68, 0.9) 85%);
-      border-color: #22d3ee;
-      box-shadow: 0 0 22px rgba(34, 211, 238, 0.55), inset 0 0 14px rgba(34, 211, 238, 0.45);
+      background: linear-gradient(145deg, #E0F2FE, #BAE6FD);
+      border-color: #18181B;
+      box-shadow: 3px 3px 0px #0284C7;
       animation: popIn 0.12s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
 
     .pad-gold {
-      background: radial-gradient(circle at center, rgba(251, 191, 36, 0.52) 0%, rgba(120, 53, 15, 0.92) 85%);
-      border-color: #fbbf24;
-      box-shadow: 0 0 26px rgba(251, 191, 36, 0.7), inset 0 0 16px rgba(253, 224, 71, 0.55);
+      background: linear-gradient(145deg, #FEF3C7, #FCD34D);
+      border-color: #18181B;
+      box-shadow: 3px 3px 0px #D97706;
       animation: popInGold 0.14s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
 
     .pad-trap {
-      background: radial-gradient(circle at center, rgba(244, 63, 94, 0.48) 0%, rgba(136, 19, 55, 0.92) 85%);
-      border-color: #fb7185;
-      box-shadow: 0 0 22px rgba(244, 63, 94, 0.6), inset 0 0 14px rgba(251, 113, 133, 0.45);
+      background: linear-gradient(145deg, #FFE4E6, #FECDD3);
+      border-color: #E11D48;
+      box-shadow: 3px 3px 0px #E11D48;
       animation: popIn 0.12s ease-out;
     }
 
@@ -125,7 +160,7 @@
       font-weight: 900;
       z-index: 30;
       animation: floatUpFade 0.55s ease-out forwards;
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
       white-space: nowrap;
     }
 
@@ -133,7 +168,7 @@
       position: absolute;
       bottom: 0;
       left: 0;
-      height: 4px;
+      height: 5px;
       width: 100%;
       transform-origin: left;
     }
@@ -147,46 +182,56 @@
     }
   </style>
 </head>
-<body class="text-slate-100 antialiased overflow-hidden">
+<body class="text-ink antialiased overflow-hidden">
   <div class="h-[100dvh] w-full flex flex-col items-center justify-between px-3 sm:px-5 py-2.5 sm:py-3.5 overflow-hidden">
     <!-- Top Bar -->
     <header class="w-full max-w-lg flex items-center justify-between gap-2 shrink-0">
-      <button
-        id="brandHomeBtn"
-        type="button"
-        class="flex items-center gap-2 text-left rounded-xl p-1 -ml-1 hover:bg-white/5 transition"
-      >
-        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shadow-[0_0_12px_rgba(34,211,238,0.5)]">
-          <svg class="w-4 h-4 text-slate-950" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
-          </svg>
-        </div>
-        <div>
-          <div class="font-cyber text-sm sm:text-base font-black tracking-wider bg-gradient-to-r from-cyan-300 via-sky-300 to-amber-300 bg-clip-text text-transparent leading-none">
-            TAP KILAT <span class="text-[10px] font-sans font-extrabold px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/30 align-middle">v1.1</span>
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <a
+          href="./index.html"
+          aria-label="Kembali ke Lobi Portal"
+          class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-cream text-ink font-extrabold text-xs btn-tactile shrink-0"
+        >
+          &larr; Lobi
+        </a>
+
+        <button
+          id="brandHomeBtn"
+          type="button"
+          class="flex items-center gap-2 text-left rounded-xl p-1 hover:bg-black/5 transition"
+        >
+          <div class="w-8 h-8 rounded-xl bg-amber-300 border-2 border-ink shadow-tactile-sm flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4 text-ink" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+            </svg>
           </div>
-          <div class="text-[10px] text-slate-400 font-semibold tracking-wider mt-0.5">
-            mainkejab.my
+          <div>
+            <div class="font-cyber text-xs sm:text-sm font-black tracking-wider text-ink leading-none">
+              TAP KILAT <span class="text-[9px] font-sans font-extrabold px-1.5 py-0.5 rounded bg-amber-200 text-ink border border-ink align-middle">v1.1</span>
+            </div>
+            <div class="text-[10px] text-slateInk font-semibold tracking-wider mt-0.5">
+              mainkejab.my
+            </div>
           </div>
-        </div>
-      </button>
+        </button>
+      </div>
 
       <div class="flex items-center gap-1.5">
-        <nav aria-label="Navigasi utama" class="flex items-center bg-slate-900/90 border border-slate-800 p-1 rounded-xl">
+        <nav aria-label="Navigasi utama" class="flex items-center bg-cream border-2 border-ink p-0.5 rounded-xl">
           <button
             id="navGameBtn"
             type="button"
-            class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition bg-cyan-400 text-slate-950 shadow"
+            class="px-2 sm:px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition bg-amber-300 text-ink border border-ink"
           >
-            Main Game
+            Game
           </button>
           <button
             id="navScoreboardBtn"
             type="button"
-            class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition flex items-center gap-1"
+            class="px-2 sm:px-2.5 py-1 rounded-lg text-[11px] font-extrabold text-slateInk hover:text-ink transition flex items-center gap-1"
           >
-            <span>🏆 Scoreboard</span>
-            <span id="scoreCountBadge" class="px-1.5 py-0.2 text-[10px] font-cyber rounded-full bg-slate-800 text-amber-300 border border-slate-700">
+            <span>🏆 Skor</span>
+            <span id="scoreCountBadge" class="px-1.5 py-0.2 text-[10px] font-cyber rounded-full bg-white text-ink border border-ink">
               0
             </span>
           </button>
@@ -196,12 +241,12 @@
           id="btn-sound"
           type="button"
           aria-label="Tukar Bunyi"
-          class="p-2 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-cyan-400/50 text-slate-200 transition active:scale-95"
+          class="p-2 rounded-xl bg-white hover:bg-cream text-ink btn-tactile"
         >
-          <svg id="icon-sound-on" class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg id="icon-sound-on" class="w-4 h-4 text-ink" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
           </svg>
-          <svg id="icon-sound-off" class="w-4 h-4 text-rose-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg id="icon-sound-off" class="w-4 h-4 text-rose-600 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" />
           </svg>
         </button>
@@ -215,59 +260,59 @@
       <!-- HUD -->
       <section class="w-full space-y-1.5 shrink-0">
         <div class="grid grid-cols-3 gap-2">
-          <div id="timer-card" class="bg-slate-900/90 border border-slate-800 rounded-2xl py-1.5 px-2 text-center transition-colors">
-            <div class="text-[9px] uppercase tracking-wider text-slate-400 font-semibold">Masa</div>
-            <div id="hud-time" class="font-cyber text-base sm:text-xl font-black text-white">20.0s</div>
+          <div id="timer-card" class="bg-white border-2 border-ink shadow-tactile-sm rounded-2xl py-1.5 px-2 text-center transition-colors">
+            <div class="text-[9px] uppercase tracking-wider text-slateInk font-extrabold">Masa</div>
+            <div id="hud-time" class="font-cyber text-base sm:text-xl font-black text-ink">20.0s</div>
           </div>
 
-          <div class="bg-slate-900/90 border border-cyan-500/30 rounded-2xl py-1.5 px-2 text-center shadow-[0_0_15px_rgba(6,182,212,0.1)]">
-            <div class="text-[9px] uppercase tracking-wider text-slate-400 font-semibold">Skor</div>
-            <div id="hud-score" class="font-cyber text-base sm:text-xl font-black text-cyan-400">0</div>
+          <div class="bg-white border-2 border-ink shadow-tactile-sm rounded-2xl py-1.5 px-2 text-center">
+            <div class="text-[9px] uppercase tracking-wider text-slateInk font-extrabold">Skor</div>
+            <div id="hud-score" class="font-cyber text-base sm:text-xl font-black text-sky-600">0</div>
           </div>
 
-          <div id="combo-card" class="bg-slate-900/90 border border-slate-800 rounded-2xl py-1.5 px-2 text-center transition-all">
-            <div class="text-[9px] uppercase tracking-wider text-slate-400 font-semibold">Combo</div>
-            <div id="hud-combo" class="font-cyber text-base sm:text-xl font-black text-slate-300">x1</div>
+          <div id="combo-card" class="bg-white border-2 border-ink shadow-tactile-sm rounded-2xl py-1.5 px-2 text-center transition-all">
+            <div class="text-[9px] uppercase tracking-wider text-slateInk font-extrabold">Combo</div>
+            <div id="hud-combo" class="font-cyber text-base sm:text-xl font-black text-slateInk">x1</div>
           </div>
         </div>
 
-        <div class="w-full bg-slate-900/90 h-1.5 rounded-full overflow-hidden border border-slate-800/90 p-0.5">
-          <div id="combo-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-cyan-400 via-emerald-400 to-amber-400 transition-all duration-150"></div>
+        <div class="w-full bg-cream h-2 rounded-full overflow-hidden border-2 border-ink p-0.5">
+          <div id="combo-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-sky-500 via-emerald-500 to-amber-400 transition-all duration-150"></div>
         </div>
       </section>
 
       <!-- Arena Grid 3x3 + Overlays -->
       <section id="arena-container" class="relative w-full flex-1 min-h-0 flex items-center justify-center">
-        <div id="pad-grid" class="w-full h-full max-w-[420px] max-h-[420px] aspect-square grid grid-cols-3 grid-rows-3 gap-2.5 sm:gap-3 p-2.5 sm:p-3 rounded-3xl bg-slate-900/75 border border-slate-800/90 shadow-2xl"></div>
+        <div id="pad-grid" class="w-full h-full max-w-[420px] max-h-[420px] aspect-square grid grid-cols-3 grid-rows-3 gap-2.5 sm:gap-3 p-2.5 sm:p-3 rounded-3xl bg-white border-2 border-ink shadow-tactile"></div>
 
         <!-- OVERLAY: SKRIN MULA (Padat tanpa scrollbar) -->
-        <div id="overlay-start" class="absolute inset-0 bg-slate-950/95 backdrop-blur-md rounded-3xl border border-slate-800 flex flex-col items-center justify-center px-3.5 py-2.5 text-center z-20 overflow-hidden">
-          <div class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-[9px] font-bold uppercase tracking-wider mb-1">
+        <div id="overlay-start" class="absolute inset-0 bg-white/95 backdrop-blur-xs rounded-3xl border-2 border-ink shadow-tactile flex flex-col items-center justify-center px-3.5 py-2.5 text-center z-20 overflow-hidden">
+          <div class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-200 border border-ink text-ink text-[9px] font-extrabold uppercase tracking-wider mb-1">
             ⚡ Cabaran Refleks Malaysia
           </div>
 
-          <h1 class="font-cyber text-base sm:text-xl font-black text-white mb-1.5 tracking-wide leading-tight">
+          <h1 class="font-cyber text-base sm:text-xl font-black text-ink mb-1.5 tracking-wide leading-tight">
             TAP SECEPAT KILAT!
           </h1>
 
           <div class="w-full max-w-[320px] grid grid-cols-3 gap-1.5 mb-2 text-center">
-            <div class="bg-slate-900/90 border border-cyan-500/40 rounded-xl py-1 px-1">
+            <div class="bg-sky-50 border-2 border-ink rounded-xl py-1 px-1">
               <div class="text-xs leading-none mb-0.5">⚡</div>
-              <div class="text-[9px] font-bold text-cyan-300">+10 Combo</div>
+              <div class="text-[9px] font-extrabold text-sky-900">+10 Combo</div>
             </div>
-            <div class="bg-slate-900/90 border border-amber-500/50 rounded-xl py-1 px-1">
+            <div class="bg-amber-50 border-2 border-ink rounded-xl py-1 px-1">
               <div class="text-xs leading-none mb-0.5">🌟</div>
-              <div class="text-[9px] font-bold text-amber-300">+30 & +1.5s</div>
+              <div class="text-[9px] font-extrabold text-amber-900">+30 &amp; +1.5s</div>
             </div>
-            <div class="bg-slate-900/90 border border-rose-500/40 rounded-xl py-1 px-1">
+            <div class="bg-rose-50 border-2 border-ink rounded-xl py-1 px-1">
               <div class="text-xs leading-none mb-0.5">💣</div>
-              <div class="text-[9px] font-bold text-rose-400">-20 Elak</div>
+              <div class="text-[9px] font-extrabold text-rose-700">-20 Elak</div>
             </div>
           </div>
 
-          <form id="player-profile-form" class="w-full max-w-[320px] bg-slate-900/95 border border-cyan-500/35 rounded-2xl p-2.5 mb-1.5 text-left space-y-1.5 shadow-[0_0_15px_rgba(6,182,212,0.12)]" novalidate>
+          <form id="player-profile-form" class="w-full max-w-[320px] bg-paper border-2 border-ink rounded-2xl p-2.5 mb-1.5 text-left space-y-1.5 shadow-tactile-sm" novalidate>
             <div>
-              <label for="input-player-name" class="block text-[9px] font-bold uppercase tracking-wider text-cyan-300 mb-0.5">
+              <label for="input-player-name" class="block text-[9px] font-extrabold uppercase tracking-wider text-ink mb-0.5">
                 Nama Panggilan Pemain
               </label>
               <input
@@ -276,18 +321,18 @@
                 maxlength="20"
                 placeholder="Contoh: Aiman / Siti"
                 autocomplete="off"
-                class="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-cyan-400 focus:outline-none text-xs font-semibold text-white placeholder-slate-500"
+                class="w-full px-2.5 py-1.5 rounded-xl bg-white border-2 border-ink/25 focus:border-ink focus:outline-none text-xs font-bold text-ink placeholder-zinc-400"
               />
             </div>
 
             <div class="grid grid-cols-2 gap-1.5">
               <div>
-                <label for="select-player-state" class="block text-[9px] font-bold uppercase tracking-wider text-amber-300 mb-0.5">
+                <label for="select-player-state" class="block text-[9px] font-extrabold uppercase tracking-wider text-ink mb-0.5">
                   Wakil Negeri
                 </label>
                 <select
                   id="select-player-state"
-                  class="w-full px-2 py-1.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none text-xs font-semibold text-white"
+                  class="w-full px-2 py-1.5 rounded-xl bg-white border-2 border-ink/25 focus:border-ink focus:outline-none text-xs font-bold text-ink"
                 >
                   <option value="Selangor">Selangor</option>
                   <option value="Kuala Lumpur">W.P. Kuala Lumpur</option>
@@ -309,18 +354,18 @@
               </div>
 
               <div>
-                <label for="input-threads-username" class="block text-[9px] font-bold uppercase tracking-wider text-emerald-300 mb-0.5">
+                <label for="input-threads-username" class="block text-[9px] font-extrabold uppercase tracking-wider text-ink mb-0.5">
                   Threads Username
                 </label>
                 <div class="relative flex items-center">
-                  <span class="pointer-events-none absolute left-2.5 text-xs font-bold text-emerald-400">@</span>
+                  <span class="pointer-events-none absolute left-2.5 text-xs font-extrabold text-emerald-700">@</span>
                   <input
                     id="input-threads-username"
                     type="text"
                     maxlength="32"
                     placeholder="username"
                     autocomplete="off"
-                    class="w-full pl-6 pr-2 py-1.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none text-xs font-semibold text-white placeholder-slate-500"
+                    class="w-full pl-6 pr-2 py-1.5 rounded-xl bg-white border-2 border-ink/25 focus:border-ink focus:outline-none text-xs font-bold text-ink placeholder-zinc-400"
                   />
                 </div>
               </div>
@@ -329,7 +374,7 @@
             <button
               id="btn-start"
               type="button"
-              class="w-full mt-1 py-2 px-4 rounded-xl font-cyber font-black text-xs tracking-wider text-slate-950 bg-gradient-to-r from-cyan-400 via-sky-400 to-emerald-400 hover:brightness-110 shadow-[0_0_20px_rgba(34,211,238,0.45)] active:scale-95 transition cursor-pointer"
+              class="w-full mt-1 py-2 px-4 rounded-xl font-cyber font-black text-xs tracking-wider text-ink bg-amber-300 hover:bg-amber-400 btn-tactile cursor-pointer"
             >
               MULA MAIN (20 SAAT)
             </button>
@@ -338,7 +383,7 @@
           <button
             id="btn-start-leaderboard"
             type="button"
-            class="w-full max-w-[320px] py-1.5 px-3 rounded-xl font-bold text-[10px] text-amber-300 bg-slate-900/90 hover:bg-slate-800 border border-amber-500/35 flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer"
+            class="w-full max-w-[320px] py-1.5 px-3 rounded-xl font-extrabold text-[10px] text-ink bg-cream hover:bg-zinc-200 border-2 border-ink flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer"
           >
             <span>🏆</span>
             <span>BUKA HALAMAN SCOREBOARD</span>
@@ -346,34 +391,34 @@
         </div>
 
         <!-- OVERLAY: SKRIN TAMAT (GAME OVER) -->
-        <div id="overlay-gameover" class="hidden absolute inset-0 bg-slate-950/95 backdrop-blur-md rounded-3xl border border-slate-800 flex flex-col items-center justify-center p-3.5 text-center z-20 overflow-hidden">
-          <div id="new-record-pill" class="hidden px-3 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[10px] font-extrabold tracking-wide mb-1 animate-bounce">
+        <div id="overlay-gameover" class="hidden absolute inset-0 bg-white/95 backdrop-blur-xs rounded-3xl border-2 border-ink shadow-tactile flex flex-col items-center justify-center p-3.5 text-center z-20 overflow-hidden">
+          <div id="new-record-pill" class="hidden px-3 py-0.5 rounded-full bg-amber-300 border-2 border-ink text-ink text-[10px] font-extrabold tracking-wide mb-1 animate-bounce">
             🏆 REKOD PERIBADI BARU!
           </div>
 
-          <div id="go-player-badge" class="text-[11px] font-bold text-cyan-300 mb-0.5">
+          <div id="go-player-badge" class="text-[11px] font-extrabold text-sky-700 mb-0.5">
             Pemain • Selangor • @username
           </div>
-          <h2 id="go-rank" class="font-cyber text-base sm:text-xl font-black bg-gradient-to-r from-amber-300 via-cyan-300 to-emerald-300 bg-clip-text text-transparent mb-2">
+          <h2 id="go-rank" class="font-cyber text-base sm:text-xl font-black text-ink mb-2">
             REFLEKS KILAT
           </h2>
 
-          <div class="w-full max-w-[300px] bg-slate-900/95 border border-slate-800 rounded-2xl p-2.5 mb-2.5">
-            <div class="text-[9px] uppercase tracking-widest text-slate-400">Skor Akhir</div>
-            <div id="go-score" class="font-cyber text-3xl font-black text-cyan-400 my-0.5">0</div>
+          <div class="w-full max-w-[300px] bg-paper border-2 border-ink shadow-tactile-sm rounded-2xl p-2.5 mb-2.5">
+            <div class="text-[9px] uppercase tracking-widest text-slateInk font-extrabold">Skor Akhir</div>
+            <div id="go-score" class="font-cyber text-3xl font-black text-sky-600 my-0.5">0</div>
 
-            <div class="grid grid-cols-3 gap-1.5 pt-2 mt-1 border-t border-slate-800/90 text-xs">
+            <div class="grid grid-cols-3 gap-1.5 pt-2 mt-1 border-t border-ink/15 text-xs">
               <div>
-                <div class="text-[9px] text-slate-400 uppercase">Rekod</div>
-                <div id="go-highscore" class="font-cyber font-bold text-amber-400">0</div>
+                <div class="text-[9px] text-slateInk uppercase font-bold">Rekod</div>
+                <div id="go-highscore" class="font-cyber font-bold text-amber-600">0</div>
               </div>
               <div>
-                <div class="text-[9px] text-slate-400 uppercase">Max Combo</div>
-                <div id="go-combo" class="font-cyber font-bold text-emerald-400">x1</div>
+                <div class="text-[9px] text-slateInk uppercase font-bold">Max Combo</div>
+                <div id="go-combo" class="font-cyber font-bold text-emerald-600">x1</div>
               </div>
               <div>
-                <div class="text-[9px] text-slate-400 uppercase">Ketepatan</div>
-                <div id="go-accuracy" class="font-cyber font-bold text-sky-300">0%</div>
+                <div class="text-[9px] text-slateInk uppercase font-bold">Ketepatan</div>
+                <div id="go-accuracy" class="font-cyber font-bold text-ink">0%</div>
               </div>
             </div>
           </div>
@@ -382,7 +427,7 @@
             <button
               id="btn-restart"
               type="button"
-              class="w-full py-2 px-5 rounded-xl font-cyber font-black text-xs tracking-wider text-slate-950 bg-gradient-to-r from-cyan-400 to-emerald-400 hover:brightness-110 shadow-[0_0_20px_rgba(34,211,238,0.45)] active:scale-95 transition cursor-pointer"
+              class="w-full py-2 px-5 rounded-xl font-cyber font-black text-xs tracking-wider text-ink bg-amber-300 hover:bg-amber-400 btn-tactile cursor-pointer"
             >
               MAIN SEMULA
             </button>
@@ -390,7 +435,7 @@
               <button
                 id="btn-go-leaderboard"
                 type="button"
-                class="py-1.5 px-3 rounded-xl font-bold text-[11px] text-amber-300 bg-slate-900 hover:bg-slate-800 border border-amber-500/40 flex items-center justify-center gap-1 active:scale-95 transition cursor-pointer"
+                class="py-1.5 px-3 rounded-xl font-extrabold text-[11px] text-ink bg-cream hover:bg-zinc-200 border-2 border-ink flex items-center justify-center gap-1 active:scale-95 transition cursor-pointer"
               >
                 <span>🏆</span>
                 <span>SCOREBOARD</span>
@@ -398,21 +443,21 @@
               <button
                 id="btn-share"
                 type="button"
-                class="py-1.5 px-3 rounded-xl font-bold text-[11px] text-slate-100 bg-slate-800 hover:bg-slate-700 border border-slate-600/80 flex items-center justify-center gap-1 active:scale-95 transition cursor-pointer"
+                class="py-1.5 px-3 rounded-xl font-extrabold text-[11px] text-white bg-coral hover:bg-orange-600 border-2 border-ink flex items-center justify-center gap-1 active:scale-95 transition cursor-pointer"
               >
                 <span>📤</span>
                 <span>KONGSI</span>
               </button>
             </div>
-            <button id="btn-back-profile" type="button" class="text-[10px] text-slate-400 hover:text-cyan-300 underline pt-0.5 cursor-pointer">
+            <button id="btn-back-profile" type="button" class="text-[10px] text-slateInk hover:text-ink font-bold underline pt-0.5 cursor-pointer">
               Tukar Nama / Negeri / Threads
             </button>
           </div>
         </div>
       </section>
 
-      <p class="text-center text-[10px] sm:text-[11px] text-slate-400 shrink-0">
-        Tip: Kekalkan <span class="text-emerald-400 font-semibold">Combo x4</span> & sambar bintang emas 🌟 untuk masa tambahan +1.5s!
+      <p class="text-center text-[10px] sm:text-[11px] text-slateInk font-medium shrink-0">
+        Tip: Kekalkan <span class="text-emerald-700 font-extrabold">Combo x4</span> &amp; sambar bintang emas 🌟 untuk masa tambahan +1.5s!
       </p>
     </main>
 
@@ -420,13 +465,13 @@
     <!-- VIEW 2: HALAMAN SCOREBOARD BERASINGAN (TANPA RESET)       -->
     <!-- ========================================================= -->
     <section id="scoreboardView" class="hidden w-full max-w-2xl flex-1 min-h-0 flex flex-col py-1 overflow-hidden">
-      <div class="bg-slate-900/90 backdrop-blur-md border border-slate-800 rounded-3xl p-4 sm:p-5 shadow-2xl flex-1 min-h-0 flex flex-col">
+      <div class="bg-white border-2 border-ink rounded-3xl p-4 sm:p-5 shadow-tactile flex-1 min-h-0 flex flex-col">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3 shrink-0">
           <div>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-400/30">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-200 text-ink border border-ink">
               🏆 Papan Pendahulu Rasmi
             </span>
-            <h2 class="font-cyber text-base sm:text-xl font-black text-white mt-1">
+            <h2 class="font-cyber text-base sm:text-xl font-black text-ink mt-1">
               SCOREBOARD TAP KILAT
             </h2>
           </div>
@@ -434,24 +479,24 @@
           <button
             id="backToGameBtn"
             type="button"
-            class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 font-cyber font-black text-xs transition active:scale-95 cursor-pointer"
+            class="px-3.5 py-2 rounded-xl bg-amber-300 hover:bg-amber-400 text-ink font-cyber font-black text-xs btn-tactile cursor-pointer"
           >
             + MAIN GAME
           </button>
         </div>
 
-        <div class="grid grid-cols-2 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800 mb-3 shrink-0">
+        <div class="grid grid-cols-2 gap-1.5 bg-cream p-1 rounded-xl border-2 border-ink mb-3 shrink-0">
           <button
             id="tab-players"
             type="button"
-            class="py-1.5 rounded-lg text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 transition cursor-pointer"
+            class="py-1.5 rounded-lg text-xs font-extrabold bg-ink text-white transition cursor-pointer"
           >
             Semua Pemain
           </button>
           <button
             id="tab-states"
             type="button"
-            class="py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-slate-200 transition cursor-pointer"
+            class="py-1.5 rounded-lg text-xs font-extrabold text-slateInk hover:text-ink transition cursor-pointer"
           >
             Top Negeri
           </button>
@@ -459,14 +504,14 @@
 
         <div id="leaderboard-list" class="space-y-2 flex-1 min-h-0 overflow-y-auto no-scrollbar"></div>
 
-        <p id="lb-status-text" class="text-[11px] text-slate-400 mt-2.5 shrink-0">
+        <p id="lb-status-text" class="text-[11px] text-slateInk font-semibold mt-2.5 shrink-0">
           Menyambung carta langsung...
         </p>
       </div>
     </section>
   </div>
 
-  <div id="toast" class="fixed top-14 left-1/2 -translate-x-1/2 bg-slate-900 border border-cyan-400/60 text-cyan-200 text-xs font-bold px-4 py-2 rounded-full shadow-xl opacity-0 pointer-events-none transition-opacity duration-300 z-50 text-center max-w-[90vw]">
+  <div id="toast" class="fixed top-14 left-1/2 -translate-x-1/2 bg-ink border-2 border-amber-300 text-white text-xs font-bold px-4 py-2 rounded-full shadow-xl opacity-0 pointer-events-none transition-opacity duration-300 z-50 text-center max-w-[90vw]">
     Notifikasi
   </div>
 
@@ -753,7 +798,7 @@
         if (activeLeaderboardTab === "players") {
           const sorted = [...leaderboardEntries].sort((a, b) => b.score - a.score).slice(0, 50);
           if (!sorted.length) {
-            listEl.innerHTML = `<div class="text-center text-xs text-slate-400 py-8">Belum ada rekod lagi. Jadilah yang pertama!</div>`;
+            listEl.innerHTML = `<div class="text-center text-xs text-slateInk font-semibold py-8">Belum ada rekod lagi. Jadilah yang pertama!</div>`;
             return;
           }
 
@@ -761,23 +806,23 @@
             const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`;
             const isMe = playerName && item.name.toLowerCase() === playerName.toLowerCase() && item.threads === playerThreads;
             const rowStyle = isMe
-              ? "bg-cyan-500/15 border-cyan-400/60"
-              : "bg-slate-950/90 border-slate-800";
+              ? "bg-amber-100 border-2 border-ink"
+              : "bg-paper border-2 border-ink/20";
 
             return `
-              <div class="flex items-center justify-between px-3 py-2 rounded-xl border ${rowStyle}">
+              <div class="flex items-center justify-between px-3 py-2 rounded-xl ${rowStyle}">
                 <div class="flex items-center gap-2.5 min-w-0">
-                  <span class="font-cyber text-xs font-black w-7 text-center ${idx < 3 ? "text-amber-300" : "text-slate-400"}">${medal}</span>
+                  <span class="font-cyber text-xs font-black w-7 text-center text-ink">${medal}</span>
                   <div class="min-w-0">
-                    <div class="text-xs sm:text-sm font-bold text-white truncate">
-                      ${escapeHTML(item.name)} ${isMe ? '<span class="text-[10px] text-cyan-300">(Anda)</span>' : ""}
+                    <div class="text-xs sm:text-sm font-extrabold text-ink truncate">
+                      ${escapeHTML(item.name)} ${isMe ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-ink text-white">ANDA</span>' : ""}
                     </div>
-                    <div class="text-[11px] text-slate-400 truncate">
-                      ${escapeHTML(item.state)} • <span class="text-emerald-300 font-semibold">${escapeHTML(item.threads || "@pemain")}</span>
+                    <div class="text-[11px] text-slateInk font-medium truncate">
+                      ${escapeHTML(item.state)} • <span class="text-emerald-700 font-bold">${escapeHTML(item.threads || "@pemain")}</span>
                     </div>
                   </div>
                 </div>
-                <div class="font-cyber text-sm sm:text-base font-black text-amber-300 ml-2">
+                <div class="font-cyber text-sm sm:text-base font-black text-sky-700 ml-2">
                   ${Number(item.score).toLocaleString()}
                 </div>
               </div>
@@ -801,17 +846,17 @@
             const isMyState = stObj.state === selectPlayerState.value;
 
             return `
-              <div class="flex items-center justify-between px-3 py-2 rounded-xl border ${isMyState ? "bg-amber-500/15 border-amber-400/50" : "bg-slate-950/90 border-slate-800"}">
+              <div class="flex items-center justify-between px-3 py-2 rounded-xl ${isMyState ? "bg-amber-100 border-2 border-ink" : "bg-paper border-2 border-ink/20"}">
                 <div class="flex items-center gap-2.5 min-w-0">
-                  <span class="font-cyber text-xs font-black w-7 text-center ${idx < 3 ? "text-amber-300" : "text-slate-400"}">${medal}</span>
+                  <span class="font-cyber text-xs font-black w-7 text-center text-ink">${medal}</span>
                   <div class="min-w-0">
-                    <div class="text-xs sm:text-sm font-bold text-white truncate">${escapeHTML(stObj.state)}</div>
-                    <div class="text-[11px] text-slate-400">${stObj.players} rekod • Tertinggi: ${stObj.topScore}</div>
+                    <div class="text-xs sm:text-sm font-extrabold text-ink truncate">${escapeHTML(stObj.state)}</div>
+                    <div class="text-[11px] text-slateInk font-medium">${stObj.players} rekod • Tertinggi: ${stObj.topScore}</div>
                   </div>
                 </div>
                 <div class="text-right ml-2">
-                  <div class="font-cyber text-sm font-black text-cyan-300">${stObj.totalScore.toLocaleString()}</div>
-                  <div class="text-[9px] text-slate-400 uppercase">Jumlah Mata</div>
+                  <div class="font-cyber text-sm font-black text-sky-700">${stObj.totalScore.toLocaleString()}</div>
+                  <div class="text-[9px] text-slateInk font-extrabold uppercase">Jumlah Mata</div>
                 </div>
               </div>
             `;
@@ -823,15 +868,15 @@
         if (view === "scoreboard") {
           gameView.classList.add("hidden");
           scoreboardView.classList.remove("hidden");
-          navScoreboardBtn.className = "px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition bg-amber-400 text-slate-950 shadow flex items-center gap-1";
-          navGameBtn.className = "px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition";
+          navScoreboardBtn.className = "px-2 sm:px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition bg-amber-300 text-ink border border-ink flex items-center gap-1";
+          navGameBtn.className = "px-2 sm:px-2.5 py-1 rounded-lg text-[11px] font-extrabold text-slateInk hover:text-ink transition";
           renderLeaderboard();
           syncLeaderboardFromApi();
         } else {
           scoreboardView.classList.add("hidden");
           gameView.classList.remove("hidden");
-          navGameBtn.className = "px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition bg-cyan-400 text-slate-950 shadow";
-          navScoreboardBtn.className = "px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition flex items-center gap-1";
+          navGameBtn.className = "px-2 sm:px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition bg-amber-300 text-ink border border-ink";
+          navScoreboardBtn.className = "px-2 sm:px-2.5 py-1 rounded-lg text-[11px] font-extrabold text-slateInk hover:text-ink transition flex items-center gap-1";
         }
       }
 
@@ -866,27 +911,29 @@
         hudTime.textContent = `${Math.max(0, timeLeft).toFixed(1)}s`;
 
         if (timeLeft <= 5.0 && isPlaying) {
-          hudTime.classList.remove("text-white");
-          hudTime.classList.add("text-rose-400");
-          timerCard.classList.add("border-rose-500/50");
+          hudTime.classList.remove("text-ink");
+          hudTime.classList.add("text-rose-600");
+          timerCard.classList.add("border-rose-600", "bg-rose-50");
+          timerCard.classList.remove("bg-white");
         } else {
-          hudTime.classList.add("text-white");
-          hudTime.classList.remove("text-rose-400");
-          timerCard.classList.remove("border-rose-500/50");
+          hudTime.classList.add("text-ink");
+          hudTime.classList.remove("text-rose-600");
+          timerCard.classList.remove("border-rose-600", "bg-rose-50");
+          timerCard.classList.add("bg-white");
         }
 
         const mult = getMultiplier();
         hudCombo.textContent = `x${mult}`;
 
         if (mult === 4) {
-          hudCombo.className = "font-cyber text-base sm:text-xl font-black text-amber-400";
-          comboCard.className = "bg-slate-900/90 border border-amber-400/60 rounded-2xl py-1.5 px-2 text-center shadow-[0_0_15px_rgba(251,191,36,0.25)]";
+          hudCombo.className = "font-cyber text-base sm:text-xl font-black text-amber-600";
+          comboCard.className = "bg-amber-100 border-2 border-ink shadow-tactile-sm rounded-2xl py-1.5 px-2 text-center";
         } else if (mult >= 2) {
-          hudCombo.className = "font-cyber text-base sm:text-xl font-black text-emerald-400";
-          comboCard.className = "bg-slate-900/90 border border-emerald-500/40 rounded-2xl py-1.5 px-2 text-center";
+          hudCombo.className = "font-cyber text-base sm:text-xl font-black text-emerald-600";
+          comboCard.className = "bg-emerald-50 border-2 border-ink shadow-tactile-sm rounded-2xl py-1.5 px-2 text-center";
         } else {
-          hudCombo.className = "font-cyber text-base sm:text-xl font-black text-slate-300";
-          comboCard.className = "bg-slate-900/90 border border-slate-800 rounded-2xl py-1.5 px-2 text-center";
+          hudCombo.className = "font-cyber text-base sm:text-xl font-black text-slateInk";
+          comboCard.className = "bg-white border-2 border-ink shadow-tactile-sm rounded-2xl py-1.5 px-2 text-center";
         }
 
         const pct = Math.min(100, (comboStreak / 12) * 100);
@@ -971,26 +1018,26 @@
         clearPad(index);
 
         let iconHTML = "";
-        let barColor = "bg-cyan-400";
+        let barColor = "bg-sky-500";
 
         if (type === "cyan") {
           pad.classList.add("pad-cyan");
-          iconHTML = `<span class="text-2xl sm:text-3xl drop-shadow-[0_0_8px_rgba(34,211,238,0.8)]">⚡</span>`;
-          barColor = "bg-cyan-300";
+          iconHTML = `<span class="text-2xl sm:text-3xl">⚡</span>`;
+          barColor = "bg-sky-600";
         } else if (type === "gold") {
           pad.classList.add("pad-gold");
           iconHTML = `
-            <span class="text-2xl sm:text-3xl drop-shadow-[0_0_10px_rgba(251,191,36,0.9)]">🌟</span>
-            <span class="text-[9px] font-cyber font-extrabold text-amber-200 mt-0.5">+1.5s</span>
+            <span class="text-2xl sm:text-3xl">🌟</span>
+            <span class="text-[9px] font-cyber font-extrabold text-amber-900 mt-0.5">+1.5s</span>
           `;
-          barColor = "bg-amber-300";
+          barColor = "bg-amber-600";
         } else if (type === "trap") {
           pad.classList.add("pad-trap");
           iconHTML = `
-            <span class="text-2xl sm:text-3xl drop-shadow-[0_0_8px_rgba(244,63,94,0.8)]">💣</span>
-            <span class="text-[9px] font-bold text-rose-200 uppercase mt-0.5">ELAK</span>
+            <span class="text-2xl sm:text-3xl">💣</span>
+            <span class="text-[9px] font-extrabold text-rose-800 uppercase mt-0.5">ELAK</span>
           `;
-          barColor = "bg-rose-400";
+          barColor = "bg-rose-600";
         }
 
         pad.innerHTML = `
@@ -1023,7 +1070,7 @@
         if (!state) {
           comboStreak = 0;
           audio.missEmpty();
-          showFloatingText(index, "LUPUT", "text-slate-400");
+          showFloatingText(index, "LUPUT", "text-slateInk");
           updateHUD();
           return;
         }
@@ -1038,7 +1085,7 @@
           score += points;
           audio.hitCyan(comboStreak);
           clearPad(index);
-          showFloatingText(index, `+${points}`, "text-cyan-300");
+          showFloatingText(index, `+${points}`, "text-sky-700");
           updateHUD();
         } else if (state.type === "gold") {
           accurateHits++;
@@ -1051,7 +1098,7 @@
           timeLeft = Math.min(25.0, timeLeft + 1.5);
           audio.hitGold();
           clearPad(index);
-          showFloatingText(index, `+${points} & +1.5s`, "text-amber-300");
+          showFloatingText(index, `+${points} & +1.5s`, "text-amber-700");
           updateHUD();
         } else if (state.type === "trap") {
           comboStreak = 0;
@@ -1059,7 +1106,7 @@
           audio.hitTrap();
           triggerShake();
           clearPad(index);
-          showFloatingText(index, "-20!", "text-rose-400");
+          showFloatingText(index, "-20!", "text-rose-600");
           updateHUD();
         }
       }
@@ -1073,20 +1120,20 @@
         const normThreads = normalizeThreads(inputThreadsUsername.value);
 
         if (!rawName) {
-          inputPlayerName.classList.add("border-rose-500");
+          inputPlayerName.classList.add("border-rose-500", "bg-rose-50");
           inputPlayerName.focus();
           showToast("Sila masukkan nama panggilan anda dahulu!");
           return;
         }
-        inputPlayerName.classList.remove("border-rose-500");
+        inputPlayerName.classList.remove("border-rose-500", "bg-rose-50");
 
         if (!normThreads || normThreads.length < 2) {
-          inputThreadsUsername.classList.add("border-rose-500");
+          inputThreadsUsername.classList.add("border-rose-500", "bg-rose-50");
           inputThreadsUsername.focus();
           showToast("Sila masukkan Threads username anda!");
           return;
         }
-        inputThreadsUsername.classList.remove("border-rose-500");
+        inputThreadsUsername.classList.remove("border-rose-500", "bg-rose-50");
         inputThreadsUsername.value = normThreads.slice(1);
 
         if (pads.length === 0) {
@@ -1208,15 +1255,15 @@
 
       document.getElementById("tab-players").addEventListener("click", () => {
         activeLeaderboardTab = "players";
-        document.getElementById("tab-players").className = "py-1.5 rounded-lg text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 transition cursor-pointer";
-        document.getElementById("tab-states").className = "py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-slate-200 transition cursor-pointer";
+        document.getElementById("tab-players").className = "py-1.5 rounded-lg text-xs font-extrabold bg-ink text-white transition cursor-pointer";
+        document.getElementById("tab-states").className = "py-1.5 rounded-lg text-xs font-extrabold text-slateInk hover:text-ink transition cursor-pointer";
         renderLeaderboard();
       });
 
       document.getElementById("tab-states").addEventListener("click", () => {
         activeLeaderboardTab = "states";
-        document.getElementById("tab-states").className = "py-1.5 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40 transition cursor-pointer";
-        document.getElementById("tab-players").className = "py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-slate-200 transition cursor-pointer";
+        document.getElementById("tab-states").className = "py-1.5 rounded-lg text-xs font-extrabold bg-ink text-white transition cursor-pointer";
+        document.getElementById("tab-players").className = "py-1.5 rounded-lg text-xs font-extrabold text-slateInk hover:text-ink transition cursor-pointer";
         renderLeaderboard();
       });
 
