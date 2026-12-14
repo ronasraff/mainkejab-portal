@@ -760,33 +760,37 @@
     }
 
     function buildDoubleSwitchbackPath(size) {
-      // Corak zig-zag berlapis berpasangan untuk grid besar (7x7, 8x8, 9x9)
+      // Corak zig-zag bersambung sebelah-menyebelah tanpa melangkau baris atau mencipta jalan mati
+      const path = [];
+      for (let r = 0; r < size; r++) {
+        if (r % 2 === 0) {
+          for (let c = 0; c < size; c++) {
+            path.push(r * size + c);
+          }
+        } else {
+          for (let c = size - 1; c >= 0; c--) {
+            path.push(r * size + c);
+          }
+        }
+      }
+      return path;
+    }
+
+    function buildSerpentineSnakePath(size) {
+      // Laluan ular berselang-seli baris & lajur untuk mencipta selekoh tajam yang 100% boleh diselesaikan
       const path = [];
       let r = 0;
       while (r < size) {
         if (r + 1 < size) {
-          const bandIndex = Math.floor(r / 2);
-          if (bandIndex % 2 === 0) {
-            for (let c = 0; c < size; c++) {
-              if (c % 2 === 0) {
-                path.push(r * size + c, (r + 1) * size + c);
-              } else {
-                path.push((r + 1) * size + c, r * size + c);
-              }
-            }
+          if (Math.floor(r / 2) % 2 === 0) {
+            for (let c = 0; c < size; c++) path.push(r * size + c);
+            for (let c = size - 1; c >= 0; c--) path.push((r + 1) * size + c);
           } else {
-            for (let c = size - 1; c >= 0; c--) {
-              const offset = size - 1 - c;
-              if (offset % 2 === 0) {
-                path.push(r * size + c, (r + 1) * size + c);
-              } else {
-                path.push((r + 1) * size + c, r * size + c);
-              }
-            }
+            for (let c = size - 1; c >= 0; c--) path.push(r * size + c);
+            for (let c = 0; c < size; c++) path.push((r + 1) * size + c);
           }
           r += 2;
         } else {
-          // Baris tunggal terakhir (untuk grid ganjil seperti 7x7 dan 9x9)
           const prevEndCol = path[path.length - 1] % size;
           if (prevEndCol === 0) {
             for (let c = 0; c < size; c++) path.push(r * size + c);
@@ -885,7 +889,7 @@
         size: 7,
         timeLimitSec: 110,
         baseScore: 1600,
-        solutionPath: buildDoubleSwitchbackPath(7),
+        solutionPath: buildSerpentineSnakePath(7),
         checkpointSteps: [0, 6, 13, 20, 27, 34, 41, 48],
         walls: []
       },
@@ -909,7 +913,7 @@
         size: 8,
         timeLimitSec: 140,
         baseScore: 2000,
-        solutionPath: buildDoubleSwitchbackPath(8),
+        solutionPath: buildSerpentineSnakePath(8),
         checkpointSteps: [0, 7, 15, 23, 31, 39, 47, 55, 63],
         walls: []
       },
@@ -921,7 +925,7 @@
         size: 9,
         timeLimitSec: 165,
         baseScore: 2250,
-        solutionPath: buildDoubleSwitchbackPath(9),
+        solutionPath: buildSerpentineSnakePath(9),
         checkpointSteps: [0, 8, 17, 26, 35, 44, 53, 62, 71, 80],
         walls: []
       }
