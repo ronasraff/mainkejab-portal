@@ -633,13 +633,16 @@
 
       <!-- Footer Papan Skor -->
       <div class="px-5 py-3 border-t-2 border-ink bg-paper flex items-center justify-between gap-2">
-        <button id="btn-share-sb" type="button"
-          class="px-3 py-2 rounded-xl bg-white hover:bg-cream border-2 border-ink text-xs font-extrabold text-ink flex items-center gap-1.5">
-          <span>📋</span>
-          <span id="share-sb-label">Kongsi Keputusan</span>
-        </button>
+        <div class="flex items-center gap-2 min-w-0">
+          <button id="btn-share-sb" type="button"
+            class="px-3 py-2 rounded-xl bg-white hover:bg-cream border-2 border-ink text-xs font-extrabold text-ink flex items-center gap-1.5 shrink-0">
+            <span>📋</span>
+            <span id="share-sb-label">Kongsi Keputusan</span>
+          </button>
+          <span id="sj-sb-live-status" class="text-[10px] font-bold text-slateInk truncate">Menyambung carta...</span>
+        </div>
         <button id="btn-done-scoreboard" type="button"
-          class="px-4 py-2 rounded-xl bg-ink text-white font-display text-xs font-extrabold">
+          class="px-4 py-2 rounded-xl bg-ink text-white font-display text-xs font-extrabold shrink-0">
           Tutup
         </button>
       </div>
@@ -696,7 +699,7 @@
     const PROFILE_STORAGE_KEY = 'sambungje_profile_v1';
     const SCOREBOARD_STORAGE_KEY = 'sambungje_isolated_scoreboard_v1';
     const SOUND_PREF_KEY = 'sambungje_sound_enabled_v1';
-
+    const API_SAMBUNG_JE_SCORES = '/api/sambung-je/scores';
     // 16 Negeri & Wilayah Persekutuan Malaysia
     const MALAYSIA_STATES = [
       'Johor',
@@ -1467,6 +1470,67 @@
       } catch (_) {}
     }
 
+    function mergeSambungJeEntries(localList, remoteList) {
+      const map = new Map();
+      const ingest = (list) => {
+        if (!Array.isArray(list)) return;
+        list.forEach((item) => {
+          if (!item || !item.name) return;
+          const key = String(item.threads || item.id || item.name).trim().toLowerCase();
+          const existing = map.get(key);
+          if (!existing) {
+            map.set(key, {
+              id: item.id || `sj-${key}`,
+              name: item.name,
+              threads: normalizeThreadsHandle(item.threads) || '@pemain',
+              state: item.state || 'Selangor',
+              stageScores: { ...(item.stageScores || {}) }
+            });
+          } else {
+            existing.name = item.name || existing.name;
+            existing.state = item.state || existing.state;
+            if (item.threads) existing.threads = normalizeThreadsHandle(item.threads);
+            const incomingStages = item.stageScores || {};
+            Object.keys(incomingStages).forEach((stKey) => {
+              const inc = incomingStages[stKey];
+              const prev = existing.stageScores[stKey];
+              if (!prev || inc.timeMs < prev.timeMs || (inc.timeMs === prev.timeMs && inc.score > prev.score)) {
+                existing.stageScores[stKey] = inc;
+              }
+            });
+          }
+        });
+      };
+      ingest(localList);
+      ingest(remoteList);
+      return Array.from(map.values());
+    }
+
+    async function syncSambungJeLeaderboardFromApi() {
+      const statusEl = document.getElementById('sj-sb-live-status');
+      try {
+        const res = await fetch(API_SAMBUNG_JE_SCORES, { headers: { Accept: 'application/json' } });
+        if (!res.ok) throw new Error('API unavailable');
+        const data = await res.json();
+        const remoteList = Array.isArray(data) ? data : data.scores;
+        if (Array.isArray(remoteList) && remoteList.length > 0) {
+          const merged = mergeSambungJeEntries(loadIsolatedScoreboard(), remoteList);
+          saveIsolatedScoreboard(merged);
+          renderStageSelector();
+          if (!document.getElementById('scoreboard-modal').classList.contains('hidden')) {
+            renderScoreboardModal();
+          }
+        }
+        if (statusEl) {
+          statusEl.textContent = `Carta Langsung (${loadIsolatedScoreboard().length} pemain)`;
+        }
+      } catch (_) {
+        if (statusEl) {
+          statusEl.textContent = `Carta Tempatan (${loadIsolatedScoreboard().length} pemain)`;
+        }
+      }
+    }
+
     function calculateStageScore(level, timeTakenMs, remainingMs, hintsUsed) {
       const base = level.size === 5 ? 1000 : level.size === 6 ? 1250 : 1500;
       const timeLimitMs = level.timeLimitSec * 1000;
@@ -1474,6 +1538,54 @@
       const speedBonus = Math.round(remainingRatio * 450);
       const hintDeduction = hintsUsed * 75;
       return Math.max(250, base + speedBonus - hintDeduction);
+    }
+
+    async function recordStageCompletion(profile, stageId, timeTakenMs, remainingMs, score) {
+      if (!profile) return;
+      const entries = loadIsolatedScoreboard();
+      let entry = entries.find(e => e.id === profile.playerId);
+
+      if (!entry) {
+        entry = {
+          id: profile.playerId,
+          name: profile.name,
+          threads: profile.threads,
+          state: profile.state,
+          stageScores: {}
+        };
+        entries.push(entry);
+      } else {
+        entry.name = profile.name;
+        entry.threads = profile.threads;
+        entry.state = profile.state;
+      }
+
+      const prev = entry.stageScores[stageId];
+      if (!prev || timeTakenMs < prev.timeMs || (timeTakenMs === prev.timeMs && score > prev.score)) {
+        entry.stageScores[stageId] = { timeMs: timeTakenMs, remainingMs, score };
+      }
+
+      saveIsolatedScoreboard(entries);
+
+      try {
+        const res = await fetch(API_SAMBUNG_JE_SCORES, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            id: profile.playerId,
+            name: profile.name,
+            state: profile.state,
+            threads: profile.threads,
+            stageId: Number(stageId),
+            timeMs: Math.round(timeTakenMs),
+            remainingMs: Math.round(remainingMs),
+            score: Math.round(score)
+          })
+        });
+        if (res.ok) {
+          await syncSambungJeLeaderboardFromApi();
+        }
+      } catch (_) {}
     }
 
     function recordStageCompletion(profile, stageId, timeTakenMs, remainingMs, score) {
@@ -2297,6 +2409,7 @@
     document.getElementById('btn-open-scoreboard').addEventListener('click', () => {
       renderScoreboardModal();
       openModal('scoreboard-modal');
+      syncSambungJeLeaderboardFromApi();
     });
 
     document.getElementById('btn-close-scoreboard').addEventListener('click', () => closeModal('scoreboard-modal'));
@@ -2319,6 +2432,7 @@
     // ============================================================================
     window.addEventListener('DOMContentLoaded', () => {
       initRegistrationGate();
+      syncSambungJeLeaderboardFromApi();
     });
   </script>
 </body>
