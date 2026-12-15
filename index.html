@@ -84,7 +84,7 @@
 </head>
 <body class="flex flex-col justify-between antialiased selection:bg-coral selection:text-white">
 
-  <header class="w-full max-w-2xl mx-auto px-4 pt-6 pb-3">
+  <header class="w-full max-w-5xl mx-auto px-4 pt-6 pb-3">
     <div class="flex items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <a href="./" class="w-12 h-12 rounded-2xl bg-ink border-2 border-ink shadow-tactile-sm flex items-center justify-center shrink-0" aria-label="Logo mainkejab.my">
@@ -141,141 +141,215 @@
     </div>
   </header>
 
-  <main class="w-full max-w-2xl mx-auto px-4 py-3 flex-1 flex flex-col justify-center">
-    <div class="flex items-center justify-between mb-3">
-      <h2 class="font-display text-sm font-extrabold uppercase tracking-wider text-ink">
-        Pilih Permainan
-      </h2>
-      <span class="text-[11px] font-semibold text-slateInk">Setiap game ada papan skor tersendiri</span>
-    </div>
+  <main class="w-full max-w-5xl mx-auto px-4 py-3 flex-1">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-
-      <!-- GAME 1: TAP KILAT -->
-      <article class="rounded-3xl bg-white p-5 flex flex-col justify-between gap-5 card-tactile">
-        <div class="space-y-3.5">
-          <div class="flex items-start justify-between gap-3">
-            <div class="w-12 h-12 rounded-2xl bg-amber-300 border-2 border-ink shadow-tactile-sm flex items-center justify-center shrink-0">
-              <svg class="w-6 h-6 text-ink" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-              </svg>
-            </div>
-            <div class="flex flex-wrap justify-end gap-1.5">
-              <span class="px-2.5 py-1 rounded-full bg-amber-100 border border-amber-400 text-[10px] font-extrabold uppercase tracking-wider text-amber-950">
-                Refleks &amp; Pantas
-              </span>
-            </div>
-          </div>
-
-          <div>
-            <h3 class="font-display text-2xl font-extrabold text-ink tracking-tight">
-              TAP KILAT
-            </h3>
-            <p class="text-xs sm:text-sm text-slateInk font-medium mt-1.5 leading-relaxed">
-              Uji kelajuan tindak balas jari anda dalam masa singkat. Ketik sasaran secepat kilat dan kejar rekod terpantas!
-            </p>
-          </div>
-
-          <div class="flex items-center gap-2 text-[11px] font-bold text-slateInk pt-1">
-            <span class="px-2 py-0.5 rounded-lg bg-paper border border-ink/15 text-ink">⚡ Aksi Pantas</span>
-            <span class="px-2 py-0.5 rounded-lg bg-paper border border-ink/15 text-ink">🏆 Rekod Masa</span>
-          </div>
+      <!-- BAHAGIAN KIRI: SENARAI PERMAINAN -->
+      <section class="lg:col-span-8 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-display text-sm font-extrabold uppercase tracking-wider text-ink">
+            Pilih Permainan
+          </h2>
+          <span class="text-[11px] font-semibold text-slateInk">Setiap game ada papan skor tersendiri</span>
         </div>
 
-        <a href="./tap-kilat.html"
-          class="w-full py-3.5 px-4 rounded-2xl bg-amber-300 hover:bg-amber-400 text-ink font-display font-extrabold text-sm tracking-tight btn-tactile flex items-center justify-center gap-2">
-          <span>Main TAP KILAT</span>
-          <span>&rarr;</span>
-        </a>
-      </article>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
-      <!-- GAME 2: SAMBUNG JE -->
-      <article class="rounded-3xl bg-white p-5 flex flex-col justify-between gap-5 card-tactile relative">
-        <div class="space-y-3.5">
-          <div class="flex items-start justify-between gap-3">
-            <div class="w-12 h-12 rounded-2xl bg-coral border-2 border-ink shadow-tactile-sm flex items-center justify-center shrink-0">
-              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h6v10h10M4 7a2 2 0 100-4 2 2 0 000 4zm16 10a2 2 0 100 4 2 2 0 000-4z" />
-              </svg>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <span class="px-2.5 py-1 rounded-full bg-cream border border-ink/20 text-[10px] font-extrabold uppercase tracking-wider text-ink">
-                Teka-Teki
-              </span>
-            </div>
-          </div>
+          <!-- GAME 1: TAP KILAT -->
+          <article class="rounded-3xl bg-white p-5 flex flex-col justify-between gap-5 card-tactile">
+            <div class="space-y-3.5">
+              <div class="flex items-start justify-between gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-amber-300 border-2 border-ink shadow-tactile-sm flex items-center justify-center shrink-0">
+                  <svg class="w-6 h-6 text-ink" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                  </svg>
+                </div>
+                <div class="flex flex-wrap justify-end gap-1.5">
+                  <span class="px-2.5 py-1 rounded-full bg-amber-100 border border-amber-400 text-[10px] font-extrabold uppercase tracking-wider text-amber-950">
+                    Refleks &amp; Pantas
+                  </span>
+                </div>
+              </div>
 
-          <div>
-            <h3 class="font-display text-2xl font-extrabold text-ink tracking-tight">
-              SAMBUNG JE
-            </h3>
-            <p class="text-xs sm:text-sm text-slateInk font-medium mt-1.5 leading-relaxed">
-              Sambung nombor mengikut urutan dan penuhkan 100% petak dalam satu garisan berterusan sebelum masa tamat!
-            </p>
-          </div>
+              <div>
+                <h3 class="font-display text-2xl font-extrabold text-ink tracking-tight">
+                  TAP KILAT
+                </h3>
+                <p class="text-xs sm:text-sm text-slateInk font-medium mt-1.5 leading-relaxed">
+                  Uji kelajuan tindak balas jari anda dalam masa singkat. Ketik sasaran secepat kilat dan kejar rekod terpantas!
+                </p>
+              </div>
 
-          <div class="flex items-center justify-between gap-2 text-[11px] font-bold text-slateInk pt-1">
-            <div class="flex items-center gap-1.5">
-              <span class="px-2 py-0.5 rounded-lg bg-paper border border-ink/15 text-ink">🧩 10 Tahap</span>
-              <span class="px-2 py-0.5 rounded-lg bg-paper border border-ink/15 text-ink">⏱️ 45s–120s</span>
+              <div class="flex items-center gap-2 text-[11px] font-bold text-slateInk pt-1">
+                <span class="px-2 py-0.5 rounded-lg bg-paper border border-ink/15 text-ink">⚡ Aksi Pantas</span>
+                <span class="px-2 py-0.5 rounded-lg bg-paper border border-ink/15 text-ink">🏆 Rekod Masa</span>
+              </div>
             </div>
-            <span id="sj-personal-badge" class="hidden font-mono text-[11px] font-extrabold text-coral"></span>
-          </div>
+
+            <a href="./tap-kilat.html"
+              class="w-full py-3.5 px-4 rounded-2xl bg-amber-300 hover:bg-amber-400 text-ink font-display font-extrabold text-sm tracking-tight btn-tactile flex items-center justify-center gap-2">
+              <span>Main TAP KILAT</span>
+              <span>&rarr;</span>
+            </a>
+          </article>
+
+          <!-- GAME 2: SAMBUNG JE -->
+          <article class="rounded-3xl bg-white p-5 flex flex-col justify-between gap-5 card-tactile relative">
+            <div class="space-y-3.5">
+              <div class="flex items-start justify-between gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-coral border-2 border-ink shadow-tactile-sm flex items-center justify-center shrink-0">
+                  <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h6v10h10M4 7a2 2 0 100-4 2 2 0 000 4zm16 10a2 2 0 100 4 2 2 0 000-4z" />
+                  </svg>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2.5 py-1 rounded-full bg-cream border border-ink/20 text-[10px] font-extrabold uppercase tracking-wider text-ink">
+                    Teka-Teki
+                  </span>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="font-display text-2xl font-extrabold text-ink tracking-tight">
+                  SAMBUNG JE
+                </h3>
+                <p class="text-xs sm:text-sm text-slateInk font-medium mt-1.5 leading-relaxed">
+                  Sambung nombor mengikut urutan dan penuhkan 100% petak dalam satu garisan berterusan sebelum masa tamat!
+                </p>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 text-[11px] font-bold text-slateInk pt-1">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-lg bg-paper border border-ink/15 text-ink">🧩 10 Tahap</span>
+                  <span class="px-2 py-0.5 rounded-lg bg-paper border border-ink/15 text-ink">⏱️ 45s–120s</span>
+                </div>
+                <span id="sj-personal-badge" class="hidden font-mono text-[11px] font-extrabold text-coral"></span>
+              </div>
+            </div>
+
+            <a href="./sambung-je.html"
+              class="w-full py-3.5 px-4 rounded-2xl bg-coral hover:bg-coralDark text-white font-display font-extrabold text-sm tracking-tight btn-tactile flex items-center justify-center gap-2">
+              <span>Main SAMBUNG JE</span>
+              <span>&rarr;</span>
+            </a>
+          </article>
+
+          <!-- GAME 3: KATA 5 -->
+          <article class="sm:col-span-2 rounded-3xl bg-white p-5 flex flex-col justify-between gap-5 card-tactile relative">
+            <div class="space-y-3.5">
+              <div class="flex items-start justify-between gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-mint border-2 border-ink shadow-tactile-sm flex items-center justify-center shrink-0">
+                  <span class="font-mono text-lg font-extrabold text-white tracking-tighter">K5</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2 py-1 rounded-full bg-mint text-white border border-ink text-[10px] font-extrabold uppercase tracking-wider">
+                    BARU
+                  </span>
+                  <span class="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-400 text-[10px] font-extrabold uppercase tracking-wider text-emerald-950">
+                    Teka Kata BM
+                  </span>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="font-display text-2xl font-extrabold text-ink tracking-tight">
+                  KATA 5
+                </h3>
+                <p class="text-xs sm:text-sm text-slateInk font-medium mt-1.5 leading-relaxed">
+                  Teka perkataan 5 huruf Bahasa Melayu dalam 6 cubaan berpandukan petunjuk. Terus hijau bila tepat dan kongsikan keputusan ke Threads!
+                </p>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 text-[11px] font-bold text-slateInk pt-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-lg bg-paper border border-ink/15 text-ink">🔤 5 Huruf</span>
+                  <span class="px-2 py-0.5 rounded-lg bg-paper border border-ink/15 text-ink">💡 Ada Petunjuk</span>
+                  <span class="px-2 py-0.5 rounded-lg bg-paper border border-ink/15 text-ink">📅 Harian &amp; Latihan</span>
+                </div>
+              </div>
+            </div>
+
+            <a href="./kata5/"
+              class="w-full py-3.5 px-4 rounded-2xl bg-mint hover:bg-mintDark text-white font-display font-extrabold text-sm tracking-tight btn-tactile flex items-center justify-center gap-2">
+              <span>Main KATA 5</span>
+              <span>&rarr;</span>
+            </a>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- BAHAGIAN KANAN: LIVE TOP SCORE SETIAP GAME -->
+      <aside class="lg:col-span-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-display text-sm font-extrabold uppercase tracking-wider text-ink flex items-center gap-1.5">
+            <span>Skor Tertinggi</span>
+            <span class="inline-block w-2 h-2 rounded-full bg-mint"></span>
+          </h2>
+          <button id="btn-refresh-scores" type="button" class="text-[11px] font-extrabold text-ink underline hover:text-coral">
+            Refresh
+          </button>
         </div>
 
-        <a href="./sambung-je.html"
-          class="w-full py-3.5 px-4 rounded-2xl bg-coral hover:bg-coralDark text-white font-display font-extrabold text-sm tracking-tight btn-tactile flex items-center justify-center gap-2">
-          <span>Main SAMBUNG JE</span>
-          <span>&rarr;</span>
-        </a>
-      </article>
-
-      <!-- GAME 3: KATA 5 -->
-      <article class="sm:col-span-2 rounded-3xl bg-white p-5 flex flex-col justify-between gap-5 card-tactile relative">
-        <div class="space-y-3.5">
-          <div class="flex items-start justify-between gap-3">
-            <div class="w-12 h-12 rounded-2xl bg-mint border-2 border-ink shadow-tactile-sm flex items-center justify-center shrink-0">
-              <span class="font-mono text-lg font-extrabold text-white tracking-tighter">K5</span>
+        <div class="rounded-3xl bg-white p-4 card-tactile space-y-3">
+          <div class="flex items-center justify-between border-b-2 border-cream pb-2.5">
+            <div>
+              <p class="font-display font-extrabold text-sm text-ink">King of mainkejab.my</p>
+              <p class="text-[11px] font-medium text-slateInk">Rekod #1 semasa setiap game</p>
             </div>
-            <div class="flex items-center gap-1.5">
-              <span class="px-2 py-1 rounded-full bg-mint text-white border border-ink text-[10px] font-extrabold uppercase tracking-wider">
-                BARU
-              </span>
-              <span class="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-400 text-[10px] font-extrabold uppercase tracking-wider text-emerald-950">
-                Teka Kata BM
-              </span>
+            <span class="px-2 py-0.5 rounded-md bg-amber-200 border border-ink text-[10px] font-mono font-extrabold text-ink">
+              LIVE KV
+            </span>
+          </div>
+
+          <div id="home-top-scores" class="space-y-2.5">
+            <!-- #1 TAP KILAT -->
+            <div class="rounded-2xl bg-paper p-3 border-2 border-ink/15 flex items-center justify-between gap-2.5">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-1.5 py-0.5 rounded bg-amber-300 border border-ink text-[10px] font-mono font-extrabold text-ink">#1</span>
+                  <span class="font-display font-extrabold text-xs text-ink uppercase">TAP KILAT</span>
+                </div>
+                <p id="top-tk-player" class="text-xs font-bold text-slateInk truncate mt-1">Memuatkan...</p>
+              </div>
+              <div id="top-tk-score" class="font-mono font-extrabold text-sm text-ink shrink-0">—</div>
+            </div>
+
+            <!-- #1 SAMBUNG JE -->
+            <div class="rounded-2xl bg-paper p-3 border-2 border-ink/15 flex items-center justify-between gap-2.5">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-1.5 py-0.5 rounded bg-coral text-white border border-ink text-[10px] font-mono font-extrabold">#1</span>
+                  <span class="font-display font-extrabold text-xs text-ink uppercase">SAMBUNG JE</span>
+                </div>
+                <p id="top-sj-player" class="text-xs font-bold text-slateInk truncate mt-1">Memuatkan...</p>
+              </div>
+              <div id="top-sj-score" class="font-mono font-extrabold text-sm text-coral shrink-0">—</div>
+            </div>
+
+            <!-- #1 KATA 5 -->
+            <div class="rounded-2xl bg-paper p-3 border-2 border-ink/15 flex items-center justify-between gap-2.5">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-1.5 py-0.5 rounded bg-mint text-white border border-ink text-[10px] font-mono font-extrabold">#1</span>
+                  <span class="font-display font-extrabold text-xs text-ink uppercase">KATA 5</span>
+                </div>
+                <p id="top-k5-player" class="text-xs font-bold text-slateInk truncate mt-1">Memuatkan...</p>
+              </div>
+              <div id="top-k5-score" class="font-mono font-extrabold text-sm text-emerald-700 shrink-0">—</div>
             </div>
           </div>
 
-          <div>
-            <h3 class="font-display text-2xl font-extrabold text-ink tracking-tight">
-              KATA 5
-            </h3>
-            <p class="text-xs sm:text-sm text-slateInk font-medium mt-1.5 leading-relaxed">
-              Teka perkataan 5 huruf Bahasa Melayu dalam 6 cubaan berpandukan petunjuk. Terus hijau bila tepat dan kongsikan keputusan ke Threads!
-            </p>
-          </div>
-
-          <div class="flex items-center justify-between gap-2 text-[11px] font-bold text-slateInk pt-1">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span class="px-2 py-0.5 rounded-lg bg-paper border border-ink/15 text-ink">🔤 5 Huruf</span>
-              <span class="px-2 py-0.5 rounded-lg bg-paper border border-ink/15 text-ink">💡 Ada Petunjuk</span>
-              <span class="px-2 py-0.5 rounded-lg bg-paper border border-ink/15 text-ink">📅 Harian &amp; Latihan</span>
-            </div>
+          <div class="pt-1 text-[11px] font-medium text-slateInk leading-snug">
+            Menang &amp; pecahkan rekod untuk naik ke tangga teratas di sini.
           </div>
         </div>
-
-        <a href="./kata5/"
-          class="w-full py-3.5 px-4 rounded-2xl bg-mint hover:bg-mintDark text-white font-display font-extrabold text-sm tracking-tight btn-tactile flex items-center justify-center gap-2">
-          <span>Main KATA 5</span>
-          <span>&rarr;</span>
-        </a>
-      </article>
+      </aside>
 
     </div>
   </main>
 
-  <footer class="w-full max-w-2xl mx-auto px-4 py-5 text-center space-y-2.5">
+  <footer class="w-full max-w-5xl mx-auto px-4 py-5 text-center space-y-2.5">
     <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border-2 border-ink shadow-tactile-sm">
       <svg class="w-6 h-3.5 rounded-[2px] border border-ink/20 shrink-0" viewBox="0 0 28 16" xmlns="http://www.w3.org/2000/svg" aria-label="Bendera Malaysia">
         <rect width="28" height="16" fill="#FFFFFF"/>
@@ -302,6 +376,55 @@
   </footer>
 
   <script>
+    function extractTop(data) {
+      const list = Array.isArray(data) ? data : (Array.isArray(data?.scores) ? data.scores : []);
+      return list.length > 0 ? list[0] : null;
+    }
+
+    function formatPlayerLine(item) {
+      if (!item) return 'Belum ada rekod';
+      const name = item.name || 'Pemain';
+      const state = item.state ? ` (${item.state})` : '';
+      const threads = item.threads ? ` • @${String(item.threads).replace(/^@+/, '')}` : '';
+      return `${name}${state}${threads}`;
+    }
+
+    async function fetchGameLeader(url, playerElId, scoreElId, formatter) {
+      const playerEl = document.getElementById(playerElId);
+      const scoreEl = document.getElementById(scoreElId);
+      try {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const top = extractTop(data);
+        if (!top) {
+          playerEl.textContent = 'Belum ada rekod';
+          scoreEl.textContent = '—';
+          return;
+        }
+        playerEl.textContent = formatPlayerLine(top);
+        scoreEl.textContent = formatter(top);
+      } catch (_) {
+        playerEl.textContent = 'Belum ada rekod';
+        scoreEl.textContent = '—';
+      }
+    }
+
+    async function loadAllTopScores() {
+      await Promise.all([
+        fetchGameLeader('/api/scores', 'top-tk-player', 'top-tk-score', item => {
+          return item.score !== undefined ? `${item.score} pts` : '—';
+        }),
+        fetchGameLeader('/api/sambung-je/scores', 'top-sj-player', 'top-sj-score', item => {
+          if (item.level) return `T${item.level} • ${item.score || 0}`;
+          return `${item.score || 0} pts`;
+        }),
+        fetchGameLeader('/api/kata5/scores', 'top-k5-player', 'top-k5-score', item => {
+          return `${item.score || 0} pts`;
+        })
+      ]);
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       try {
         const sjRaw = localStorage.getItem('sambungje_profile_v1');
@@ -332,6 +455,9 @@
           }
         }
       } catch (_) {}
+
+      loadAllTopScores();
+      document.getElementById('btn-refresh-scores').addEventListener('click', loadAllTopScores);
     });
   </script>
 </body>
