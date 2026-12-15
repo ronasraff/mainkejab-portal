@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KATA 5 — Teka Kata BM | mainkejab.my</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    html, body {
+      height: 100dvh;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F7F5F0;
+      color: #0f172a;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.86); }
+      60% { transform: scale(1.07); }
+      100% { transform: scale(1); }
+    }
+    @keyframes shakeRow {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    @keyframes flipTile {
+      0% { transform: rotateX(0deg); }
+      50% { transform: rotateX(90deg); }
+      100% { transform: rotateX(0deg); }
+    }
+    .anim-pop {
+      animation: popIn 0.16s ease-out forwards;
+    }
+    .anim-shake {
+      animation: shakeRow 0.32s ease-in-out;
+    }
+    .anim-flip {
+      animation: flipTile 0.42s ease-in-out forwards;
+    }
+    /* Custom scrollbar for modals */
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-between bg-[#F7F5F0] text-slate-900">
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast-box" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 transition-all duration-200 transform -translate-y-2">
+    <div id="toast-msg" class="px-4 py-2 rounded-2xl bg-slate-900 text-white text-xs sm:text-sm font-bold shadow-lg border border-slate-700 whitespace-nowrap">
+      Mesej
+    </div>
+  </div>
+
+  <!-- MAIN CONTAINER (100dvh Responsive Wrapper) -->
+  <div class="w-full max-w-md h-full flex flex-col justify-between px-3 py-2 sm:py-3">
+
+    <!-- TOP NAVIGATION & HEADER -->
+    <header class="w-full flex flex-col gap-2 shrink-0">
+      <!-- Top Bar -->
+      <div class="flex items-center justify-between bg-white border border-slate-200/90 rounded-2xl px-3 py-2 shadow-xs">
+        <a href="/" class="inline-flex items-center gap-1 text-xs font-bold text-slate-600 hover:text-slate-950 bg-slate-100 hover:bg-slate-200/80 px-2.5 py-1.5 rounded-xl transition active:scale-95">
+          <span>←</span>
+          <span>Utama</span>
+        </a>
+
+        <div class="flex flex-col items-center">
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900">KATA 5</h1>
+            <span id="puzzle-badge" class="px-1.5 py-0.5 text-[10px] font-extrabold rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200">
+              #1
+            </span>
+          </div>
+          <span class="text-[10px] font-semibold text-slate-400 tracking-wide">mainkejab.my</span>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button id="btn-edit-player" type="button" title="Tukar Profil Pemain" class="inline-flex items-center gap-1 text-[11px] font-bold text-slate-700 bg-slate-100 hover:bg-slate-200/80 px-2 py-1.5 rounded-xl transition active:scale-95 max-w-[92px]">
+            <span>👤</span>
+            <span id="header-player-name" class="truncate">Profil</span>
+          </button>
+          <button id="btn-sound" type="button" title="Bunyi" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200/80 flex items-center justify-center text-slate-700 transition active:scale-95" aria-label="Togol Bunyi">
+            <span id="sound-icon" class="text-sm">🔊</span>
+          </button>
+          <button id="btn-open-board" type="button" class="inline-flex items-center gap-1 text-xs font-extrabold text-amber-900 bg-amber-100 hover:bg-amber-200/80 border border-amber-200 px-2.5 py-1.5 rounded-xl transition active:scale-95">
+            <span>🏆</span>
+            <span class="hidden sm:inline">Rekod</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mode Switcher & Timer Bar -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="inline-flex p-1 bg-slate-200/80 rounded-xl border border-slate-200">
+          <button id="btn-mode-daily" type="button" class="px-3 py-1 rounded-lg text-xs font-extrabold bg-slate-900 text-white shadow-xs transition">
+            HARIAN
+          </button>
+          <button id="btn-mode-practice" type="button" class="px-3 py-1 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition">
+            LATIHAN
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btn-new-word" type="button" class="hidden px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition active:scale-95">
+            Kata Baru ↻
+          </button>
+          <div class="flex items-center gap-1.5 bg-white border border-slate-200 px-2.5 py-1.5 rounded-xl shadow-2xs">
+            <span id="timer-dot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span id="timer-display" class="font-mono-code text-xs font-bold text-slate-700">00:00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- PETUNJUK (CLUE) CARD -->
+      <div class="bg-white border border-amber-200 rounded-2xl px-3 py-2 shadow-2xs flex items-center justify-between gap-2">
+        <div class="flex items-start gap-2 min-w-0">
+          <span class="px-2 py-0.5 rounded-lg bg-amber-500 text-white text-[10px] font-black uppercase tracking-wider shrink-0 mt-0.5">
+            PETUNJUK
+          </span>
+          <p id="clue-text" class="text-xs font-semibold text-slate-700 leading-snug">
+            Memuatkan petunjuk...
+          </p>
+        </div>
+        <button id="btn-toggle-clue" type="button" class="px-2.5 py-1 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold shrink-0 transition active:scale-95">
+          Sembunyi
+        </button>
+      </div>
+    </header>
+
+    <!-- CENTER 6x5 WORD GRID -->
+    <main class="flex-1 flex flex-col items-center justify-center min-h-0 py-1.5">
+      <div id="grid-board" class="w-full max-w-[290px] sm:max-w-[320px] aspect-[5/6] max-h-full grid grid-rows-6 gap-1.5">
+        <!-- 6 rows x 5 columns injected by JS -->
+      </div>
+      <p class="mt-1.5 text-[11px] font-medium text-slate-400 text-center">
+        Tekan huruf di papan atau <span class="font-bold text-red-500">⌫ PADAM</span> untuk batal huruf tersalah tekan
+      </p>
+    </main>
+
+    <!-- BOTTOM QWERTY TOUCH KEYBOARD -->
+    <footer class="w-full shrink-0 pb-1">
+      <div id="keyboard-container" class="flex flex-col gap-1.5">
+        <!-- Keyboard rows injected by JS -->
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- MANDATORY PRE-GAME PLAYER REGISTRATION MODAL -->
+  <div id="player-entry-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/65 backdrop-blur-xs p-4">
+    <form id="player-entry-form" novalidate class="w-full max-w-sm bg-white border border-slate-200 rounded-3xl p-5 shadow-2xl flex flex-col gap-3.5">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 uppercase tracking-wider mb-1">
+            mainkejab.my • KATA 5
+          </span>
+          <h2 class="text-xl font-extrabold text-slate-900 leading-tight">
+            Daftar Pemain
+          </h2>
+        </div>
+        <a href="/" class="text-xs font-bold text-slate-500 hover:text-slate-900 bg-slate-100 px-2.5 py-1.5 rounded-xl transition">
+          ← Utama
+        </a>
+      </div>
+
+      <p class="text-xs font-medium text-slate-500 leading-relaxed">
+        Lengkapkan maklumat anda sebelum mula bermain supaya skor dan masa anda direkodkan terus apabila menang.
+      </p>
+
+      <div class="flex flex-col gap-2.5">
+        <div>
+          <label for="entry-name" class="block text-[11px] font-extrabold text-slate-700 mb-1">
+            Nama / Gelaran <span class="text-red-500">*</span>
+          </label>
+          <input id="entry-name" type="text" maxlength="18" required placeholder="Contoh: Amirul" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-emerald-500 transition" />
+        </div>
+
+        <div>
+          <label for="entry-state" class="block text-[11px] font-extrabold text-slate-700 mb-1">
+            Negeri <span class="text-red-500">*</span>
+          </label>
+          <select id="entry-state" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-900 focus:outline-none focus:bg-white focus:border-emerald-500 transition">
+            <option value="">Pilih Negeri Anda</option>
+            <option value="Johor">Johor</option>
+            <option value="Kedah">Kedah</option>
+            <option value="Kelantan">Kelantan</option>
+            <option value="Melaka">Melaka</option>
+            <option value="Negeri Sembilan">Negeri Sembilan</option>
+            <option value="Pahang">Pahang</option>
+            <option value="Perak">Perak</option>
+            <option value="Perlis">Perlis</option>
+            <option value="Pulau Pinang">Pulau Pinang</option>
+            <option value="Sabah">Sabah</option>
+            <option value="Sarawak">Sarawak</option>
+            <option value="Selangor">Selangor</option>
+            <option value="Terengganu">Terengganu</option>
+            <option value="W.P. Kuala Lumpur">W.P. Kuala Lumpur</option>
+            <option value="W.P. Labuan">W.P. Labuan</option>
+            <option value="W.P. Putrajaya">W.P. Putrajaya</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="entry-threads" class="block text-[11px] font-extrabold text-slate-700 mb-1">
+            Username Threads <span class="text-red-500">*</span>
+          </label>
+          <div class="relative flex items-center">
+            <span class="absolute left-3.5 text-sm font-extrabold text-slate-400">@</span>
+            <input id="entry-threads" type="text" maxlength="25" required placeholder="username_anda" class="w-full pl-8 pr-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-emerald-500 transition" />
+          </div>
+        </div>
+      </div>
+
+      <button id="btn-start-game" type="submit" class="w-full mt-1 py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold tracking-wide shadow-sm transition active:scale-[0.98]">
+        MULA MAIN →
+      </button>
+    </form>
+  </div>
+
+  <!-- END-OF-ROUND RESULT MODAL -->
+  <div id="result-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/55 backdrop-blur-xs p-4">
+    <div class="w-full max-w-sm bg-white border border-slate-200 rounded-3xl p-5 shadow-2xl flex flex-col gap-4 max-h-[90dvh] overflow-y-auto custom-scroll">
+      <div class="flex items-start justify-between">
+        <div>
+          <span id="result-badge" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800 mb-1">
+            TAHNIAH!
+          </span>
+          <h2 id="result-title" class="text-xl font-extrabold text-slate-900 leading-tight">
+            Berjaya Teka!
+          </h2>
+        </div>
+        <button id="btn-close-result" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center transition">
+          ✕
+        </button>
+      </div>
+
+      <!-- Secret Word & Meaning Card -->
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-center">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Perkataan Rahsia</p>
+        <p id="result-secret-word" class="font-mono-code text-2xl font-extrabold tracking-[0.22em] text-slate-900 mb-1.5">
+          MAKAN
+        </p>
+        <p id="result-secret-clue" class="text-xs font-medium text-slate-600 leading-relaxed">
+          Maksud perkataan akan dipaparkan di sini.
+        </p>
+      </div>
+
+      <!-- Stats Summary -->
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-2.5">
+          <p class="text-[10px] font-bold text-slate-400 uppercase">Cubaan</p>
+          <p id="result-attempts" class="text-base font-extrabold text-slate-900 mt-0.5">3/6</p>
+        </div>
+        <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-2.5">
+          <p class="text-[10px] font-bold text-slate-400 uppercase">Masa</p>
+          <p id="result-time" class="font-mono-code text-base font-extrabold text-slate-900 mt-0.5">00:24</p>
+        </div>
+        <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-2.5">
+          <p class="text-[10px] font-bold text-slate-400 uppercase">Markah</p>
+          <p id="result-score" class="text-base font-extrabold text-emerald-600 mt-0.5">850</p>
+        </div>
+      </div>
+
+      <!-- Auto-Recorded Player Status Banner (Shown on Win) -->
+      <div id="auto-record-box" class="bg-emerald-50/90 border border-emerald-200 rounded-2xl p-3 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <p class="text-[11px] font-extrabold text-emerald-950 truncate" id="result-player-summary">
+            Pemain • Negeri
+          </p>
+          <p id="result-submit-status" class="text-[11px] font-semibold text-emerald-700">
+            Menyimpan rekod automatik...
+          </p>
+        </div>
+        <span class="px-2.5 py-1 rounded-xl bg-emerald-600 text-white text-[11px] font-extrabold shrink-0">
+          DIREKOD ✓
+        </span>
+      </div>
+
+      <!-- Share to Threads Button -->
+      <button id="btn-copy-threads" type="button" class="w-full py-3 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold flex items-center justify-center gap-2 shadow-sm transition active:scale-[0.98]">
+        <span>📋</span>
+        <span>Salin Keputusan (Threads)</span>
+      </button>
+
+      <!-- Play Again Button -->
+      <button id="btn-modal-practice" type="button" class="w-full py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold transition">
+        Main Mod Latihan (Kata Baru) →
+      </button>
+    </div>
+  </div>
+
+  <!-- LIVE SCOREBOARD MODAL -->
+  <div id="scoreboard-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/55 backdrop-blur-xs p-4">
+    <div class="w-full max-w-sm bg-white border border-slate-200 rounded-3xl p-5 shadow-2xl flex flex-col gap-3.5 max-h-[85dvh]">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-black text-slate-900 flex items-center gap-1.5">
+            <span>🏆</span>
+            <span>Papan Rekod KATA 5</span>
+          </h2>
+          <p class="text-[11px] font-medium text-slate-500">Pemain terpantas & markah tertinggi</p>
+        </div>
+        <button id="btn-close-board" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center transition">
+          ✕
+        </button>
+      </div>
+
+      <div id="scoreboard-list" class="flex-1 overflow-y-auto custom-scroll flex flex-col gap-2 pr-0.5 min-h-[180px]">
+        <div class="text-center py-8 text-xs font-semibold text-slate-400">
+          Memuatkan rekod...
+        </div>
+      </div>
+
+      <button id="btn-refresh-board" type="button" class="w-full py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold transition">
+        Segar Semula Rekod ↻
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ==========================================
+      // 1. VERIFIED 5-LETTER MALAY WORD BANK
+      // ==========================================
+      const RAW_WORDS = [
+        { word: 'MAKAN', clue: 'Perbuatan menyuap makanan ke dalam mulut untuk mengalas perut.' },
+        { word: 'MINUM', clue: 'Meneguk air atau cecair untuk menghilangkan dahaga.' },
+        { word: 'HUJAN', clue: 'Titisan air yang turun dari awan ke bumi.' },
+        { word: 'BULAN', clue: 'Satelit semula jadi bumi yang bercahaya pada waktu malam.' },
+        { word: 'LAMPU', clue: 'Alat elektrik yang menerangi bilik apabila hari gelap.' },
+        { word: 'KASUT', clue: 'Alas kaki yang dipakai sebelum keluar berjalan atau bersukan.' },
+        { word: 'PINTU', clue: 'Bahagian rumah yang dibuka dan ditutup untuk keluar masuk.' },
+        { word: 'BUNGA', clue: 'Bahagian tumbuhan yang berwarna-warni dan berbau harum.' },
+        { word: 'RUMAH', clue: 'Tempat tinggal sekeluarga untuk berteduh daripada panas dan hujan.' },
+        { word: 'KEDAI', clue: 'Premis perniagaan kecil tempat orang membeli barang keperluan.' },
+        { word: 'PASAR', clue: 'Tempat orang ramai membeli ikan, sayur dan barang basah segar.' },
+        { word: 'SURAT', clue: 'Kertas bertulis yang dihantar dalam sampul melalui pos.' },
+        { word: 'BUKIT', clue: 'Kawasan tanah tinggi yang lebih rendah daripada gunung.' },
+        { word: 'TANAH', clue: 'Lapisan permukaan bumi tempat tumbuhan hidup dan manusia berpijak.' },
+        { word: 'ANGIN', clue: 'Udara yang bergerak dan terasa sejuk apabila bertiup.' },
+        { word: 'POKOK', clue: 'Tumbuhan berbatang keras yang mempunyai dahan, ranting dan daun.' },
+        { word: 'KOLAM', clue: 'Takungan air buatan atau semula jadi untuk mandi atau memelihara ikan.' },
+        { word: 'TASIK', clue: 'Kawasan air yang luas dan dikelilingi oleh daratan.' },
+        { word: 'PULAU', clue: 'Daratan yang dikelilingi oleh air laut di sekelilingnya.' },
+        { word: 'KAPAL', clue: 'Kenderaan besar yang belayar merentasi lautan luas.' },
+        { word: 'KERJA', clue: 'Tugas atau usaha yang dilakukan untuk mencari rezeki.' },
+        { word: 'KELAS', clue: 'Bilik tempat murid belajar bersama guru di sekolah.' },
+        { word: 'CIKGU', clue: 'Panggilan mesra untuk pendidik atau guru di sekolah.' },
+        { word: 'MURID', clue: 'Pelajar yang menuntut ilmu di sekolah rendah atau menengah.' },
+        { word: 'KATIL', clue: 'Perabot di dalam bilik tidur tempat meletakkan tilam.' },
+        { word: 'TILAM', clue: 'Alas empuk di atas katil untuk tidur dengan selesa.' },
+        { word: 'DAPUR', clue: 'Ruang di dalam rumah tempat memasak dan menyediakan hidangan.' },
+        { word: 'CAWAN', clue: 'Bekas kecil bertangkai untuk minum kopi atau teh panas.' },
+        { word: 'GARPU', clue: 'Alat makan bergigi tajam yang digandingkan bersama sudu.' },
+        { word: 'KUALI', clue: 'Perkakas memasak berbentuk cekung untuk menggoreng atau menumis.' },
+        { word: 'SAYUR', clue: 'Tumbuhan hijau atau berkhinyat yang dimasak sebagai lauk.' },
+        { word: 'BETIK', clue: 'Buah tempatan kulit jingga dengan biji hitam kecil di tengahnya.' },
+        { word: 'NANAS', clue: 'Buah berkulit sisik tajam dengan isi kuning masam manis.' },
+        { word: 'JAMBU', clue: 'Buah rangup berwarna hijau atau merah jambu yang sedap dicicah asam.' },
+        { word: 'LIMAU', clue: 'Buah sitrus masam yang sering diperah ke dalam sambal atau air.' },
+        { word: 'TELUR', clue: 'Bahan makanan bujur berprotein tinggi yang dihasilkan oleh ayam.' },
+        { word: 'UDANG', clue: 'Hidupan laut berkulit keras yang bertukar merah apabila dimasak.' },
+        { word: 'KETAM', clue: 'Hidupan laut berkulit keras yang mempunyai sepasang penyepit.' },
+        { word: 'MASAK', clue: 'Proses menyediakan makanan menggunakan haba api.' },
+        { word: 'REBUS', clue: 'Cara memasak makanan di dalam air yang mendidih.' },
+        { word: 'BAKAR', clue: 'Cara memasak sate atau ikan terus di atas bara api.' },
+        { word: 'TUMIS', clue: 'Menggoreng bawang dan perencah dengan sedikit minyak hingga wangi.' },
+        { word: 'PEDAS', clue: 'Rasa panas menyengat di lidah akibat makan cili.' },
+        { word: 'MANIS', clue: 'Rasa seperti gula, madu atau kuih tradisional.' },
+        { word: 'MASIN', clue: 'Rasa seperti garam atau air laut.' },
+        { word: 'MASAM', clue: 'Rasa tajam seperti cuka, asam jawa atau mangga muda.' },
+        { word: 'PAHIT', clue: 'Rasa seperti peria katak atau ubat tanpa gula.' },
+        { word: 'SEDAP', clue: 'Rasa makanan yang sangat enak dan menyelerakan.' },
+        { word: 'LAPAR', clue: 'Rasa perut kosong yang memerlukan makanan segera.' },
+        { word: 'SEJUK', clue: 'Suhu rendah yang membuatkan badan terasa dingin.' },
+        { word: 'PANAS', clue: 'Suhu tinggi akibat terik matahari atau api.' },
+        { word: 'CERAH', clue: 'Keadaan langit yang terang tanpa mendung atau hujan.' },
+        { word: 'GELAP', clue: 'Keadaan tiada cahaya seperti di dalam bilik tutup lampu.' },
+        { word: 'RIBUT', clue: 'Angin kencang yang datang bersama hujan lebat.' },
+        { word: 'KILAT', clue: 'Pancaran cahaya terang di langit sebelum bunyi guruh.' },
+        { word: 'GURUH', clue: 'Bunyi dentuman kuat di langit ketika hari hujan.' },
+        { word: 'EMBUN', clue: 'Titisan air halus pada daun rumput pada awal pagi.' },
+        { word: 'DUNIA', clue: 'Bumi tempat tinggal seluruh umat manusia dan hidupan.' },
+        { word: 'HUTAN', clue: 'Kawasan luas yang dipenuhi pokok liar dan haiwan rimba.' },
+        { word: 'SAWAH', clue: 'Kawasan tanah berair tempat petani menanam padi.' },
+        { word: 'PEKAN', clue: 'Bandar kecil yang menjadi tumpuan penduduk sekitar.' },
+        { word: 'SURAU', clue: 'Tempat umat Islam menunaikan solat berjemaah di taman perumahan.' },
+        { word: 'TAMAN', clue: 'Kawasan lapang berpokok tempat orang ramai beriadah.' },
+        { word: 'JALAN', clue: 'Laluan berturap untuk kenderaan bergerak dari satu tempat ke tempat lain.' },
+        { word: 'MOTOR', clue: 'Kenderaan beroda dua yang menggunakan enjin.' },
+        { word: 'TIKET', clue: 'Kad atau kertas bukti bayaran untuk masuk wayang atau naik bas.' },
+        { word: 'HARGA', clue: 'Nilai wang yang perlu dibayar untuk membeli sesuatu barang.' },
+        { word: 'BAYAR', clue: 'Menyerahkan wang sebagai balasan membeli barang atau perkhidmatan.' },
+        { word: 'CEPAT', clue: 'Pergerakan pantas yang mengambil masa singkat.' },
+        { word: 'BESAR', clue: 'Saiz yang luas atau lebih daripada ukuran biasa.' },
+        { word: 'KECIL', clue: 'Saiz yang halus atau tidak besar.' },
+        { word: 'BERAT', clue: 'Mempunyai jisim tinggi sehingga sukar diangkat.' },
+        { word: 'SIHAT', clue: 'Keadaan tubuh badan yang cergas dan bebas daripada penyakit.' },
+        { word: 'SAKIT', clue: 'Rasa perit atau tidak selesa pada anggota badan.' },
+        { word: 'DEMAM', clue: 'Keadaan suhu badan meningkat melebihi paras normal.' },
+        { word: 'BATUK', clue: 'Tindak balas tekak mengeluarkan udara dengan bunyi kuat.' },
+        { word: 'TIDUR', clue: 'Merehatkan badan dan minda dengan memejamkan mata pada waktu malam.' },
+        { word: 'MANDI', clue: 'Membersihkan seluruh badan menggunakan air dan sabun.' },
+        { word: 'BASUH', clue: 'Mencuci pinggan atau pakaian supaya bersih daripada kotoran.' },
+        { word: 'SIDAI', clue: 'Menyangkut pakaian basah di ampaian supaya kering.' },
+        { word: 'LIPAT', clue: 'Mengemaskan kain baju yang sudah kering sebelum disimpan dalam almari.' },
+        { word: 'SIKAT', clue: 'Alat bergigi halus untuk merapikan rambut yang kusut.' },
+        { word: 'SABUN', clue: 'Bahan berbuih yang digunakan untuk menanggalkan daki dan kotoran.' },
+        { word: 'TUALA', clue: 'Kain tebal penyerap air untuk mengeringkan badan selepas mandi.' },
+        { word: 'MULUT', clue: 'Anggota pada wajah untuk bercakap dan makan.' },
+        { word: 'PERUT', clue: 'Bahagian badan tempat makanan dicernakan.' },
+        { word: 'DARAH', clue: 'Cecair merah yang mengalir di dalam salur tubuh manusia.' },
+        { word: 'SUARA', clue: 'Bunyi yang terhasil daripada peti suara manusia ketika bercakap.' },
+        { word: 'FILEM', clue: 'Wayang gambar atau cerita yang ditayangkan di pawagam.' },
+        { word: 'WARNA', clue: 'Rupa merah, biru, kuning atau hijau pada sesuatu objek.' },
+        { word: 'MERAH', clue: 'Warna seperti darah, cili masak atau jalur bendera Malaysia.' },
+        { word: 'HIJAU', clue: 'Warna daun segar dan rumput di padang.' },
+        { word: 'HITAM', clue: 'Warna paling gelap seperti arang atau rambut.' },
+        { word: 'PUTIH', clue: 'Warna paling cerah seperti kapas, susu atau awan.' },
+        { word: 'TEMAN', clue: 'Sahabat atau rakan yang menemani ketika susah dan senang.' },
+        { word: 'KAWAN', clue: 'Rakan sepermainan atau kenalan rapat.' },
+        { word: 'MARAH', clue: 'Perasaan geram atau berang apabila sesuatu tidak kena.' },
+        { word: 'SEDIH', clue: 'Perasaan pilu atau berduka apabila ditimpa musibah.' },
+        { word: 'TAKUT', clue: 'Perasaan gentar atau cemas menghadapi bahaya.' },
+        { word: 'SOPAN', clue: 'Berbudi bahasa dan menghormati orang yang lebih tua.' },
+        { word: 'RAJIN', clue: 'Suka berusaha bersungguh-sungguh dan tidak malas.' },
+        { word: 'BIJAK', clue: 'Pandai berfikir dan pantas menyelesaikan masalah.' },
+        { word: 'JUJUR', clue: 'Bercakap benar dan amanah tanpa menipu.' },
+        { word: 'SABAR', clue: 'Tenang menahan diri ketika diuji atau menunggu giliran.' },
+        { word: 'CERIA', clue: 'Wajah yang berseri-seri dan penuh kegembiraan.' }
+      ];
+
+      // Strictly filter for exact 5-letter uppercase A-Z words without duplicates
+      const seenSet = new Set();
+      const WORDS = RAW_WORDS
+        .map(item => ({
+          word: String(item.word || '').trim().toUpperCase(),
+          clue: String(item.clue || '').trim()
+        }))
+        .filter(item => {
+          if (item.word.length !== 5 || !/^[A-Z]{5}$/.test(item.word) || seenSet.has(item.word)) {
+            return false;
+          }
+          seenSet.add(item.word);
+          return true;
+        });
+
+      // ==========================================
+      // 2. WEB AUDIO API SOUND EFFECTS
+      // ==========================================
+      const SoundFX = {
+        ctx: null,
+        enabled: true,
+        init() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              this.ctx = new AudioCtx();
+            }
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        },
+        tone(freq, type, duration, vol = 0.08, delay = 0) {
+          if (!this.enabled) return;
+          try {
+            this.init();
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime + delay;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(vol, now);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + duration);
+          } catch (e) {
+            // Ignore audio restrictions
+          }
+        },
+        tap() {
+          this.tone(520, 'sine', 0.06, 0.07);
+        },
+        del() {
+          this.tone(310, 'triangle', 0.08, 0.08);
+        },
+        err() {
+          this.tone(175, 'sawtooth', 0.14, 0.07);
+          this.tone(145, 'sawtooth', 0.16, 0.07, 0.09);
+        },
+        win() {
+          this.tone(523.25, 'triangle', 0.16, 0.09, 0);
+          this.tone(659.25, 'triangle', 0.16, 0.09, 0.11);
+          this.tone(783.99, 'triangle', 0.18, 0.09, 0.22);
+          this.tone(1046.5, 'triangle', 0.32, 0.11, 0.34);
+        }
+      };
+
+      // ==========================================
+      // 3. GAME STATE & STORAGE KEYS
+      // ==========================================
+      const STORAGE_DAILY_KEY = 'mainkejab_kata5_daily_v1';
+      const STORAGE_SCORES_KEY = 'mainkejab_kata5_local_scores_v1';
+      const STORAGE_PLAYER_KEY = 'kata5_player';
+
+      const KEYBOARD_LAYOUT = [
+        ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
+        ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
+        ['ENTER', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', 'BACK']
+      ];
+
+      let state = {
+        mode: 'daily', // 'daily' | 'practice'
+        player: {
+          name: '',
+          state: '',
+          threads: ''
+        },
+        started: false,
+        targetWord: '',
+        targetClue: '',
+        clueHidden: false,
+        dateKey: '',
+        puzzleNum: 1,
+        guesses: [], // [{ word: 'MAKAN', evals: ['correct','absent','present','absent','correct'] }]
+        currentGuess: '',
+        status: 'playing', // 'playing' | 'won' | 'lost'
+        elapsedSec: 0,
+        timerId: null,
+        keyColors: {}, // { A: 'correct' | 'present' | 'absent' }
+        score: 0,
+        submitted: false
+      };
+
+      // ==========================================
+      // 4. DOM REFERENCES
+      // ==========================================
+      const el = {
+        toastBox: document.getElementById('toast-box'),
+        toastMsg: document.getElementById('toast-msg'),
+        puzzleBadge: document.getElementById('puzzle-badge'),
+        btnEditPlayer: document.getElementById('btn-edit-player'),
+        headerPlayerName: document.getElementById('header-player-name'),
+        btnSound: document.getElementById('btn-sound'),
+        soundIcon: document.getElementById('sound-icon'),
+        btnOpenBoard: document.getElementById('btn-open-board'),
+        btnModeDaily: document.getElementById('btn-mode-daily'),
+        btnModePractice: document.getElementById('btn-mode-practice'),
+        btnNewWord: document.getElementById('btn-new-word'),
+        timerDot: document.getElementById('timer-dot'),
+        timerDisplay: document.getElementById('timer-display'),
+        clueText: document.getElementById('clue-text'),
+        btnToggleClue: document.getElementById('btn-toggle-clue'),
+        gridBoard: document.getElementById('grid-board'),
+        keyboard: document.getElementById('keyboard-container'),
+        // Pre-Game Player Registration Modal
+        playerModal: document.getElementById('player-entry-modal'),
+        playerForm: document.getElementById('player-entry-form'),
+        entryName: document.getElementById('entry-name'),
+        entryState: document.getElementById('entry-state'),
+        entryThreads: document.getElementById('entry-threads'),
+        // Result Modal
+        resultModal: document.getElementById('result-modal'),
+        resultBadge: document.getElementById('result-badge'),
+        resultTitle: document.getElementById('result-title'),
+        resultSecretWord: document.getElementById('result-secret-word'),
+        resultSecretClue: document.getElementById('result-secret-clue'),
+        resultAttempts: document.getElementById('result-attempts'),
+        resultTime: document.getElementById('result-time'),
+        resultScore: document.getElementById('result-score'),
+        autoRecordBox: document.getElementById('auto-record-box'),
+        resultPlayerSummary: document.getElementById('result-player-summary'),
+        resultSubmitStatus: document.getElementById('result-submit-status'),
+        btnCloseResult: document.getElementById('btn-close-result'),
+        btnCopyThreads: document.getElementById('btn-copy-threads'),
+        btnModalPractice: document.getElementById('btn-modal-practice'),
+        // Scoreboard Modal
+        boardModal: document.getElementById('scoreboard-modal'),
+        boardList: document.getElementById('scoreboard-list'),
+        btnCloseBoard: document.getElementById('btn-close-board'),
+        btnRefreshBoard: document.getElementById('btn-refresh-board')
+      };
+
+      // ==========================================
+      // 5. HELPER FUNCTIONS
+      // ==========================================
+      let toastTimer = null;
+      function showToast(message) {
+        el.toastMsg.textContent = message;
+        el.toastBox.classList.remove('opacity-0', '-translate-y-2');
+        el.toastBox.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.toastBox.classList.remove('opacity-100', 'translate-y-0');
+          el.toastBox.classList.add('opacity-0', '-translate-y-2');
+        }, 2100);
+      }
+
+      function formatDuration(sec) {
+        const mins = Math.floor(sec / 60);
+        const rem = sec % 60;
+        return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+      }
+
+      function getMalaysiaDailyWord() {
+        // Compute current Malaysia time (UTC+8)
+        const now = new Date();
+        const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+        const myDate = new Date(utcMs + 8 * 3600000);
+
+        const yyyy = myDate.getUTCFullYear();
+        const mm = String(myDate.getUTCMonth() + 1).padStart(2, '0');
+        const dd = String(myDate.getUTCDate()).padStart(2, '0');
+        const dateKey = `${yyyy}-${mm}-${dd}`;
+
+        // Epoch start: 2025-01-01
+        const epochMs = Date.UTC(2025, 0, 1);
+        const todayMs = Date.UTC(yyyy, myDate.getUTCMonth(), myDate.getUTCDate());
+        const puzzleNum = Math.max(1, Math.floor((todayMs - epochMs) / 86400000) + 1);
+
+        // Deterministic FNV-1a hash
+        let hash = 2166136261;
+        for (let i = 0; i < dateKey.length; i++) {
+          hash ^= dateKey.charCodeAt(i);
+          hash = Math.imul(hash, 16777619);
+        }
+        const index = Math.abs(hash) % WORDS.length;
+        const chosen = WORDS[index];
+
+        return {
+          dateKey,
+          puzzleNum,
+          word: chosen.word,
+          clue: chosen.clue
+        };
+      }
+
+      function evaluateGuess(guess, target) {
+        const result = Array(5).fill('absent');
+        const targetArr = target.split('');
+        const guessArr = guess.split('');
+        const used = Array(5).fill(false);
+
+        // Pass 1: Exact matches (#10b981)
+        for (let i = 0; i < 5; i++) {
+          if (guessArr[i] === targetArr[i]) {
+            result[i] = 'correct';
+            used[i] = true;
+          }
+        }
+
+        // Pass 2: Present in wrong spot (#f59e0b)
+        for (let i = 0; i < 5; i++) {
+          if (result[i] === 'correct') continue;
+          for (let j = 0; j < 5; j++) {
+            if (!used[j] && guessArr[i] === targetArr[j]) {
+              result[i] = 'present';
+              used[j] = true;
+              break;
+            }
+          }
+        }
+        return result;
+      }
+
+      function calculateScore(attemptsCount, seconds) {
+        const attemptBonus = (7 - attemptsCount) * 150;
+        const speedBonus = Math.max(0, 300 - seconds * 2);
+        return attemptBonus + speedBonus;
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // ==========================================
+      // 6. TIMER & STORAGE PERSISTENCE
+      // ==========================================
+      function startTimer() {
+        stopTimer();
+        if (!state.started) return;
+        el.timerDot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+        state.timerId = setInterval(() => {
+          if (state.started && state.status === 'playing') {
+            state.elapsedSec += 1;
+            el.timerDisplay.textContent = formatDuration(state.elapsedSec);
+            if (state.mode === 'daily') {
+              saveDailyProgress();
+            }
+          }
+        }, 1000);
+      }
+
+      function stopTimer() {
+        if (state.timerId) {
+          clearInterval(state.timerId);
+          state.timerId = null;
+        }
+        el.timerDot.className = 'w-2 h-2 rounded-full bg-slate-400';
+      }
+
+      function saveDailyProgress() {
+        if (state.mode !== 'daily') return;
+        try {
+          const payload = {
+            dateKey: state.dateKey,
+            guesses: state.guesses,
+            status: state.status,
+            elapsedSec: state.elapsedSec,
+            score: state.score,
+            submitted: state.submitted
+          };
+          localStorage.setItem(STORAGE_DAILY_KEY, JSON.stringify(payload));
+        } catch (e) {
+          // Ignore storage quota errors
+        }
+      }
+
+      function loadDailyProgress(dateKey) {
+        try {
+          const raw = localStorage.getItem(STORAGE_DAILY_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.dateKey === dateKey) {
+            return parsed;
+          }
+        } catch (e) {
+          return null;
+        }
+        return null;
+      }
+
+      function loadSavedPlayer() {
+        try {
+          const raw = localStorage.getItem(STORAGE_PLAYER_KEY);
+          if (!raw) return;
+          const prof = JSON.parse(raw);
+          if (prof && typeof prof === 'object') {
+            const cleanName = String(prof.name || '').trim().slice(0, 18);
+            const cleanState = String(prof.state || '').trim();
+            const cleanThreads = String(prof.threads || '').trim().replace(/^@+/, '').slice(0, 25);
+
+            state.player = {
+              name: cleanName,
+              state: cleanState,
+              threads: cleanThreads
+            };
+
+            el.entryName.value = cleanName;
+            el.entryState.value = cleanState;
+            el.entryThreads.value = cleanThreads;
+            if (cleanName) {
+              el.headerPlayerName.textContent = cleanName;
+            }
+          }
+        } catch (e) {
+          // Ignore
+        }
+      }
+
+      function savePlayer(name, stateName, threads) {
+        const cleanName = String(name || '').trim().slice(0, 18);
+        const cleanState = String(stateName || '').trim();
+        const cleanThreads = String(threads || '').trim().replace(/^@+/, '').slice(0, 25);
+
+        state.player = {
+          name: cleanName,
+          state: cleanState,
+          threads: cleanThreads
+        };
+        el.headerPlayerName.textContent = cleanName || 'Profil';
+
+        try {
+          localStorage.setItem(
+            STORAGE_PLAYER_KEY,
+            JSON.stringify(state.player)
+          );
+        } catch (e) {
+          // Ignore
+        }
+      }
+
+      // ==========================================
+      // 7. GRID & KEYBOARD RENDERING
+      // ==========================================
+      function buildGridDOM() {
+        el.gridBoard.innerHTML = '';
+        for (let r = 0; r < 6; r++) {
+          const rowDiv = document.createElement('div');
+          rowDiv.id = `grid-row-${r}`;
+          rowDiv.className = 'grid grid-cols-5 gap-1.5';
+
+          for (let c = 0; c < 5; c++) {
+            const tile = document.createElement('div');
+            tile.id = `tile-${r}-${c}`;
+            tile.className =
+              'rounded-2xl border-2 border-slate-200 bg-white flex items-center justify-center font-mono-code text-2xl sm:text-[28px] font-extrabold text-slate-900 transition-colors duration-150 shadow-2xs';
+
+            // Easy tap-to-cancel mistyped letters on the active row
+            tile.addEventListener('click', () => {
+              if (state.status !== 'playing') return;
+              if (r !== state.guesses.length) return;
+              if (state.currentGuess.length === 0) return;
+
+              if (c < state.currentGuess.length) {
+                // Cancel letters from tapped position onwards
+                state.currentGuess = state.currentGuess.slice(0, c);
+                SoundFX.del();
+                renderBoard();
+              } else {
+                // Tap empty trailing cell deletes last letter
+                handleDeleteLetter();
+              }
+            });
+
+            rowDiv.appendChild(tile);
+          }
+          el.gridBoard.appendChild(rowDiv);
+        }
+      }
+
+      function buildKeyboardDOM() {
+        el.keyboard.innerHTML = '';
+        KEYBOARD_LAYOUT.forEach((keys, rowIdx) => {
+          const rowDiv = document.createElement('div');
+          rowDiv.className = `flex justify-center gap-1 sm:gap-1.5 ${rowIdx === 1 ? 'px-3 sm:px-5' : ''}`;
+
+          keys.forEach(key => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.dataset.key = key;
+
+            if (key === 'BACK') {
+              btn.className =
+                'flex-[1.85] h-11 sm:h-12 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-600 text-[11px] sm:text-xs font-black flex items-center justify-center gap-1 shadow-2xs active:scale-95 transition';
+              btn.innerHTML = '<span>⌫</span><span>PADAM</span>';
+              btn.setAttribute('aria-label', 'Padam huruf');
+            } else if (key === 'ENTER') {
+              btn.className =
+                'flex-[1.7] h-11 sm:h-12 rounded-xl border border-slate-900 bg-slate-900 hover:bg-slate-800 text-white text-[11px] sm:text-xs font-extrabold flex items-center justify-center shadow-2xs active:scale-95 transition';
+              btn.textContent = 'HANTAR';
+            } else {
+              btn.className =
+                'flex-1 h-11 sm:h-12 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-800 font-mono-code text-sm sm:text-base font-extrabold flex items-center justify-center shadow-2xs active:scale-95 transition';
+              btn.textContent = key;
+            }
+
+            btn.addEventListener('click', () => handleKeyAction(key));
+            rowDiv.appendChild(btn);
+          });
+
+          el.keyboard.appendChild(rowDiv);
+        });
+      }
+
+      function renderBoard(animateRowIdx = -1) {
+        const activeRow = state.guesses.length;
+
+        for (let r = 0; r < 6; r++) {
+          for (let c = 0; c < 5; c++) {
+            const tile = document.getElementById(`tile-${r}-${c}`);
+            if (!tile) continue;
+
+            if (r < activeRow) {
+              const entry = state.guesses[r];
+              const letter = entry.word[c];
+              const status = entry.evals[c];
+              tile.textContent = letter;
+
+              let colorClass = 'bg-slate-500 border-slate-500 text-white';
+              if (status === 'correct') {
+                colorClass = 'bg-emerald-500 border-emerald-500 text-white';
+              } else if (status === 'present') {
+                colorClass = 'bg-amber-500 border-amber-500 text-white';
+              }
+
+              tile.className = `rounded-2xl border-2 ${colorClass} flex items-center justify-center font-mono-code text-2xl sm:text-[28px] font-extrabold shadow-2xs ${
+                r === animateRowIdx ? 'anim-flip' : ''
+              }`;
+            } else if (r === activeRow) {
+              const char = state.currentGuess[c] || '';
+              tile.textContent = char;
+              if (char) {
+                tile.className =
+                  'rounded-2xl border-2 border-slate-800 bg-white hover:border-red-400 hover:bg-red-50/40 cursor-pointer flex items-center justify-center font-mono-code text-2xl sm:text-[28px] font-extrabold text-slate-900 shadow-2xs transition-colors';
+              } else {
+                tile.className =
+                  'rounded-2xl border-2 border-slate-200 bg-white flex items-center justify-center font-mono-code text-2xl sm:text-[28px] font-extrabold text-slate-900 shadow-2xs';
+              }
+            } else {
+              tile.textContent = '';
+              tile.className =
+                'rounded-2xl border-2 border-slate-200/75 bg-white/60 flex items-center justify-center font-mono-code text-2xl sm:text-[28px] font-extrabold text-slate-900';
+            }
+          }
+        }
+      }
+
+      function updateKeyboardColors() {
+        const rank = { correct: 3, present: 2, absent: 1 };
+        const map = {};
+
+        state.guesses.forEach(g => {
+          for (let i = 0; i < 5; i++) {
+            const ch = g.word[i];
+            const st = g.evals[i];
+            if (!map[ch] || rank[st] > rank[map[ch]]) {
+              map[ch] = st;
+            }
+          }
+        });
+        state.keyColors = map;
+
+        const buttons = el.keyboard.querySelectorAll('button[data-key]');
+        buttons.forEach(btn => {
+          const key = btn.dataset.key;
+          if (key === 'ENTER' || key === 'BACK') return;
+
+          const status = map[key];
+          if (status === 'correct') {
+            btn.className =
+              'flex-1 h-11 sm:h-12 rounded-xl border border-emerald-500 bg-emerald-500 text-white font-mono-code text-sm sm:text-base font-extrabold flex items-center justify-center shadow-2xs active:scale-95 transition';
+          } else if (status === 'present') {
+            btn.className =
+              'flex-1 h-11 sm:h-12 rounded-xl border border-amber-500 bg-amber-500 text-white font-mono-code text-sm sm:text-base font-extrabold flex items-center justify-center shadow-2xs active:scale-95 transition';
+          } else if (status === 'absent') {
+            btn.className =
+              'flex-1 h-11 sm:h-12 rounded-xl border border-slate-400 bg-slate-400 text-white font-mono-code text-sm sm:text-base font-extrabold flex items-center justify-center shadow-2xs active:scale-95 transition opacity-80';
+          } else {
+            btn.className =
+              'flex-1 h-11 sm:h-12 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-800 font-mono-code text-sm sm:text-base font-extrabold flex items-center justify-center shadow-2xs active:scale-95 transition';
+          }
+        });
+      }
+
+      function renderClueBanner() {
+        if (state.clueHidden) {
+          el.clueText.textContent = 'Petunjuk disembunyikan. Tekan "Tunjuk" untuk lihat.';
+          el.clueText.className = 'text-xs font-medium italic text-slate-400 leading-snug';
+          el.btnToggleClue.textContent = 'Tunjuk';
+        } else {
+          el.clueText.textContent = state.targetClue;
+          el.clueText.className = 'text-xs font-semibold text-slate-700 leading-snug';
+          el.btnToggleClue.textContent = 'Sembunyi';
+        }
+      }
+
+      // ==========================================
+      // 8. INPUT & GAMEPLAY LOGIC
+      // ==========================================
+      function handleDeleteLetter() {
+        if (state.status !== 'playing') return;
+        if (state.currentGuess.length > 0) {
+          state.currentGuess = state.currentGuess.slice(0, -1);
+          SoundFX.del();
+          renderBoard();
+        } else {
+          SoundFX.err();
+        }
+      }
+
+      function triggerRowShake() {
+        const rowEl = document.getElementById(`grid-row-${state.guesses.length}`);
+        if (!rowEl) return;
+        rowEl.classList.remove('anim-shake');
+        void rowEl.offsetWidth;
+        rowEl.classList.add('anim-shake');
+      }
+
+      async function autoSubmitPlayerScore() {
+        if (state.submitted || state.status !== 'won') return;
+        const { name, state: stateName, threads } = state.player;
+        if (!name || !stateName) return;
+
+        state.submitted = true;
+        saveDailyProgress();
+
+        const payload = {
+          game: 'kata5',
+          name,
+          state: stateName,
+          threads,
+          score: state.score,
+          attempts: state.guesses.length,
+          time: state.elapsedSec,
+          mode: state.mode
+        };
+
+        saveLocalScore(payload);
+
+        try {
+          const res = await fetch('/api/scores', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (res.ok && el.resultSubmitStatus) {
+            el.resultSubmitStatus.textContent = 'Rekod berjaya disimpan ke papan skor! 🏆';
+          } else if (el.resultSubmitStatus) {
+            el.resultSubmitStatus.textContent = 'Rekod disimpan pada peranti anda ✓';
+          }
+        } catch (err) {
+          if (el.resultSubmitStatus) {
+            el.resultSubmitStatus.textContent = 'Rekod disimpan pada peranti anda ✓';
+          }
+        }
+      }
+
+      function handleSubmitGuess(autoTriggered = false) {
+        if (!state.started || state.status !== 'playing') return;
+
+        if (state.currentGuess.length < 5) {
+          if (!autoTriggered) {
+            SoundFX.err();
+            triggerRowShake();
+            showToast('Sila lengkapkan 5 huruf dahulu!');
+          }
+          return;
+        }
+
+        const guess = state.currentGuess;
+        const evals = evaluateGuess(guess, state.targetWord);
+        const submittedRowIndex = state.guesses.length;
+
+        state.guesses.push({ word: guess, evals });
+        state.currentGuess = '';
+
+        renderBoard(submittedRowIndex);
+        updateKeyboardColors();
+
+        if (guess === state.targetWord) {
+          state.status = 'won';
+          state.score = calculateScore(state.guesses.length, state.elapsedSec);
+          stopTimer();
+          SoundFX.win();
+          saveDailyProgress();
+          autoSubmitPlayerScore();
+          setTimeout(() => openResultModal(), 520);
+        } else if (state.guesses.length >= 6) {
+          state.status = 'lost';
+          state.score = 0;
+          stopTimer();
+          SoundFX.err();
+          saveDailyProgress();
+          setTimeout(() => openResultModal(), 520);
+        } else {
+          SoundFX.tap();
+          saveDailyProgress();
+        }
+      }
+
+      function handleKeyAction(key) {
+        if (!state.started || state.status !== 'playing') return;
+
+        if (key === 'BACK' || key === 'BACKSPACE' || key === 'DELETE') {
+          handleDeleteLetter();
+          return;
+        }
+
+        if (key === 'ENTER') {
+          handleSubmitGuess(false);
+          return;
+        }
+
+        if (/^[A-Z]$/.test(key)) {
+          if (state.currentGuess.length < 5) {
+            const colIdx = state.currentGuess.length;
+            state.currentGuess += key;
+            renderBoard();
+            const tile = document.getElementById(`tile-${state.guesses.length}-${colIdx}`);
+            if (tile) {
+              tile.classList.remove('anim-pop');
+              void tile.offsetWidth;
+              tile.classList.add('anim-pop');
+            }
+
+            // Instant win check on 5th letter without needing to press HANTAR
+            if (state.currentGuess.length === 5 && state.currentGuess === state.targetWord) {
+              handleSubmitGuess(true);
+            } else {
+              SoundFX.tap();
+            }
+          } else {
+            SoundFX.err();
+            triggerRowShake();
+          }
+        }
+      }
+
+      // ==========================================
+      // 9. MODALS, THREADS SHARE & SCOREBOARD API
+      // ==========================================
+      function openResultModal() {
+        const isWin = state.status === 'won';
+
+        el.resultBadge.textContent = isWin ? 'TAHNIAH! 🎉' : 'CUBA LAGI 💪';
+        el.resultBadge.className = isWin
+          ? 'inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800 mb-1'
+          : 'inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-red-100 text-red-700 mb-1';
+
+        el.resultTitle.textContent = isWin
+          ? `Berjaya dalam ${state.guesses.length} cubaan!`
+          : 'Cubaan sudah tamat!';
+
+        el.resultSecretWord.textContent = state.targetWord;
+        el.resultSecretClue.textContent = state.targetClue;
+        el.resultAttempts.textContent = `${isWin ? state.guesses.length : 'X'}/6`;
+        el.resultTime.textContent = formatDuration(state.elapsedSec);
+        el.resultScore.textContent = isWin ? state.score : '0';
+
+        if (isWin) {
+          el.autoRecordBox.classList.remove('hidden');
+          const cleanThreads = state.player.threads ? ` • @${state.player.threads}` : '';
+          el.resultPlayerSummary.textContent = `${state.player.name} (${state.player.state}${cleanThreads})`;
+          el.resultSubmitStatus.textContent = state.submitted
+            ? 'Rekod telah dihantar secara automatik ✓'
+            : 'Menyimpan rekod automatik...';
+        } else {
+          el.autoRecordBox.classList.add('hidden');
+        }
+
+        el.resultModal.classList.remove('hidden');
+        el.resultModal.classList.add('flex');
+      }
+
+      function closeResultModal() {
+        el.resultModal.classList.add('hidden');
+        el.resultModal.classList.remove('flex');
+      }
+
+      function buildThreadsShareText() {
+        const label =
+          state.mode === 'daily' ? `Harian #${state.puzzleNum}` : 'Mod Latihan';
+        const scoreTag = state.status === 'won' ? `${state.guesses.length}/6` : 'X/6';
+        const timeTag = formatDuration(state.elapsedSec);
+
+        const rows = state.guesses
+          .map(g =>
+            g.evals
+              .map(st => {
+                if (st === 'correct') return '🟩';
+                if (st === 'present') return '🟨';
+                return '⬜';
+              })
+              .join('')
+          )
+          .join('\n');
+
+        return `KATA 5 (${label}) ${scoreTag} • ⏱️ ${timeTag}\n\n${rows}\n\nMain di mainkejab.my/kata5`;
+      }
+
+      function copyToClipboardFallback(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (e) {
+          ok = false;
+        }
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      function getLocalScores() {
+        try {
+          const raw = localStorage.getItem(STORAGE_SCORES_KEY);
+          const list = raw ? JSON.parse(raw) : [];
+          return Array.isArray(list) ? list : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveLocalScore(entry) {
+        try {
+          const list = getLocalScores();
+          list.push(entry);
+          list.sort((a, b) => (b.score || 0) - (a.score || 0));
+          localStorage.setItem(STORAGE_SCORES_KEY, JSON.stringify(list.slice(0, 30)));
+        } catch (e) {
+          // Ignore
+        }
+      }
+
+      async function fetchAndRenderScoreboard() {
+        el.boardList.innerHTML =
+          '<div class="text-center py-8 text-xs font-semibold text-slate-400">Memuatkan rekod...</div>';
+
+        let records = [];
+        try {
+          const res = await fetch('/api/scores?game=kata5', {
+            headers: { Accept: 'application/json' }
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data)) {
+              records = data;
+            } else if (data && Array.isArray(data.scores)) {
+              records = data.scores;
+            }
+          }
+        } catch (e) {
+          // Offline / local fallback
+        }
+
+        if (!records.length) {
+          records = getLocalScores();
+        }
+
+        if (!records.length) {
+          el.boardList.innerHTML =
+            '<div class="text-center py-8 px-4 bg-slate-50 rounded-2xl border border-slate-200/80 text-xs font-semibold text-slate-500">Belum ada rekod lagi. Jadilah yang pertama!</div>';
+          return;
+        }
+
+        records.sort((a, b) => (b.score || 0) - (a.score || 0));
+
+        el.boardList.innerHTML = records
+          .slice(0, 20)
+          .map((item, idx) => {
+            const rankMedal =
+              idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+            const cleanThreads = item.threads
+              ? String(item.threads).startsWith('@')
+                ? String(item.threads)
+                : `@${item.threads}`
+              : '';
+            const timeLabel =
+              typeof item.time === 'number'
+                ? formatDuration(item.time)
+                : item.time || '--:--';
+
+            return `
+              <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-7 text-center font-mono-code text-xs font-black text-slate-700 shrink-0">${rankMedal}</span>
+                  <div class="min-w-0">
+                    <p class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(item.name || 'Pemain')}</p>
+                    <p class="text-[10px] font-semibold text-slate-500 truncate">
+                      ${escapeHtml(item.state || 'Malaysia')}${cleanThreads ? ` • <span class="text-emerald-700">${escapeHtml(cleanThreads)}</span>` : ''}
+                    </p>
+                  </div>
+                </div>
+                <div class="text-right shrink-0">
+                  <p class="font-mono-code text-xs font-black text-emerald-600">${Number(item.score || 0)} pts</p>
+                  <p class="font-mono-code text-[10px] font-semibold text-slate-400">${escapeHtml(timeLabel)}</p>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      // ==========================================
+      // 10. INITIALIZE MODE
+      // ==========================================
+      function startMode(mode) {
+        state.mode = mode;
+        state.guesses = [];
+        state.currentGuess = '';
+        state.status = 'playing';
+        state.elapsedSec = 0;
+        state.score = 0;
+        state.submitted = false;
+
+        if (mode === 'daily') {
+          el.btnModeDaily.className =
+            'px-3 py-1 rounded-lg text-xs font-extrabold bg-slate-900 text-white shadow-xs transition';
+          el.btnModePractice.className =
+            'px-3 py-1 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition';
+          el.btnNewWord.classList.add('hidden');
+
+          const daily = getMalaysiaDailyWord();
+          state.dateKey = daily.dateKey;
+          state.puzzleNum = daily.puzzleNum;
+          state.targetWord = daily.word;
+          state.targetClue = daily.clue;
+          el.puzzleBadge.textContent = `#${daily.puzzleNum}`;
+
+          const saved = loadDailyProgress(daily.dateKey);
+          if (saved) {
+            state.guesses = Array.isArray(saved.guesses) ? saved.guesses : [];
+            state.status = saved.status || 'playing';
+            state.elapsedSec = Number(saved.elapsedSec || 0);
+            state.score = Number(saved.score || 0);
+            state.submitted = Boolean(saved.submitted);
+          }
+        } else {
+          el.btnModePractice.className =
+            'px-3 py-1 rounded-lg text-xs font-extrabold bg-slate-900 text-white shadow-xs transition';
+          el.btnModeDaily.className =
+            'px-3 py-1 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition';
+          el.btnNewWord.classList.remove('hidden');
+
+          // Pick a different random word from WORDS
+          let candidate = WORDS[Math.floor(Math.random() * WORDS.length)];
+          if (candidate.word === state.targetWord && WORDS.length > 1) {
+            const idx = WORDS.findIndex(w => w.word === state.targetWord);
+            candidate = WORDS[(idx + 1) % WORDS.length];
+          }
+          state.targetWord = candidate.word;
+          state.targetClue = candidate.clue;
+          el.puzzleBadge.textContent = 'LATIHAN';
+        }
+
+        renderClueBanner();
+        el.timerDisplay.textContent = formatDuration(state.elapsedSec);
+        renderBoard();
+        updateKeyboardColors();
+
+        if (!state.started) {
+          stopTimer();
+          return;
+        }
+
+        if (state.status === 'playing') {
+          startTimer();
+        } else {
+          stopTimer();
+          setTimeout(() => openResultModal(), 320);
+        }
+      }
+
+      // ==========================================
+      // 11. EVENT LISTENERS
+      // ==========================================
+      el.playerForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const name = el.entryName.value.trim();
+        const stateName = el.entryState.value.trim();
+        const threads = el.entryThreads.value.trim().replace(/^@+/, '');
+
+        if (!name) {
+          SoundFX.err();
+          el.playerForm.classList.remove('anim-shake');
+          void el.playerForm.offsetWidth;
+          el.playerForm.classList.add('anim-shake');
+          showToast('Sila masukkan Nama anda!');
+          el.entryName.focus();
+          return;
+        }
+        if (!stateName) {
+          SoundFX.err();
+          el.playerForm.classList.remove('anim-shake');
+          void el.playerForm.offsetWidth;
+          el.playerForm.classList.add('anim-shake');
+          showToast('Sila pilih Negeri anda!');
+          el.entryState.focus();
+          return;
+        }
+        if (!threads) {
+          SoundFX.err();
+          el.playerForm.classList.remove('anim-shake');
+          void el.playerForm.offsetWidth;
+          el.playerForm.classList.add('anim-shake');
+          showToast('Sila masukkan Username Threads!');
+          el.entryThreads.focus();
+          return;
+        }
+
+        savePlayer(name, stateName, threads);
+        SoundFX.tap();
+
+        const wasAlreadyStarted = state.started;
+        state.started = true;
+        el.playerModal.classList.add('hidden');
+        el.playerModal.classList.remove('flex');
+
+        if (!wasAlreadyStarted) {
+          startMode(state.mode);
+        } else if (state.status === 'playing') {
+          startTimer();
+        }
+      });
+
+      el.btnEditPlayer.addEventListener('click', () => {
+        stopTimer();
+        el.entryName.value = state.player.name || '';
+        el.entryState.value = state.player.state || '';
+        el.entryThreads.value = state.player.threads || '';
+        el.playerModal.classList.remove('hidden');
+        el.playerModal.classList.add('flex');
+      });
+
+      el.btnModeDaily.addEventListener('click', () => {
+        if (state.mode !== 'daily') startMode('daily');
+      });
+
+      el.btnModePractice.addEventListener('click', () => {
+        startMode('practice');
+      });
+
+      el.btnNewWord.addEventListener('click', () => {
+        SoundFX.tap();
+        startMode('practice');
+      });
+
+      el.btnToggleClue.addEventListener('click', () => {
+        state.clueHidden = !state.clueHidden;
+        renderClueBanner();
+      });
+
+      el.btnSound.addEventListener('click', () => {
+        SoundFX.enabled = !SoundFX.enabled;
+        el.soundIcon.textContent = SoundFX.enabled ? '🔊' : '🔇';
+        if (SoundFX.enabled) SoundFX.tap();
+      });
+
+      el.btnCloseResult.addEventListener('click', closeResultModal);
+
+      el.btnModalPractice.addEventListener('click', () => {
+        closeResultModal();
+        startMode('practice');
+      });
+
+      el.btnCopyThreads.addEventListener('click', () => {
+        const text = buildThreadsShareText();
+        const copied = copyToClipboardFallback(text);
+        if (copied) {
+          showToast('Keputusan disalin untuk Threads! 📋');
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard
+            .writeText(text)
+            .then(() => showToast('Keputusan disalin untuk Threads! 📋'))
+            .catch(() => showToast('Gagal menyalin teks.'));
+        } else {
+          showToast('Gagal menyalin teks.');
+        }
+      });
+
+      el.btnOpenBoard.addEventListener('click', () => {
+        el.boardModal.classList.remove('hidden');
+        el.boardModal.classList.add('flex');
+        fetchAndRenderScoreboard();
+      });
+
+      el.btnCloseBoard.addEventListener('click', () => {
+        el.boardModal.classList.add('hidden');
+        el.boardModal.classList.remove('flex');
+      });
+
+      el.btnRefreshBoard.addEventListener('click', () => {
+        SoundFX.tap();
+        fetchAndRenderScoreboard();
+      });
+
+      // Physical Keyboard Listener
+      document.addEventListener('keydown', e => {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        const activeTag = document.activeElement ? document.activeElement.tagName : '';
+        if (activeTag === 'INPUT' || activeTag === 'SELECT' || activeTag === 'TEXTAREA') {
+          return;
+        }
+        if (!el.playerModal.classList.contains('hidden')) {
+          return;
+        }
+        if (!el.resultModal.classList.contains('hidden') || !el.boardModal.classList.contains('hidden')) {
+          if (e.key === 'Escape') {
+            closeResultModal();
+            el.boardModal.classList.add('hidden');
+            el.boardModal.classList.remove('flex');
+          }
+          return;
+        }
+
+        const key = e.key.toUpperCase();
+        if (key === 'ENTER' || key === 'BACKSPACE' || key === 'DELETE' || /^[A-Z]$/.test(key)) {
+          e.preventDefault();
+          handleKeyAction(key);
+        }
+      });
+
+      // Boot Game (Paused until player completes registration modal)
+      buildGridDOM();
+      buildKeyboardDOM();
+      loadSavedPlayer();
+      startMode('daily');
+    })();
+  </script>
+</body>
+</html>
