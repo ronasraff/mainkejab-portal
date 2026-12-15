@@ -132,7 +132,7 @@
     <div id="clue-box" class="w-full rounded-2xl bg-white px-3.5 py-2 box-tactile flex items-center justify-between gap-2">
       <div class="min-w-0">
         <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 block">Petunjuk Perkataan</span>
-        <p id="clue-text" class="text-xs sm:text-sm font-bold text-ink truncate">Memuatkan petunjuk...</p>
+        <p id="clue-text" class="text-xs sm:text-sm font-bold text-ink truncate">Alas kaki bertali atau berzip</p>
       </div>
       <button id="btn-toggle-clue" type="button" class="px-2 py-1 rounded-lg bg-cream border border-ink/30 text-[10px] font-extrabold text-ink shrink-0">Sembunyi</button>
     </div>
@@ -152,11 +152,11 @@
       <div>
         <span class="px-2 py-0.5 rounded-full bg-emerald-100 border border-emerald-500 text-[10px] font-extrabold uppercase text-emerald-950">Profil Pemain</span>
         <h2 class="font-display text-xl font-extrabold text-ink mt-1">Masuk Sebelum Main</h2>
-        <p class="text-xs text-slateInk font-medium mt-0.5">Isi maklumat untuk rekod skor di carta KATA 5.</p>
+        <p class="text-xs text-slateInk font-medium mt-0.5">Isi nama, negeri dan username Threads untuk main &amp; rekod skor.</p>
       </div>
       <form id="form-player" class="space-y-3">
         <div>
-          <label class="block text-xs font-extrabold text-ink mb-1">Nama Panggilan *</label>
+          <label class="block text-xs font-extrabold text-ink mb-1">Nama *</label>
           <input id="input-name" type="text" required maxlength="24" placeholder="Contoh: Ron" class="w-full px-3 py-2 rounded-xl bg-white border-2 border-ink text-sm font-bold focus:outline-none" />
         </div>
         <div>
@@ -174,7 +174,7 @@
           <label class="block text-xs font-extrabold text-ink mb-1">Username Threads *</label>
           <input id="input-threads" type="text" required maxlength="30" placeholder="Contoh: @ronasraff" class="w-full px-3 py-2 rounded-xl bg-white border-2 border-ink text-sm font-bold focus:outline-none" />
         </div>
-        <button id="btn-start-game" type="submit" class="w-full py-3 rounded-2xl bg-mint text-white font-display font-extrabold text-sm btn-tactile">Mula Main KATA 5 &rarr;</button>
+        <button type="submit" class="w-full py-3 rounded-2xl bg-mint text-white font-display font-extrabold text-sm btn-tactile">Mula Main KATA 5 &rarr;</button>
       </form>
     </div>
   </div>
@@ -253,14 +253,13 @@
       { word: "TUALA", clue: "Kain penyerap air untuk mengeringkan badan" },
       { word: "SIKAT", clue: "Alat bergigi untuk merapikan rambut" },
       { word: "LIDAH", clue: "Otot di mulut untuk merasa dan bertutur" },
-      { word: "SENYUM", clue: "Riak wajah ceria tanpa suara" },
       { word: "MARAH", clue: "Perasaan geram atau tidak puas hati" },
       { word: "TAKUT", clue: "Perasaan cemas menghadapi bahaya" },
       { word: "MALAS", clue: "Enggan berusaha atau bertangguh kerja" },
       { word: "MUDAH", clue: "Senang dilakukan dan tidak rumit" },
       { word: "SUSAH", clue: "Sukar atau memerlukan usaha lebih" },
       { word: "CEPAT", clue: "Pantas dan tidak mengambil masa lama" }
-    ].filter(item => item.word.length === 5);
+    ];
 
     const ROWS = 6, COLS = 5;
     const KEY_ROWS = [
@@ -283,20 +282,24 @@
     let soundOn = true;
     let audioCtx = null;
 
-    function playTone(freq, duration = 0.08, type = 'sine') {
+    function playTone(freq, duration, type) {
       if (!soundOn) return;
       try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (!audioCtx) return;
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
-        osc.type = type;
+        osc.type = type || 'sine';
         osc.frequency.value = freq;
         gain.gain.value = 0.08;
         osc.connect(gain);
         gain.connect(audioCtx.destination);
         osc.start();
-        osc.stop(audioCtx.currentTime + duration);
-      } catch (_) {}
+        osc.stop(audioCtx.currentTime + (duration || 0.08));
+      } catch (e) {}
     }
 
     function getMyDateKey() {
@@ -307,34 +310,40 @@
     function getDailyItem() {
       const key = getMyDateKey();
       let hash = 0;
-      for (let i = 0; i < key.length; i++) hash = ((hash << 5) - hash) + key.charCodeAt(i);
-      return WORD_BANK[Math.abs(hash) % WORD_BANK.length];
+      for (let i = 0; i < key.length; i++) {
+        hash = ((hash << 5) - hash) + key.charCodeAt(i);
+      }
+      const idx = Math.abs(hash) % WORD_BANK.length;
+      return WORD_BANK[idx];
     }
 
-    function getRandomPracticeItem(excludeWord = '') {
-      const pool = WORD_BANK.filter(w => w.word !== excludeWord);
-      return pool[Math.floor(Math.random() * pool.length)] || WORD_BANK[0];
+    function getRandomPracticeItem(excludeWord) {
+      const pool = WORD_BANK.filter(function (w) { return w.word !== excludeWord; });
+      if (!pool.length) return WORD_BANK[0];
+      return pool[Math.floor(Math.random() * pool.length)];
     }
 
-    function showToast(msg, ms = 1600) {
+    function showToast(msg, ms) {
       const pill = document.getElementById('toast-pill');
       pill.textContent = msg;
       pill.classList.remove('hidden');
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => pill.classList.add('hidden'), ms);
+      showToast._t = setTimeout(function () {
+        pill.classList.add('hidden');
+      }, ms || 1600);
     }
 
     function formatTime(ms) {
-      const totalSec = Math.floor(ms / 1000);
+      const totalSec = Math.floor((ms || 0) / 1000);
       const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
       const s = String(totalSec % 60).padStart(2, '0');
-      return `${m}:${s}`;
+      return m + ':' + s;
     }
 
     function startTimer() {
       stopTimer();
       startTime = Date.now() - elapsedMs;
-      timerId = setInterval(() => {
+      timerId = setInterval(function () {
         elapsedMs = Date.now() - startTime;
         document.getElementById('timer-badge').textContent = formatTime(elapsedMs);
       }, 250);
@@ -346,7 +355,7 @@
     }
 
     function evaluateGuess(guess, answer) {
-      const res = Array(COLS).fill('absent');
+      const res = ['absent', 'absent', 'absent', 'absent', 'absent'];
       const remaining = {};
       for (let i = 0; i < COLS; i++) {
         if (guess[i] === answer[i]) {
@@ -370,19 +379,23 @@
       for (let r = 0; r < ROWS; r++) {
         const rowEl = document.createElement('div');
         rowEl.className = 'flex gap-1.5';
-        rowEl.id = `row-${r}`;
+        rowEl.id = 'row-' + r;
         for (let c = 0; c < COLS; c++) {
           const cell = grid[r][c];
           const tile = document.createElement('div');
           tile.className = 'tile';
           tile.textContent = cell.letter || '';
           if (cell.status) {
-            tile.classList.add(`tile-${cell.status}`);
+            tile.classList.add('tile-' + cell.status);
           } else if (cell.letter) {
             tile.classList.add('tile-filled');
             if (r === currentRow && !gameOver) {
               tile.title = 'Klik untuk batal huruf';
-              tile.addEventListener('click', () => cancelAtIndex(c));
+              (function (colIndex) {
+                tile.addEventListener('click', function () {
+                  cancelAtIndex(colIndex);
+                });
+              })(c);
             }
           } else {
             tile.classList.add('tile-empty');
@@ -398,20 +411,20 @@
       const rank = { absent: 1, present: 2, correct: 3 };
       for (let r = 0; r < currentRow; r++) {
         for (let c = 0; c < COLS; c++) {
-          const { letter, status } = grid[r][c];
-          if (!letter || !status) continue;
-          if (!keyState[letter] || rank[status] > rank[keyState[letter]]) {
-            keyState[letter] = status;
+          const item = grid[r][c];
+          if (!item.letter || !item.status) continue;
+          if (!keyState[item.letter] || rank[item.status] > rank[keyState[item.letter]]) {
+            keyState[item.letter] = item.status;
           }
         }
       }
 
       const kb = document.getElementById('keyboard');
       kb.innerHTML = '';
-      KEY_ROWS.forEach(rowKeys => {
+      KEY_ROWS.forEach(function (rowKeys) {
         const rowDiv = document.createElement('div');
         rowDiv.className = 'flex justify-center gap-1';
-        rowKeys.forEach(k => {
+        rowKeys.forEach(function (k) {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.textContent = k === 'PADAM' ? '⌫ PADAM' : k;
@@ -424,8 +437,10 @@
             btn.addEventListener('click', handleSubmit);
           } else {
             const st = keyState[k] || 'idle';
-            btn.className += ` flex-1 max-w-[38px] key-${st}`;
-            btn.addEventListener('click', () => handleLetter(k));
+            btn.className += ' flex-1 max-w-[38px] key-' + st;
+            btn.addEventListener('click', function () {
+              handleLetter(k);
+            });
           }
           rowDiv.appendChild(btn);
         });
@@ -433,17 +448,23 @@
       });
     }
 
-    function initRound(selectedMode, customItem = null) {
+    function initRound(selectedMode, customItem) {
       mode = selectedMode;
-      targetItem = customItem || (mode === 'daily' ? getDailyItem() : getRandomPracticeItem());
-      grid = Array.from({ length: ROWS }, () =>
-        Array.from({ length: COLS }, () => ({ letter: '', status: '' }))
-      );
+      targetItem = customItem || (mode === 'daily' ? getDailyItem() : getRandomPracticeItem(''));
+      grid = [];
+      for (let r = 0; r < ROWS; r++) {
+        const rowArr = [];
+        for (let c = 0; c < COLS; c++) {
+          rowArr.push({ letter: '', status: '' });
+        }
+        grid.push(rowArr);
+      }
       currentRow = 0;
       currentCol = 0;
       gameOver = false;
       won = false;
       elapsedMs = 0;
+      stopTimer();
       document.getElementById('timer-badge').textContent = '00:00';
       document.getElementById('clue-text').textContent = targetItem.clue;
       document.getElementById('clue-text').classList.remove('invisible');
@@ -477,7 +498,7 @@
       renderBoard();
 
       if (currentCol === COLS) {
-        const guess = grid[currentRow].map(c => c.letter).join('');
+        const guess = grid[currentRow].map(function (c) { return c.letter; }).join('');
         if (guess === targetItem.word) {
           finishWin(currentRow + 1);
         }
@@ -504,7 +525,7 @@
       renderBoard();
     }
 
-    async function finishWin(attempts) {
+    function finishWin(attempts) {
       gameOver = true;
       won = true;
       stopTimer();
@@ -519,30 +540,33 @@
       renderBoard();
       renderKeyboard();
       playTone(660, 0.12, 'triangle');
-      setTimeout(() => playTone(880, 0.16, 'triangle'), 110);
+      setTimeout(function () { playTone(880, 0.16, 'triangle'); }, 110);
 
       const score = Math.max(100, (7 - attempts) * 200 + Math.max(0, 300 - Math.floor(elapsedMs / 1000) * 3));
-      await openResultModal(true, attempts, score);
+      openResultModal(true, attempts, score);
     }
 
-    async function handleSubmit() {
+    function handleSubmit() {
       if (gameOver) return;
       if (currentCol < COLS) {
         showToast('Isi cukup 5 huruf dulu');
-        document.getElementById(`row-${currentRow}`).classList.add('row-shake');
-        setTimeout(() => document.getElementById(`row-${currentRow}`).classList.remove('row-shake'), 260);
+        const rowEl = document.getElementById('row-' + currentRow);
+        if (rowEl) {
+          rowEl.classList.add('row-shake');
+          setTimeout(function () { rowEl.classList.remove('row-shake'); }, 260);
+        }
         playTone(190, 0.12, 'sawtooth');
         return;
       }
 
-      const guess = grid[currentRow].map(c => c.letter).join('');
+      const guess = grid[currentRow].map(function (c) { return c.letter; }).join('');
       const evalRes = evaluateGuess(guess, targetItem.word);
       for (let c = 0; c < COLS; c++) {
         grid[currentRow][c].status = evalRes[c];
       }
 
       if (guess === targetItem.word) {
-        await finishWin(currentRow + 1);
+        finishWin(currentRow + 1);
         return;
       }
 
@@ -556,13 +580,13 @@
         won = false;
         stopTimer();
         playTone(210, 0.22, 'sawtooth');
-        await openResultModal(false, ROWS, 0);
+        openResultModal(false, ROWS, 0);
       } else {
         playTone(420, 0.07, 'sine');
       }
     }
 
-    async function openResultModal(isWin, attempts, score) {
+    function openResultModal(isWin, attempts, score) {
       const badge = document.getElementById('result-badge');
       const title = document.getElementById('result-title');
       const sub = document.getElementById('result-sub');
@@ -573,54 +597,54 @@
       if (isWin) {
         badge.textContent = 'Menang!';
         badge.className = 'inline-block px-3 py-1 rounded-full bg-mint text-white border border-ink text-xs font-extrabold uppercase';
-        title.textContent = `Tepat! ${targetItem.word}`;
-        sub.textContent = `Berjaya diteka dalam ${attempts}/${ROWS} cubaan.`;
+        title.textContent = 'Tepat! ' + targetItem.word;
+        sub.textContent = 'Berjaya diteka dalam ' + attempts + '/' + ROWS + ' cubaan.';
       } else {
         badge.textContent = 'Tamat Cubaan';
         badge.className = 'inline-block px-3 py-1 rounded-full bg-coral text-white border border-ink text-xs font-extrabold uppercase';
-        title.textContent = `Jawapan: ${targetItem.word}`;
+        title.textContent = 'Jawapan: ' + targetItem.word;
         sub.textContent = targetItem.clue;
       }
 
       nextBtn.textContent = mode === 'daily' ? 'Kata Baru (Latihan) →' : 'Kata Baru →';
 
-      stats.innerHTML = `
-        <div class="rounded-2xl bg-white p-2.5 box-tactile-sm">
-          <div class="text-[10px] font-bold text-slateInk">CUBAAN</div>
-          <div class="font-mono font-extrabold text-sm">${isWin ? attempts + '/6' : 'X/6'}</div>
-        </div>
-        <div class="rounded-2xl bg-white p-2.5 box-tactile-sm">
-          <div class="text-[10px] font-bold text-slateInk">MASA</div>
-          <div class="font-mono font-extrabold text-sm">${formatTime(elapsedMs)}</div>
-        </div>
-        <div class="rounded-2xl bg-white p-2.5 box-tactile-sm">
-          <div class="text-[10px] font-bold text-slateInk">MARKAH</div>
-          <div class="font-mono font-extrabold text-sm">${score}</div>
-        </div>
-      `;
+      stats.innerHTML =
+        '<div class="rounded-2xl bg-white p-2.5 box-tactile-sm">' +
+          '<div class="text-[10px] font-bold text-slateInk">CUBAAN</div>' +
+          '<div class="font-mono font-extrabold text-sm">' + (isWin ? attempts + '/6' : 'X/6') + '</div>' +
+        '</div>' +
+        '<div class="rounded-2xl bg-white p-2.5 box-tactile-sm">' +
+          '<div class="text-[10px] font-bold text-slateInk">MASA</div>' +
+          '<div class="font-mono font-extrabold text-sm">' + formatTime(elapsedMs) + '</div>' +
+        '</div>' +
+        '<div class="rounded-2xl bg-white p-2.5 box-tactile-sm">' +
+          '<div class="text-[10px] font-bold text-slateInk">MARKAH</div>' +
+          '<div class="font-mono font-extrabold text-sm">' + score + '</div>' +
+        '</div>';
 
       document.getElementById('modal-result').classList.remove('hidden');
 
       if (isWin && player) {
         statusEl.textContent = 'Menghantar skor ke carta...';
-        try {
-          const resp = await fetch('/api/kata5/scores', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              name: player.name,
-              state: player.state,
-              threads: player.threads,
-              score,
-              attempts,
-              timeMs: elapsedMs,
-              mode
-            })
+        fetch('/api/kata5/scores', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: player.name,
+            state: player.state,
+            threads: player.threads,
+            score: score,
+            attempts: attempts,
+            timeMs: elapsedMs,
+            mode: mode
+          })
+        })
+          .then(function (resp) {
+            statusEl.textContent = resp.ok ? 'Skor berjaya direkod ke carta!' : 'Skor disimpan secara lokal.';
+          })
+          .catch(function () {
+            statusEl.textContent = 'Skor disimpan secara lokal.';
           });
-          statusEl.textContent = resp.ok ? 'Skor berjaya direkod ke carta!' : 'Skor disimpan secara lokal.';
-        } catch (_) {
-          statusEl.textContent = 'Skor disimpan secara lokal.';
-        }
       } else {
         statusEl.textContent = '';
       }
@@ -631,62 +655,38 @@
       const rowsUsed = won ? currentRow : ROWS;
       const lines = [];
       for (let r = 0; r < rowsUsed; r++) {
-        lines.push(grid[r].map(c => emojiMap[c.status] || '⬜').join(''));
+        lines.push(grid[r].map(function (c) { return emojiMap[c.status] || '⬜'; }).join(''));
       }
-      const header = `KATA 5 (${mode === 'daily' ? 'Harian ' + getMyDateKey() : 'Latihan'}) ${won ? currentRow + '/6' : 'X/6'} • ${formatTime(elapsedMs)}`;
-      return `${header}\n\n${lines.join('\n')}\n\nmainkejab.my/kata5`;
+      const header = 'KATA 5 (' + (mode === 'daily' ? 'Harian ' + getMyDateKey() : 'Latihan') + ') ' + (won ? currentRow + '/6' : 'X/6') + ' • ' + formatTime(elapsedMs);
+      return header + '\n\n' + lines.join('\n') + '\n\nmainkejab.my/kata5';
     }
 
-    async function loadScores() {
+    function loadScores() {
       const listEl = document.getElementById('scores-list');
       listEl.innerHTML = '<p class="text-slateInk font-medium py-4 text-center">Memuatkan skor...</p>';
-      try {
-        const res = await fetch('/api/kata5/scores');
-        const data = await res.json();
-        const scores = Array.isArray(data) ? data : (data.scores || []);
-        if (!scores.length) {
-          listEl.innerHTML = '<p class="text-slateInk font-medium py-4 text-center">Belum ada skor direkodkan lagi.</p>';
-          return;
-        }
-        listEl.innerHTML = scores.slice(0, 15).map((item, idx) => `
-          <div class="rounded-2xl bg-white p-3 box-tactile-sm flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <div class="font-display font-extrabold text-ink truncate">#${idx + 1} ${item.name} <span class="text-[11px] font-semibold text-slateInk">(${item.state})</span></div>
-              <div class="text-[11px] text-slateInk font-semibold truncate">${item.threads ? '@' + item.threads.replace(/^@/, '') + ' • ' : ''}${item.attempts || '-'} cubaan • ${formatTime(item.timeMs || 0)}</div>
-            </div>
-            <div class="font-mono font-extrabold text-sm text-emerald-700 shrink-0">${item.score}</div>
-          </div>
-        `).join('');
-      } catch (_) {
-        listEl.innerHTML = '<p class="text-slateInk font-medium py-4 text-center">Tidak dapat memuatkan carta skor buat masa ini.</p>';
-      }
+      fetch('/api/kata5/scores', { cache: 'no-store' })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          const scores = Array.isArray(data) ? data : (data.scores || []);
+          if (!scores.length) {
+            listEl.innerHTML = '<p class="text-slateInk font-medium py-4 text-center">Belum ada skor direkodkan lagi.</p>';
+            return;
+          }
+          listEl.innerHTML = scores.slice(0, 15).map(function (item, idx) {
+            const th = item.threads ? '@' + String(item.threads).replace(/^@+/, '') + ' • ' : '';
+            return '<div class="rounded-2xl bg-white p-3 box-tactile-sm flex items-center justify-between gap-2">' +
+              '<div class="min-w-0">' +
+                '<div class="font-display font-extrabold text-ink truncate">#' + (idx + 1) + ' ' + (item.name || 'Pemain') + ' <span class="text-[11px] font-semibold text-slateInk">(' + (item.state || 'MY') + ')</span></div>' +
+                '<div class="text-[11px] text-slateInk font-semibold truncate">' + th + (item.attempts || '-') + ' cubaan • ' + formatTime(item.timeMs || 0) + '</div>' +
+              '</div>' +
+              '<div class="font-mono font-extrabold text-sm text-emerald-700 shrink-0">' + (item.score || 0) + '</div>' +
+            '</div>';
+          }).join('');
+        })
+        .catch(function () {
+          listEl.innerHTML = '<p class="text-slateInk font-medium py-4 text-center">Tidak dapat memuatkan carta skor buat masa ini.</p>';
+        });
     }
-
-    function savePlayerProfile(name, state, threads) {
-      player = {
-        name: String(name || '').trim(),
-        state: String(state || '').trim(),
-        threads: String(threads || '').trim().replace(/^@+/, '')
-      };
-      try {
-        localStorage.setItem('kata5_player', JSON.stringify(player));
-      } catch (_) {}
-      updatePlayerHeader();
-      document.getElementById('modal-player').classList.add('hidden');
-      startTimer();
-    }
-
-    document.getElementById('form-player').addEventListener('submit', e => {
-      e.preventDefault();
-      const name = document.getElementById('input-name').value;
-      const state = document.getElementById('input-state').value;
-      const threads = document.getElementById('input-threads').value;
-      if (!name.trim() || !state.trim() || !threads.trim()) {
-        showToast('Sila lengkapkan Nama, Negeri & Threads');
-        return;
-      }
-      savePlayerProfile(name, state, threads);
-    });
 
     function updatePlayerHeader() {
       const el = document.getElementById('player-summary');
@@ -694,61 +694,129 @@
         el.textContent = 'Belum daftar';
         return;
       }
-      el.textContent = `${player.name} • ${player.state || 'MY'}${player.threads ? ' • @' + player.threads : ''}`;
+      el.textContent = player.name + ' • ' + (player.state || 'MY') + (player.threads ? ' • @' + player.threads : '');
     }
 
-    document.getElementById('btn-edit-player').addEventListener('click', () => {
+    function openPlayerModal() {
       if (player) {
         document.getElementById('input-name').value = player.name || '';
         document.getElementById('input-state').value = player.state || '';
         document.getElementById('input-threads').value = player.threads || '';
       }
       document.getElementById('modal-player').classList.remove('hidden');
+    }
+
+    document.getElementById('form-player').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const name = document.getElementById('input-name').value.trim();
+      const state = document.getElementById('input-state').value.trim();
+      const threads = document.getElementById('input-threads').value.trim().replace(/^@+/, '');
+      if (!name || !state || !threads) return;
+      player = { name: name, state: state, threads: threads };
+      try {
+        localStorage.setItem('kata5_player', JSON.stringify(player));
+      } catch (err) {}
+      updatePlayerHeader();
+      document.getElementById('modal-player').classList.add('hidden');
+      startTimer();
     });
 
-    document.getElementById('btn-sound').addEventListener('click', e => {
+    document.getElementById('btn-edit-player').addEventListener('click', openPlayerModal);
+
+    document.getElementById('btn-sound').addEventListener('click', function (e) {
       soundOn = !soundOn;
-      e.currentTarget.textContent = `Bunyi: ${soundOn ? 'ON' : 'OFF'}`;
+      e.currentTarget.textContent = 'Bunyi: ' + (soundOn ? 'ON' : 'OFF');
     });
 
-    document.getElementById('btn-toggle-clue').addEventListener('click', e => {
+    document.getElementById('btn-toggle-clue').addEventListener('click', function (e) {
       const txt = document.getElementById('clue-text');
       const hidden = txt.classList.toggle('invisible');
       e.currentTarget.textContent = hidden ? 'Tunjuk' : 'Sembunyi';
     });
 
-    document.getElementById('tab-daily').addEventListener('click', () => {
+    document.getElementById('tab-daily').addEventListener('click', function () {
       if (mode !== 'daily') initRound('daily');
     });
 
-    document.getElementById('tab-practice').addEventListener('click', () => {
+    document.getElementById('tab-practice').addEventListener('click', function () {
       initRound('practice', getRandomPracticeItem(targetItem.word));
     });
 
-    document.getElementById('btn-next-word').addEventListener('click', () => {
+    document.getElementById('btn-next-word').addEventListener('click', function () {
       initRound('practice', getRandomPracticeItem(targetItem.word));
     });
 
-    document.getElementById('btn-copy-share').addEventListener('click', async () => {
+    document.getElementById('btn-copy-share').addEventListener('click', function () {
       const text = buildShareText();
-      try {
-        await navigator.clipboard.writeText(text);
-        showToast('Disalin ke papan klip! Tampal di Threads.');
-      } catch (_) {
-        showToast('Gagal menyalin secara automatik.');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(function () { showToast('Disalin ke papan klip! Tampal di Threads.'); })
+          .catch(function () { showToast('Gagal menyalin secara automatik.'); });
+      } else {
+        showToast('Salin teks secara manual.');
       }
     });
 
-    document.getElementById('btn-scores').addEventListener('click', () => {
+    document.getElementById('btn-scores').addEventListener('click', function () {
       document.getElementById('modal-scores').classList.remove('hidden');
       loadScores();
     });
 
-    document.getElementById('btn-open-scores').addEventListener('click', () => {
+    document.getElementById('btn-open-scores').addEventListener('click', function () {
       document.getElementById('modal-result').classList.add('hidden');
       document.getElementById('modal-scores').classList.remove('hidden');
       loadScores();
     });
 
-    document.getElementById('btn-close-scores').addEventListener('click', () => {
-      document.getElementById('modal-scores').classList.add('
+    document.getElementById('btn-close-scores').addEventListener('click', function () {
+      document.getElementById('modal-scores').classList.add('hidden');
+    });
+
+    document.getElementById('btn-close-result').addEventListener('click', function () {
+      document.getElementById('modal-result').classList.add('hidden');
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (!document.getElementById('modal-player').classList.contains('hidden')) return;
+      if (!document.getElementById('modal-scores').classList.contains('hidden')) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const key = e.key.toUpperCase();
+      if (/^[A-Z]$/.test(key)) handleLetter(key);
+      else if (e.key === 'Backspace' || e.key === 'Delete') { e.preventDefault(); handleBackspace(); }
+      else if (e.key === 'Enter') { e.preventDefault(); handleSubmit(); }
+    });
+
+    (function boot() {
+      try {
+        const saved = localStorage.getItem('kata5_player');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.name && parsed.state) {
+            player = parsed;
+          }
+        }
+        if (!player) {
+          const sjSaved = localStorage.getItem('sambungje_profile_v1');
+          if (sjSaved) {
+            const sj = JSON.parse(sjSaved);
+            if (sj && sj.name) {
+              player = {
+                name: sj.name,
+                state: sj.state || 'Selangor',
+                threads: String(sj.threads || '').replace(/^@+/, '')
+              };
+            }
+          }
+        }
+      } catch (err) {}
+
+      updatePlayerHeader();
+      initRound('daily');
+
+      if (!player || !player.name || !player.state) {
+        openPlayerModal();
+      }
+    })();
+  </script>
+</body>
+</html>
