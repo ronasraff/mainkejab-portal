@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>mainkejab.my — Portal Mini-Game Santai Malaysia</title>
   <link rel="icon" type="image/png" href="./logo.png" />
-<link rel="apple-touch-icon" href="./logo.png" />
+  <link rel="apple-touch-icon" href="./logo.png" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -28,6 +28,7 @@
             coral: '#FF5A36',
             coralDark: '#E04322',
             mint: '#10B981',
+            mintDark: '#059669',
             electric: '#2563EB',
             slateInk: '#52525B',
           },
@@ -101,7 +102,7 @@
               mainkejab<span class="text-coral">.my</span>
             </h1>
             <span class="px-2 py-0.5 rounded-full bg-mint/20 border border-mint text-[10px] font-extrabold uppercase tracking-wider text-emerald-900">
-              2 Game Live
+              3 Game Live
             </span>
           </div>
           <p class="text-xs sm:text-sm text-slateInk font-medium mt-1">
@@ -150,6 +151,7 @@
 
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
+      <!-- GAME 1: TAP KILAT -->
       <article class="rounded-3xl bg-white p-5 flex flex-col justify-between gap-5 card-tactile">
         <div class="space-y-3.5">
           <div class="flex items-start justify-between gap-3">
@@ -187,6 +189,7 @@
         </a>
       </article>
 
+      <!-- GAME 2: SAMBUNG JE -->
       <article class="rounded-3xl bg-white p-5 flex flex-col justify-between gap-5 card-tactile relative">
         <div class="space-y-3.5">
           <div class="flex items-start justify-between gap-3">
@@ -196,9 +199,6 @@
               </svg>
             </div>
             <div class="flex items-center gap-1.5">
-              <span class="px-2 py-1 rounded-full bg-coral text-white border border-ink text-[10px] font-extrabold uppercase tracking-wider">
-                BARU
-              </span>
               <span class="px-2.5 py-1 rounded-full bg-cream border border-ink/20 text-[10px] font-extrabold uppercase tracking-wider text-ink">
                 Teka-Teki
               </span>
@@ -216,7 +216,7 @@
 
           <div class="flex items-center justify-between gap-2 text-[11px] font-bold text-slateInk pt-1">
             <div class="flex items-center gap-1.5">
-              <span class="px-2 py-0.5 rounded-lg bg-paper border border-ink/15 text-ink">🧩 6 Tahap</span>
+              <span class="px-2 py-0.5 rounded-lg bg-paper border border-ink/15 text-ink">🧩 10 Tahap</span>
               <span class="px-2 py-0.5 rounded-lg bg-paper border border-ink/15 text-ink">⏱️ 45s–120s</span>
             </div>
             <span id="sj-personal-badge" class="hidden font-mono text-[11px] font-extrabold text-coral"></span>
@@ -226,6 +226,48 @@
         <a href="./sambung-je.html"
           class="w-full py-3.5 px-4 rounded-2xl bg-coral hover:bg-coralDark text-white font-display font-extrabold text-sm tracking-tight btn-tactile flex items-center justify-center gap-2">
           <span>Main SAMBUNG JE</span>
+          <span>&rarr;</span>
+        </a>
+      </article>
+
+      <!-- GAME 3: KATA 5 -->
+      <article class="sm:col-span-2 rounded-3xl bg-white p-5 flex flex-col justify-between gap-5 card-tactile relative">
+        <div class="space-y-3.5">
+          <div class="flex items-start justify-between gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-mint border-2 border-ink shadow-tactile-sm flex items-center justify-center shrink-0">
+              <span class="font-mono text-lg font-extrabold text-white tracking-tighter">K5</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="px-2 py-1 rounded-full bg-mint text-white border border-ink text-[10px] font-extrabold uppercase tracking-wider">
+                BARU
+              </span>
+              <span class="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-400 text-[10px] font-extrabold uppercase tracking-wider text-emerald-950">
+                Teka Kata BM
+              </span>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="font-display text-2xl font-extrabold text-ink tracking-tight">
+              KATA 5
+            </h3>
+            <p class="text-xs sm:text-sm text-slateInk font-medium mt-1.5 leading-relaxed">
+              Teka perkataan 5 huruf Bahasa Melayu dalam 6 cubaan berpandukan petunjuk. Terus hijau bila tepat dan kongsikan keputusan ke Threads!
+            </p>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 text-[11px] font-bold text-slateInk pt-1">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-lg bg-paper border border-ink/15 text-ink">🔤 5 Huruf</span>
+              <span class="px-2 py-0.5 rounded-lg bg-paper border border-ink/15 text-ink">💡 Ada Petunjuk</span>
+              <span class="px-2 py-0.5 rounded-lg bg-paper border border-ink/15 text-ink">📅 Harian &amp; Latihan</span>
+            </div>
+          </div>
+        </div>
+
+        <a href="./kata5/"
+          class="w-full py-3.5 px-4 rounded-2xl bg-mint hover:bg-mintDark text-white font-display font-extrabold text-sm tracking-tight btn-tactile flex items-center justify-center gap-2">
+          <span>Main KATA 5</span>
           <span>&rarr;</span>
         </a>
       </article>
@@ -262,24 +304,27 @@
   <script>
     window.addEventListener('DOMContentLoaded', () => {
       try {
-        const profileRaw = localStorage.getItem('sambungje_profile_v1');
-        if (profileRaw) {
-          const profile = JSON.parse(profileRaw);
-          if (profile && profile.name) {
-            const bar = document.getElementById('portal-welcome-bar');
-            const text = document.getElementById('portal-welcome-text');
-            text.textContent = `Selamat kembali, ${profile.name} (${profile.state || 'Malaysia'})!`;
-            bar.classList.remove('hidden');
+        const sjRaw = localStorage.getItem('sambungje_profile_v1');
+        const k5Raw = localStorage.getItem('kata5_player');
+        const profile = sjRaw ? JSON.parse(sjRaw) : (k5Raw ? JSON.parse(k5Raw) : null);
 
+        if (profile && profile.name) {
+          const bar = document.getElementById('portal-welcome-bar');
+          const text = document.getElementById('portal-welcome-text');
+          text.textContent = `Selamat kembali, ${profile.name} (${profile.state || 'Malaysia'})!`;
+          bar.classList.remove('hidden');
+
+          if (sjRaw) {
+            const sjProfile = JSON.parse(sjRaw);
             const sbRaw = localStorage.getItem('sambungje_isolated_scoreboard_v1');
-            if (sbRaw && profile.playerId) {
+            if (sbRaw && sjProfile.playerId) {
               const entries = JSON.parse(sbRaw);
-              const me = Array.isArray(entries) ? entries.find(e => e.id === profile.playerId) : null;
+              const me = Array.isArray(entries) ? entries.find(e => e.id === sjProfile.playerId) : null;
               if (me && me.stageScores) {
                 const clearedCount = Object.keys(me.stageScores).length;
                 if (clearedCount > 0) {
                   const badge = document.getElementById('sj-personal-badge');
-                  badge.textContent = `${clearedCount}/6 Tahap ✓`;
+                  badge.textContent = `${clearedCount}/10 Tahap ✓`;
                   badge.classList.remove('hidden');
                 }
               }
