@@ -132,7 +132,7 @@
     <div id="clue-box" class="w-full rounded-2xl bg-white px-3.5 py-2 box-tactile flex items-center justify-between gap-2">
       <div class="min-w-0">
         <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 block">Petunjuk Perkataan</span>
-        <p id="clue-text" class="text-xs sm:text-sm font-bold text-ink truncate">Sila daftar profil untuk mula bermain.</p>
+        <p id="clue-text" class="text-xs sm:text-sm font-bold text-ink truncate">Memuatkan petunjuk...</p>
       </div>
       <button id="btn-toggle-clue" type="button" class="px-2 py-1 rounded-lg bg-cream border border-ink/30 text-[10px] font-extrabold text-ink shrink-0">Sembunyi</button>
     </div>
@@ -147,7 +147,7 @@
   </main>
 
   <!-- MODAL PENDAFTARAN PEMAIN -->
-  <div id="modal-player" class="fixed inset-0 z-50 bg-ink/60 backdrop-blur-[1px] flex items-center justify-center p-4">
+  <div id="modal-player" class="hidden fixed inset-0 z-50 bg-ink/60 backdrop-blur-[1px] flex items-center justify-center p-4">
     <div class="w-full max-w-sm rounded-3xl bg-paper p-5 box-tactile space-y-4">
       <div>
         <span class="px-2 py-0.5 rounded-full bg-emerald-100 border border-emerald-500 text-[10px] font-extrabold uppercase text-emerald-950">Profil Pemain</span>
@@ -174,7 +174,7 @@
           <label class="block text-xs font-extrabold text-ink mb-1">Username Threads *</label>
           <input id="input-threads" type="text" required maxlength="30" placeholder="Contoh: @ronasraff" class="w-full px-3 py-2 rounded-xl bg-white border-2 border-ink text-sm font-bold focus:outline-none" />
         </div>
-        <button type="submit" class="w-full py-3 rounded-2xl bg-mint text-white font-display font-extrabold text-sm btn-tactile">Mula Main KATA 5 &rarr;</button>
+        <button id="btn-start-game" type="submit" class="w-full py-3 rounded-2xl bg-mint text-white font-display font-extrabold text-sm btn-tactile">Mula Main KATA 5 &rarr;</button>
       </form>
     </div>
   </div>
@@ -190,4 +190,565 @@
       <div class="flex flex-col gap-2 pt-1">
         <button id="btn-next-word" type="button" class="w-full py-3 rounded-2xl bg-mint text-white font-display font-extrabold text-sm btn-tactile">Kata Baru &rarr;</button>
         <button id="btn-copy-share" type="button" class="w-full py-2.5 rounded-2xl bg-amber-300 text-ink font-display font-extrabold text-sm btn-tactile">Salin Keputusan (Threads)</button>
-        <button id="btn-open-scores" type="button" class="w-full py-2.5 rounded-2xl bg-white text-ink font-display font-
+        <button id="btn-open-scores" type="button" class="w-full py-2.5 rounded-2xl bg-white text-ink font-display font-extrabold text-sm btn-tactile">Lihat Carta Skor</button>
+        <button id="btn-close-result" type="button" class="text-xs font-bold text-slateInk underline pt-1">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CARTA SKOR -->
+  <div id="modal-scores" class="hidden fixed inset-0 z-50 bg-ink/60 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl bg-paper p-5 box-tactile space-y-3 max-h-[82dvh] flex flex-col">
+      <div class="flex items-center justify-between">
+        <h2 class="font-display text-lg font-extrabold text-ink">Carta Skor KATA 5</h2>
+        <button id="btn-close-scores" type="button" class="px-2.5 py-1 rounded-xl bg-white font-display font-extrabold text-xs btn-tactile">Tutup</button>
+      </div>
+      <div id="scores-list" class="overflow-y-auto space-y-2 pr-1 text-xs">
+        <p class="text-slateInk font-medium py-4 text-center">Memuatkan skor...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const WORD_BANK = [
+      { word: "KASUT", clue: "Alas kaki bertali atau berzip" },
+      { word: "PINTU", clue: "Daun penutup laluan keluar masuk rumah" },
+      { word: "BUNGA", clue: "Bahagian tumbuhan yang berwarna dan berbau" },
+      { word: "HUJAN", clue: "Titik air turun dari awan ke bumi" },
+      { word: "BULAN", clue: "Satelit semula jadi yang mengelilingi bumi" },
+      { word: "LAMPU", clue: "Alat pemberi cahaya dalam gelap" },
+      { word: "PAPAN", clue: "Kepingan kayu rata atau permukaan menulis" },
+      { word: "TULIS", clue: "Melakar huruf atau perkataan di atas kertas" },
+      { word: "JALAN", clue: "Laluan berturap atau pergerakan kaki" },
+      { word: "TIDUR", clue: "Keadaan rehat mata dan badan pada waktu malam" },
+      { word: "MAKAN", clue: "Menyuap makanan untuk mengalas perut" },
+      { word: "MINUM", clue: "Meneguk air, kopi atau teh" },
+      { word: "LAPAR", clue: "Rasa ingin makan apabila perut kosong" },
+      { word: "MANIS", clue: "Rasa seperti gula, madu atau kek" },
+      { word: "MASAM", clue: "Rasa seperti limau kasturi atau asam jawa" },
+      { word: "PEDAS", clue: "Rasa menyengat akibat cili atau lada" },
+      { word: "PAHIT", clue: "Rasa seperti kopi tanpa gula atau peria" },
+      { word: "MASIN", clue: "Rasa seperti garam atau ikan kering" },
+      { word: "ANGIN", clue: "Udara yang bergerak di atmosfera" },
+      { word: "TANAH", clue: "Permukaan bumi tempat tumbuhan hidup" },
+      { word: "PASIR", clue: "Butiran halus banyak di pantai atau padang" },
+      { word: "SAYUR", clue: "Bahan makanan daripada tumbuhan hijau" },
+      { word: "LEMBU", clue: "Haiwan ternakan berkaki empat penghasil susu" },
+      { word: "SEMUT", clue: "Serangga kecil rajin yang berjalan berbaris" },
+      { word: "LEBAH", clue: "Serangga penghasil madu kuning keemasan" },
+      { word: "GAJAH", clue: "Haiwan darat terbesar berbelalai panjang" },
+      { word: "RUMAH", clue: "Tempat tinggal keluarga berteduh" },
+      { word: "BILIK", clue: "Ruang di dalam rumah seperti bilik tidur" },
+      { word: "DAPUR", clue: "Ruang tempat memasak dan menyediakan makanan" },
+      { word: "KATIL", clue: "Tempat berbaring dan tidur di bilik" },
+      { word: "KUNCI", clue: "Alat logam untuk membuka atau mengunci pintu" },
+      { word: "KEDAI", clue: "Tempat menjual barang keperluan harian" },
+      { word: "PASAR", clue: "Tempat berjual beli sayur, ikan dan barang" },
+      { word: "PEKAN", clue: "Bandar kecil tempat tumpuan penduduk" },
+      { word: "KAPAL", clue: "Kenderaan besar belayar di lautan" },
+      { word: "TIKET", clue: "Kertas atau pas masuk ke acara atau tren" },
+      { word: "SURAT", clue: "Kiriman mesej bertulis dalam sampul" },
+      { word: "TOPI", clue: "Penutup kepala untuk melindungi panas matahari" },
+      { word: "SABUN", clue: "Bahan pencuci berbuih untuk mandi atau tangan" },
+      { word: "TUALA", clue: "Kain penyerap air untuk mengeringkan badan" },
+      { word: "SIKAT", clue: "Alat bergigi untuk merapikan rambut" },
+      { word: "LIDAH", clue: "Otot di mulut untuk merasa dan bertutur" },
+      { word: "SENYUM", clue: "Riak wajah ceria tanpa suara" },
+      { word: "MARAH", clue: "Perasaan geram atau tidak puas hati" },
+      { word: "TAKUT", clue: "Perasaan cemas menghadapi bahaya" },
+      { word: "MALAS", clue: "Enggan berusaha atau bertangguh kerja" },
+      { word: "MUDAH", clue: "Senang dilakukan dan tidak rumit" },
+      { word: "SUSAH", clue: "Sukar atau memerlukan usaha lebih" },
+      { word: "CEPAT", clue: "Pantas dan tidak mengambil masa lama" }
+    ].filter(item => item.word.length === 5);
+
+    const ROWS = 6, COLS = 5;
+    const KEY_ROWS = [
+      ['Q','W','E','R','T','Y','U','I','O','P'],
+      ['A','S','D','F','G','H','J','K','L'],
+      ['PADAM','Z','X','C','V','B','N','M','HANTAR']
+    ];
+
+    let player = null;
+    let mode = 'daily';
+    let targetItem = WORD_BANK[0];
+    let grid = [];
+    let currentRow = 0;
+    let currentCol = 0;
+    let gameOver = false;
+    let won = false;
+    let elapsedMs = 0;
+    let startTime = null;
+    let timerId = null;
+    let soundOn = true;
+    let audioCtx = null;
+
+    function playTone(freq, duration = 0.08, type = 'sine') {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (_) {}
+    }
+
+    function getMyDateKey() {
+      const now = new Date(Date.now() + 8 * 3600 * 1000);
+      return now.toISOString().slice(0, 10);
+    }
+
+    function getDailyItem() {
+      const key = getMyDateKey();
+      let hash = 0;
+      for (let i = 0; i < key.length; i++) hash = ((hash << 5) - hash) + key.charCodeAt(i);
+      return WORD_BANK[Math.abs(hash) % WORD_BANK.length];
+    }
+
+    function getRandomPracticeItem(excludeWord = '') {
+      const pool = WORD_BANK.filter(w => w.word !== excludeWord);
+      return pool[Math.floor(Math.random() * pool.length)] || WORD_BANK[0];
+    }
+
+    function showToast(msg, ms = 1600) {
+      const pill = document.getElementById('toast-pill');
+      pill.textContent = msg;
+      pill.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => pill.classList.add('hidden'), ms);
+    }
+
+    function formatTime(ms) {
+      const totalSec = Math.floor(ms / 1000);
+      const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
+      const s = String(totalSec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function startTimer() {
+      stopTimer();
+      startTime = Date.now() - elapsedMs;
+      timerId = setInterval(() => {
+        elapsedMs = Date.now() - startTime;
+        document.getElementById('timer-badge').textContent = formatTime(elapsedMs);
+      }, 250);
+    }
+
+    function stopTimer() {
+      if (timerId) clearInterval(timerId);
+      timerId = null;
+    }
+
+    function evaluateGuess(guess, answer) {
+      const res = Array(COLS).fill('absent');
+      const remaining = {};
+      for (let i = 0; i < COLS; i++) {
+        if (guess[i] === answer[i]) {
+          res[i] = 'correct';
+        } else {
+          remaining[answer[i]] = (remaining[answer[i]] || 0) + 1;
+        }
+      }
+      for (let i = 0; i < COLS; i++) {
+        if (res[i] !== 'correct' && remaining[guess[i]] > 0) {
+          res[i] = 'present';
+          remaining[guess[i]]--;
+        }
+      }
+      return res;
+    }
+
+    function renderBoard() {
+      const board = document.getElementById('board');
+      board.innerHTML = '';
+      for (let r = 0; r < ROWS; r++) {
+        const rowEl = document.createElement('div');
+        rowEl.className = 'flex gap-1.5';
+        rowEl.id = `row-${r}`;
+        for (let c = 0; c < COLS; c++) {
+          const cell = grid[r][c];
+          const tile = document.createElement('div');
+          tile.className = 'tile';
+          tile.textContent = cell.letter || '';
+          if (cell.status) {
+            tile.classList.add(`tile-${cell.status}`);
+          } else if (cell.letter) {
+            tile.classList.add('tile-filled');
+            if (r === currentRow && !gameOver) {
+              tile.title = 'Klik untuk batal huruf';
+              tile.addEventListener('click', () => cancelAtIndex(c));
+            }
+          } else {
+            tile.classList.add('tile-empty');
+          }
+          rowEl.appendChild(tile);
+        }
+        board.appendChild(rowEl);
+      }
+    }
+
+    function renderKeyboard() {
+      const keyState = {};
+      const rank = { absent: 1, present: 2, correct: 3 };
+      for (let r = 0; r < currentRow; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const { letter, status } = grid[r][c];
+          if (!letter || !status) continue;
+          if (!keyState[letter] || rank[status] > rank[keyState[letter]]) {
+            keyState[letter] = status;
+          }
+        }
+      }
+
+      const kb = document.getElementById('keyboard');
+      kb.innerHTML = '';
+      KEY_ROWS.forEach(rowKeys => {
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'flex justify-center gap-1';
+        rowKeys.forEach(k => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = k === 'PADAM' ? '⌫ PADAM' : k;
+          btn.className = 'key-btn';
+          if (k === 'PADAM') {
+            btn.className += ' px-2.5 bg-rose-100 text-rose-900 text-xs';
+            btn.addEventListener('click', handleBackspace);
+          } else if (k === 'HANTAR') {
+            btn.className += ' px-2.5 bg-emerald-300 text-ink text-xs';
+            btn.addEventListener('click', handleSubmit);
+          } else {
+            const st = keyState[k] || 'idle';
+            btn.className += ` flex-1 max-w-[38px] key-${st}`;
+            btn.addEventListener('click', () => handleLetter(k));
+          }
+          rowDiv.appendChild(btn);
+        });
+        kb.appendChild(rowDiv);
+      });
+    }
+
+    function initRound(selectedMode, customItem = null) {
+      mode = selectedMode;
+      targetItem = customItem || (mode === 'daily' ? getDailyItem() : getRandomPracticeItem());
+      grid = Array.from({ length: ROWS }, () =>
+        Array.from({ length: COLS }, () => ({ letter: '', status: '' }))
+      );
+      currentRow = 0;
+      currentCol = 0;
+      gameOver = false;
+      won = false;
+      elapsedMs = 0;
+      document.getElementById('timer-badge').textContent = '00:00';
+      document.getElementById('clue-text').textContent = targetItem.clue;
+      document.getElementById('clue-text').classList.remove('invisible');
+      document.getElementById('btn-toggle-clue').textContent = 'Sembunyi';
+      document.getElementById('modal-result').classList.add('hidden');
+
+      const tabDaily = document.getElementById('tab-daily');
+      const tabPractice = document.getElementById('tab-practice');
+      if (mode === 'daily') {
+        tabDaily.className = 'px-3 py-1 rounded-lg font-display font-extrabold text-xs bg-ink text-white';
+        tabPractice.className = 'px-3 py-1 rounded-lg font-display font-extrabold text-xs text-ink';
+      } else {
+        tabPractice.className = 'px-3 py-1 rounded-lg font-display font-extrabold text-xs bg-ink text-white';
+        tabDaily.className = 'px-3 py-1 rounded-lg font-display font-extrabold text-xs text-ink';
+      }
+
+      renderBoard();
+      renderKeyboard();
+      if (player) startTimer();
+    }
+
+    function handleLetter(letter) {
+      if (!player) {
+        document.getElementById('modal-player').classList.remove('hidden');
+        return;
+      }
+      if (gameOver || currentCol >= COLS) return;
+      grid[currentRow][currentCol].letter = letter;
+      currentCol++;
+      playTone(520, 0.05, 'triangle');
+      renderBoard();
+
+      if (currentCol === COLS) {
+        const guess = grid[currentRow].map(c => c.letter).join('');
+        if (guess === targetItem.word) {
+          finishWin(currentRow + 1);
+        }
+      }
+    }
+
+    function handleBackspace() {
+      if (gameOver || currentCol <= 0) return;
+      currentCol--;
+      grid[currentRow][currentCol].letter = '';
+      grid[currentRow][currentCol].status = '';
+      playTone(320, 0.05, 'sine');
+      renderBoard();
+    }
+
+    function cancelAtIndex(idx) {
+      if (gameOver || idx < 0 || idx >= currentCol) return;
+      for (let i = idx; i < COLS; i++) {
+        grid[currentRow][i].letter = '';
+        grid[currentRow][i].status = '';
+      }
+      currentCol = idx;
+      playTone(300, 0.05, 'sine');
+      renderBoard();
+    }
+
+    async function finishWin(attempts) {
+      gameOver = true;
+      won = true;
+      stopTimer();
+      elapsedMs = startTime ? Date.now() - startTime : elapsedMs;
+      document.getElementById('timer-badge').textContent = formatTime(elapsedMs);
+
+      for (let c = 0; c < COLS; c++) {
+        grid[currentRow][c].status = 'correct';
+      }
+      currentRow++;
+      currentCol = 0;
+      renderBoard();
+      renderKeyboard();
+      playTone(660, 0.12, 'triangle');
+      setTimeout(() => playTone(880, 0.16, 'triangle'), 110);
+
+      const score = Math.max(100, (7 - attempts) * 200 + Math.max(0, 300 - Math.floor(elapsedMs / 1000) * 3));
+      await openResultModal(true, attempts, score);
+    }
+
+    async function handleSubmit() {
+      if (gameOver) return;
+      if (currentCol < COLS) {
+        showToast('Isi cukup 5 huruf dulu');
+        document.getElementById(`row-${currentRow}`).classList.add('row-shake');
+        setTimeout(() => document.getElementById(`row-${currentRow}`).classList.remove('row-shake'), 260);
+        playTone(190, 0.12, 'sawtooth');
+        return;
+      }
+
+      const guess = grid[currentRow].map(c => c.letter).join('');
+      const evalRes = evaluateGuess(guess, targetItem.word);
+      for (let c = 0; c < COLS; c++) {
+        grid[currentRow][c].status = evalRes[c];
+      }
+
+      if (guess === targetItem.word) {
+        await finishWin(currentRow + 1);
+        return;
+      }
+
+      currentRow++;
+      currentCol = 0;
+      renderBoard();
+      renderKeyboard();
+
+      if (currentRow >= ROWS) {
+        gameOver = true;
+        won = false;
+        stopTimer();
+        playTone(210, 0.22, 'sawtooth');
+        await openResultModal(false, ROWS, 0);
+      } else {
+        playTone(420, 0.07, 'sine');
+      }
+    }
+
+    async function openResultModal(isWin, attempts, score) {
+      const badge = document.getElementById('result-badge');
+      const title = document.getElementById('result-title');
+      const sub = document.getElementById('result-sub');
+      const stats = document.getElementById('result-stats');
+      const statusEl = document.getElementById('submit-status');
+      const nextBtn = document.getElementById('btn-next-word');
+
+      if (isWin) {
+        badge.textContent = 'Menang!';
+        badge.className = 'inline-block px-3 py-1 rounded-full bg-mint text-white border border-ink text-xs font-extrabold uppercase';
+        title.textContent = `Tepat! ${targetItem.word}`;
+        sub.textContent = `Berjaya diteka dalam ${attempts}/${ROWS} cubaan.`;
+      } else {
+        badge.textContent = 'Tamat Cubaan';
+        badge.className = 'inline-block px-3 py-1 rounded-full bg-coral text-white border border-ink text-xs font-extrabold uppercase';
+        title.textContent = `Jawapan: ${targetItem.word}`;
+        sub.textContent = targetItem.clue;
+      }
+
+      nextBtn.textContent = mode === 'daily' ? 'Kata Baru (Latihan) →' : 'Kata Baru →';
+
+      stats.innerHTML = `
+        <div class="rounded-2xl bg-white p-2.5 box-tactile-sm">
+          <div class="text-[10px] font-bold text-slateInk">CUBAAN</div>
+          <div class="font-mono font-extrabold text-sm">${isWin ? attempts + '/6' : 'X/6'}</div>
+        </div>
+        <div class="rounded-2xl bg-white p-2.5 box-tactile-sm">
+          <div class="text-[10px] font-bold text-slateInk">MASA</div>
+          <div class="font-mono font-extrabold text-sm">${formatTime(elapsedMs)}</div>
+        </div>
+        <div class="rounded-2xl bg-white p-2.5 box-tactile-sm">
+          <div class="text-[10px] font-bold text-slateInk">MARKAH</div>
+          <div class="font-mono font-extrabold text-sm">${score}</div>
+        </div>
+      `;
+
+      document.getElementById('modal-result').classList.remove('hidden');
+
+      if (isWin && player) {
+        statusEl.textContent = 'Menghantar skor ke carta...';
+        try {
+          const resp = await fetch('/api/kata5/scores', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name: player.name,
+              state: player.state,
+              threads: player.threads,
+              score,
+              attempts,
+              timeMs: elapsedMs,
+              mode
+            })
+          });
+          statusEl.textContent = resp.ok ? 'Skor berjaya direkod ke carta!' : 'Skor disimpan secara lokal.';
+        } catch (_) {
+          statusEl.textContent = 'Skor disimpan secara lokal.';
+        }
+      } else {
+        statusEl.textContent = '';
+      }
+    }
+
+    function buildShareText() {
+      const emojiMap = { correct: '🟩', present: '🟨', absent: '⬜' };
+      const rowsUsed = won ? currentRow : ROWS;
+      const lines = [];
+      for (let r = 0; r < rowsUsed; r++) {
+        lines.push(grid[r].map(c => emojiMap[c.status] || '⬜').join(''));
+      }
+      const header = `KATA 5 (${mode === 'daily' ? 'Harian ' + getMyDateKey() : 'Latihan'}) ${won ? currentRow + '/6' : 'X/6'} • ${formatTime(elapsedMs)}`;
+      return `${header}\n\n${lines.join('\n')}\n\nmainkejab.my/kata5`;
+    }
+
+    async function loadScores() {
+      const listEl = document.getElementById('scores-list');
+      listEl.innerHTML = '<p class="text-slateInk font-medium py-4 text-center">Memuatkan skor...</p>';
+      try {
+        const res = await fetch('/api/kata5/scores');
+        const data = await res.json();
+        const scores = Array.isArray(data) ? data : (data.scores || []);
+        if (!scores.length) {
+          listEl.innerHTML = '<p class="text-slateInk font-medium py-4 text-center">Belum ada skor direkodkan lagi.</p>';
+          return;
+        }
+        listEl.innerHTML = scores.slice(0, 15).map((item, idx) => `
+          <div class="rounded-2xl bg-white p-3 box-tactile-sm flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-display font-extrabold text-ink truncate">#${idx + 1} ${item.name} <span class="text-[11px] font-semibold text-slateInk">(${item.state})</span></div>
+              <div class="text-[11px] text-slateInk font-semibold truncate">${item.threads ? '@' + item.threads.replace(/^@/, '') + ' • ' : ''}${item.attempts || '-'} cubaan • ${formatTime(item.timeMs || 0)}</div>
+            </div>
+            <div class="font-mono font-extrabold text-sm text-emerald-700 shrink-0">${item.score}</div>
+          </div>
+        `).join('');
+      } catch (_) {
+        listEl.innerHTML = '<p class="text-slateInk font-medium py-4 text-center">Tidak dapat memuatkan carta skor buat masa ini.</p>';
+      }
+    }
+
+    function savePlayerProfile(name, state, threads) {
+      player = {
+        name: String(name || '').trim(),
+        state: String(state || '').trim(),
+        threads: String(threads || '').trim().replace(/^@+/, '')
+      };
+      try {
+        localStorage.setItem('kata5_player', JSON.stringify(player));
+      } catch (_) {}
+      updatePlayerHeader();
+      document.getElementById('modal-player').classList.add('hidden');
+      startTimer();
+    }
+
+    document.getElementById('form-player').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('input-name').value;
+      const state = document.getElementById('input-state').value;
+      const threads = document.getElementById('input-threads').value;
+      if (!name.trim() || !state.trim() || !threads.trim()) {
+        showToast('Sila lengkapkan Nama, Negeri & Threads');
+        return;
+      }
+      savePlayerProfile(name, state, threads);
+    });
+
+    function updatePlayerHeader() {
+      const el = document.getElementById('player-summary');
+      if (!player || !player.name) {
+        el.textContent = 'Belum daftar';
+        return;
+      }
+      el.textContent = `${player.name} • ${player.state || 'MY'}${player.threads ? ' • @' + player.threads : ''}`;
+    }
+
+    document.getElementById('btn-edit-player').addEventListener('click', () => {
+      if (player) {
+        document.getElementById('input-name').value = player.name || '';
+        document.getElementById('input-state').value = player.state || '';
+        document.getElementById('input-threads').value = player.threads || '';
+      }
+      document.getElementById('modal-player').classList.remove('hidden');
+    });
+
+    document.getElementById('btn-sound').addEventListener('click', e => {
+      soundOn = !soundOn;
+      e.currentTarget.textContent = `Bunyi: ${soundOn ? 'ON' : 'OFF'}`;
+    });
+
+    document.getElementById('btn-toggle-clue').addEventListener('click', e => {
+      const txt = document.getElementById('clue-text');
+      const hidden = txt.classList.toggle('invisible');
+      e.currentTarget.textContent = hidden ? 'Tunjuk' : 'Sembunyi';
+    });
+
+    document.getElementById('tab-daily').addEventListener('click', () => {
+      if (mode !== 'daily') initRound('daily');
+    });
+
+    document.getElementById('tab-practice').addEventListener('click', () => {
+      initRound('practice', getRandomPracticeItem(targetItem.word));
+    });
+
+    document.getElementById('btn-next-word').addEventListener('click', () => {
+      initRound('practice', getRandomPracticeItem(targetItem.word));
+    });
+
+    document.getElementById('btn-copy-share').addEventListener('click', async () => {
+      const text = buildShareText();
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('Disalin ke papan klip! Tampal di Threads.');
+      } catch (_) {
+        showToast('Gagal menyalin secara automatik.');
+      }
+    });
+
+    document.getElementById('btn-scores').addEventListener('click', () => {
+      document.getElementById('modal-scores').classList.remove('hidden');
+      loadScores();
+    });
+
+    document.getElementById('btn-open-scores').addEventListener('click', () => {
+      document.getElementById('modal-result').classList.add('hidden');
+      document.getElementById('modal-scores').classList.remove('hidden');
+      loadScores();
+    });
+
+    document.getElementById('btn-close-scores').addEventListener('click', () => {
+      document.getElementById('modal-scores').classList.add('
