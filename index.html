@@ -69,11 +69,6 @@
       box-shadow: 6px 6px 0px #18181B;
     }
 
-    .card-coming-soon {
-      border: 2px dashed #18181B;
-      box-shadow: 3px 3px 0px rgba(24, 24, 27, 0.25);
-    }
-
     .btn-tactile {
       border: 2px solid #18181B;
       box-shadow: 3px 3px 0px #18181B;
@@ -101,7 +96,7 @@
               mainkejab<span class="text-coral">.my</span>
             </h1>
             <span class="px-2 py-0.5 rounded-full bg-mint/20 border border-mint text-[10px] font-extrabold uppercase tracking-wider text-emerald-900">
-              3 Game Live
+              4 Game Live
             </span>
           </div>
           <p class="text-xs sm:text-sm text-slateInk font-medium mt-1">
@@ -263,37 +258,43 @@
             </a>
           </article>
 
-          <!-- GAME 4: COMING SOON -->
-          <article class="rounded-3xl bg-cream/70 p-5 flex flex-col justify-between gap-5 card-coming-soon">
+          <!-- GAME 4: LIBAS -->
+          <article class="rounded-3xl bg-white p-5 flex flex-col justify-between gap-5 card-tactile">
             <div class="space-y-3.5">
               <div class="flex items-start justify-between gap-3">
-                <div class="w-12 h-12 rounded-2xl bg-white border-2 border-ink/40 flex items-center justify-center shrink-0">
-                  <span class="font-mono text-lg font-extrabold text-slateInk">?</span>
+                <div class="w-12 h-12 rounded-2xl bg-rose-500 border-2 border-ink shadow-tactile-sm flex items-center justify-center shrink-0">
+                  <span class="font-mono text-sm font-extrabold text-white">LB</span>
                 </div>
-                <span class="px-2.5 py-1 rounded-full bg-white border border-ink/30 text-[10px] font-extrabold uppercase tracking-wider text-slateInk">
-                  Coming Soon
-                </span>
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2 py-1 rounded-full bg-rose-500 text-white border border-ink text-[10px] font-extrabold uppercase tracking-wider">
+                    BARU
+                  </span>
+                  <span class="px-2.5 py-1 rounded-full bg-rose-50 border border-rose-300 text-[10px] font-extrabold uppercase tracking-wider text-rose-950">
+                    Aksi Pedang
+                  </span>
+                </div>
               </div>
 
               <div>
-                <h3 class="font-display text-2xl font-extrabold text-ink/75 tracking-tight">
-                  GAME KE-4
+                <h3 class="font-display text-2xl font-extrabold text-ink tracking-tight">
+                  LIBAS
                 </h3>
                 <p class="text-xs sm:text-sm text-slateInk font-medium mt-1.5 leading-relaxed">
-                  Mini-game santai seterusnya sedang dibangunkan khas untuk pemain mainkejab.my. Nantikan.
+                  Tebas gelombang musuh stickman dengan pedang samurai bercahaya, penuhkan kuasa kombo &amp; hadapi AI yang makin ganas.
                 </p>
               </div>
 
-              <div class="flex items-center gap-2 text-[11px] font-bold text-slateInk pt-1">
-                <span class="px-2 py-0.5 rounded-lg bg-white/80 border border-ink/15 text-slateInk">Dalam Pembinaan</span>
+              <div class="flex items-center gap-1.5 text-[11px] font-bold text-slateInk pt-1">
+                <span class="px-2 py-0.5 rounded-lg bg-paper border border-ink/15 text-ink">Gelombang</span>
+                <span class="px-2 py-0.5 rounded-lg bg-paper border border-ink/15 text-ink">Kuasa Kombo</span>
               </div>
             </div>
 
-            <button type="button" disabled
-              class="w-full py-3.5 px-4 rounded-2xl bg-white/70 border-2 border-ink/25 text-slateInk font-display font-extrabold text-sm tracking-tight cursor-not-allowed flex items-center justify-center gap-2">
-              <span>Akan Datang</span>
-              <span>&bull;</span>
-            </button>
+            <a href="./libas/"
+              class="w-full py-3.5 px-4 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-display font-extrabold text-sm tracking-tight btn-tactile flex items-center justify-center gap-2">
+              <span>Main LIBAS</span>
+              <span>&rarr;</span>
+            </a>
           </article>
 
         </div>
@@ -353,6 +354,17 @@
                 <p id="top-k5-player" class="text-xs font-bold text-slateInk truncate mt-1">Memuatkan...</p>
               </div>
               <div id="top-k5-score" class="font-mono font-extrabold text-sm text-emerald-700 shrink-0">&mdash;</div>
+            </div>
+
+            <div class="rounded-2xl bg-paper p-3 border-2 border-ink/15 flex items-center justify-between gap-2.5">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-1.5 py-0.5 rounded bg-rose-500 text-white border border-ink text-[10px] font-mono font-extrabold">#1</span>
+                  <span class="font-display font-extrabold text-xs text-ink uppercase">LIBAS</span>
+                </div>
+                <p id="top-lb-player" class="text-xs font-bold text-slateInk truncate mt-1">Memuatkan...</p>
+              </div>
+              <div id="top-lb-score" class="font-mono font-extrabold text-sm text-rose-600 shrink-0">&mdash;</div>
             </div>
           </div>
 
@@ -428,6 +440,9 @@
           return `${item.score || 0} pts`;
         }),
         fetchGameLeader('/api/kata5/scores', 'top-k5-player', 'top-k5-score', item => {
+          return `${item.score || 0} pts`;
+        }),
+        fetchGameLeader('/api/libas/scores', 'top-lb-player', 'top-lb-score', item => {
           return `${item.score || 0} pts`;
         })
       ]);
