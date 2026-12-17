@@ -3,8 +3,43 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>PARKIR: UJIAN JPJ — mainkejab.my</title>
-  <meta name="description" content="Ujian Litar JPJ Malaysia versi mini-game pantas di mainkejab.my. Lengkapkan 5 ujian litar sepantas mungkin tanpa kantoi." />
+  <title>PARKIR: UJIAN JPJ — Game JPJ Test &amp; Litar Malaysia | mainkejab.my</title>
+  <meta name="description" content="Main game JPJ test &amp; ujian litar JPJ Malaysia percuma di pelayar — Parkir Sisi, Bukit, Tiga Penjuru, Selekoh S dan Selekoh Z di mainkejab.my." />
+  <meta name="robots" content="index, follow" />
+  <meta name="author" content="mainkejab.my" />
+  <link rel="canonical" href="https://mainkejab.my/parkir/" />
+
+  <!-- Open Graph / Media Sosial -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ms_MY" />
+  <meta property="og:site_name" content="mainkejab.my" />
+  <meta property="og:url" content="https://mainkejab.my/parkir/" />
+  <meta property="og:title" content="PARKIR: UJIAN JPJ — Game JPJ Test &amp; Litar Malaysia | mainkejab.my" />
+  <meta property="og:description" content="Selesaikan 5 ujian litar JPJ test sepantas mungkin untuk skor point tertinggi terus di pelayar." />
+  <meta property="og:image" content="https://mainkejab.my/logo.png" />
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="PARKIR: UJIAN JPJ — Game JPJ Test &amp; Litar Malaysia | mainkejab.my" />
+  <meta name="twitter:description" content="Main game JPJ test 5 ujian litar (Parkir Sisi, Bukit, Tiga Penjuru, Selekoh S &amp; Z) di mainkejab.my." />
+  <meta name="twitter:image" content="https://mainkejab.my/logo.png" />
+
+  <!-- Structured Data (JSON-LD) -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "VideoGame",
+      "name": "PARKIR: UJIAN JPJ",
+      "url": "https://mainkejab.my/parkir/",
+      "inLanguage": "ms-MY",
+      "genre": ["Simulation", "Driving", "Mini-Game"],
+      "gamePlatform": ["Web Browser", "Mobile Web"],
+      "applicationCategory": "Game",
+      "operatingSystem": "Any",
+      "description": "Mini-game ujian litar JPJ test Malaysia dengan 5 ujian (Parkir Sisi, Bukit, Tiga Penjuru, Selekoh S, Selekoh Z) dan papan skor point."
+    }
+  </script>
+
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -133,8 +168,8 @@
         <div id="hud-fails" class="font-mono font-extrabold text-xs sm:text-sm text-rose-400">0/4</div>
       </div>
       <div class="bg-zinc-950/80 rounded-xl py-1.5 px-2 border border-zinc-800">
-        <div class="text-[10px] font-mono uppercase text-zinc-400">Jumlah Masa</div>
-        <div id="hud-total-time" class="font-mono font-extrabold text-xs sm:text-sm text-sky-400">00.0s</div>
+        <div class="text-[10px] font-mono uppercase text-zinc-400">Anggaran Point</div>
+        <div id="hud-points" class="font-mono font-extrabold text-xs sm:text-sm text-sky-400">4000</div>
       </div>
     </div>
 
@@ -167,7 +202,7 @@
             PARKIR: UJIAN JPJ
           </h2>
           <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">
-            Selesaikan <strong>5 ujian litar</strong> sepantas mungkin. Setiap ujian ada had <strong>60 saat</strong>. Gagal <strong>4 kali</strong> pada ujian yang sama akan mula semula dari <strong>Ujian 1</strong>!
+            Selesaikan <strong>5 ujian litar</strong> sepantas mungkin &mdash; <strong>lagi laju selesai, lagi tinggi point!</strong> Gagal <strong>4 kali</strong> pada ujian yang sama akan mula semula dari <strong>Ujian 1</strong>.
           </p>
           <div class="grid grid-cols-2 gap-2 text-left text-[11px] bg-zinc-950 p-3 rounded-2xl border border-zinc-800 text-zinc-300">
             <div>&bull; 1. Parkir Sisi</div>
@@ -239,10 +274,13 @@
               <h3 class="font-display text-xl sm:text-2xl font-extrabold text-white mt-1">
                 Lesen Litar Diterima!
               </h3>
+              <p id="final-summary-sub" class="text-[11px] font-mono text-zinc-400 mt-0.5">
+                Masa: 00.00s &bull; Gagal: 0
+              </p>
             </div>
             <div class="text-right">
-              <div class="text-[10px] font-mono text-zinc-400 uppercase">Masa Terpantas</div>
-              <div id="final-total-time" class="font-mono text-xl font-extrabold text-amber-400">00.00s</div>
+              <div class="text-[10px] font-mono text-zinc-400 uppercase">Jumlah Point</div>
+              <div id="final-total-score" class="font-mono text-2xl font-extrabold text-amber-400">0 pts</div>
             </div>
           </div>
 
@@ -250,7 +288,7 @@
 
           <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3 space-y-2">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-display font-extrabold text-white">Papan Skor Terpantas (Top 10)</span>
+              <span class="text-xs font-display font-extrabold text-white">Papan Skor Point (Top 10)</span>
               <span id="lb-source-badge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-zinc-800 text-zinc-300">MEMUATKAN...</span>
             </div>
             <div id="leaderboard-rows" class="space-y-1.5 max-h-40 overflow-y-auto text-xs font-mono"></div>
@@ -263,7 +301,7 @@
             </button>
             <button id="btn-play-again" type="button"
               class="py-3 px-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-ink font-display font-extrabold text-xs sm:text-sm btn-tactile">
-              Main Semula (Kejar Masa)
+              Main Semula (Kejar Point)
             </button>
           </div>
         </div>
@@ -287,7 +325,7 @@
       <!-- Gear D / R -->
       <div class="flex items-center gap-1.5 justify-center">
         <button id="ctrl-gear-d" type="button"
-          class="ctrl-btn px-3 h-12 sm:h-14 rounded-2xl bg-emerald-500 text-ink font-mono font-extrabold text-xs sm:text-sm flex flex-col items-center justify-center leading-none">
+          class="ctrl-btn px-3 h-12 sm:h-14 rounded-2xl bg-emerald-400 text-ink font-mono font-extrabold text-xs sm:text-sm flex flex-col items-center justify-center leading-none">
           <span>D</span>
           <span class="text-[9px] font-sans font-bold mt-0.5">DEPAN</span>
         </button>
@@ -373,6 +411,7 @@
     const LOCAL_SCORES_KEY = 'parkir_jpj_local_scores_v1';
     const API_ENDPOINT = '/api/parkir/scores';
     const TEST_TIME_LIMIT_MS = 60000;
+    const TOTAL_MAX_TIME_MS = TEST_TIME_LIMIT_MS * 5; // 300,000ms
     const MAX_FAILS_PER_TEST = 4;
 
     const ROAST_QUOTES = [
@@ -387,7 +426,7 @@
         id: 1,
         code: 'UJIAN 1',
         name: 'Parkir Sisi',
-        desc: 'Undur masuk penuh ke dalam petak kuning di antara tiang tanpa langgar tiang atau garisan.',
+        desc: 'Undur masuk penuh ke dalam kotak parkir kuning di antara tiang tanpa langgar tiang atau garisan.',
         badge: 'HAD 60s'
       },
       {
@@ -420,7 +459,13 @@
       }
     ];
 
-    // Audio synthesizer (Web Audio API)
+    function calculatePoints(totalTimeMs, totalFails) {
+      const base = 1000;
+      const speedBonus = Math.max(0, Math.round((TOTAL_MAX_TIME_MS - totalTimeMs) / 100));
+      const failPenalty = totalFails * 150;
+      return Math.max(100, base + speedBonus - failPenalty);
+    }
+
     let soundEnabled = true;
     let audioCtx = null;
     function getAudioCtx() {
@@ -460,7 +505,6 @@
       setTimeout(() => playTone(880, 0.22, 'triangle', 0.09), 110);
     }
 
-    // Profile helpers
     function loadProfile() {
       const keys = [PORTAL_PROFILE_KEY, 'mainkejab_profile', 'sambungje_profile_v1', 'kata5_player'];
       for (const k of keys) {
@@ -500,10 +544,9 @@
       el.textContent = `${p.name} (${p.state})${th}`;
     }
 
-    // Game State
     const state = {
-      phase: 'title', // title | playing | stageClear | failed | complete
-      stageIndex: 0, // 0..4
+      phase: 'title',
+      stageIndex: 0,
       stageFails: [0, 0, 0, 0, 0],
       stageTimesMs: [0, 0, 0, 0, 0],
       stageElapsedMs: 0,
@@ -517,7 +560,7 @@
         angle: 0,
         speed: 0,
         steer: 0,
-        gear: 'D', // 'D' or 'R'
+        gear: 'D',
         w: 44,
         h: 22
       },
@@ -526,7 +569,7 @@
         y: 55,
         speech: 'Perhati...',
         speechTimer: 2.0,
-        mood: 'neutral' // neutral | good | bad
+        mood: 'neutral'
       },
       lastRaf: 0
     };
@@ -550,7 +593,6 @@
       pCtx.fillStyle = '#1e1e24';
       pCtx.fillRect(0, 0, 96, 96);
 
-      // Subtle asphalt aggregate grain
       for (let i = 0; i < 420; i++) {
         const gx = (i * 37) % 96;
         const gy = (i * 61 + (i % 7) * 11) % 96;
@@ -575,7 +617,6 @@
       setupStageGeometry(state.stageIndex, w, h, true);
     }
 
-    // Circuit layouts scaled to logical canvas size (W, H)
     let currentLayout = null;
 
     function setupStageGeometry(idx, w, h, resetCar = true) {
@@ -585,7 +626,6 @@
       const roadH = h - padY * 2;
 
       if (idx === 0) {
-        // Test 1: Parkir Sisi
         const boxW = Math.min(112, roadW * 0.24);
         const boxH = 44;
         const boxX = padX + roadW * 0.56;
@@ -604,7 +644,6 @@
           start: { x: padX + roadW * 0.22, y: boxY - 42, angle: 0, gear: 'R' }
         };
       } else if (idx === 1) {
-        // Test 2: Bukit (Zon Kuning + Puncak)
         const laneY = padY + roadH * 0.52;
         const zoneX = padX + roadW * 0.52;
         const zoneW = Math.min(96, roadW * 0.18);
@@ -619,7 +658,6 @@
           start: { x: padX + 44, y: laneY, angle: 0, gear: 'D' }
         };
       } else if (idx === 2) {
-        // Test 3: Tiga Penjuru (Max 3 gear shifts, turn from facing left to facing right)
         const box = { x: padX + 16, y: padY + 18, w: roadW - 32, h: roadH - 36 };
         const goal = { x: box.x + box.w - 58, y: box.y + box.h * 0.5, r: 28 };
         currentLayout = {
@@ -630,7 +668,6 @@
           start: { x: box.x + box.w - 64, y: box.y + box.h * 0.72, angle: Math.PI, gear: 'D' }
         };
       } else if (idx === 3) {
-        // Test 4: Selekoh S
         const topY = padY + 26;
         const midY = padY + roadH * 0.5;
         const botY = padY + roadH - 26;
@@ -647,7 +684,6 @@
           start: { x: seg1.x + 36, y: seg1.y + trackW / 2, angle: 0, gear: 'D' }
         };
       } else {
-        // Test 5: Selekoh Z
         const trackW = 66;
         const topY = padY + 22;
         const botY = padY + roadH - 22 - trackW;
@@ -726,7 +762,8 @@
 
       const completedMs = state.stageTimesMs.slice(0, state.stageIndex).reduce((a, b) => a + b, 0);
       const totalMs = completedMs + (state.phase === 'playing' ? state.stageElapsedMs : 0);
-      document.getElementById('hud-total-time').textContent = formatSeconds(totalMs);
+      const totalFails = state.stageFails.reduce((a, b) => a + b, 0);
+      document.getElementById('hud-points').textContent = `${calculatePoints(totalMs, totalFails)}`;
 
       document.getElementById('stage-title').textContent = `${st.code}: ${st.name}`;
       document.getElementById('stage-desc').textContent = st.desc;
@@ -753,7 +790,6 @@
       state.stageFails[idx] = (state.stageFails[idx] || 0) + 1;
       const failCount = state.stageFails[idx];
 
-      // Escalation roast per test (1..4)
       const roastIndex = Math.min(failCount - 1, ROAST_QUOTES.length - 1);
       const quote = ROAST_QUOTES[roastIndex];
 
@@ -774,14 +810,12 @@
       document.getElementById('fail-overlay').classList.add('hidden');
 
       if (failCount >= MAX_FAILS_PER_TEST) {
-        // Auto-restart whole run back to Test 1
         resetFullRun();
         state.phase = 'playing';
         updateHUD();
         return;
       }
 
-      // Reset current test attempt only (keep stageFails & reset timer)
       const rect = canvas.getBoundingClientRect();
       setupStageGeometry(idx, Math.max(320, Math.floor(rect.width)), Math.max(320, Math.floor(rect.height)), true);
       state.phase = 'playing';
@@ -814,7 +848,6 @@
       document.getElementById('stage-clear-overlay').classList.add('hidden');
       if (state.stageIndex < STAGES.length - 1) {
         state.stageIndex += 1;
-        // Per-test roast reset: stageFails for new stage starts at 0
         state.stageFails[state.stageIndex] = 0;
         const rect = canvas.getBoundingClientRect();
         setupStageGeometry(state.stageIndex, Math.max(320, Math.floor(rect.width)), Math.max(320, Math.floor(rect.height)), true);
@@ -836,9 +869,11 @@
       state.phase = 'complete';
       const totalMs = state.stageTimesMs.reduce((a, b) => a + b, 0);
       const totalFails = state.stageFails.reduce((a, b) => a + b, 0);
+      const points = calculatePoints(totalMs, totalFails);
       const profile = loadProfile();
 
-      document.getElementById('final-total-time').textContent = formatSeconds(totalMs);
+      document.getElementById('final-total-score').textContent = `${points} pts`;
+      document.getElementById('final-summary-sub').textContent = `Masa: ${formatSeconds(totalMs)} • Gagal: ${totalFails}`;
 
       const breakdownEl = document.getElementById('stage-breakdown-list');
       breakdownEl.innerHTML = state.stageTimesMs.map((ms, i) => `
@@ -852,8 +887,8 @@
         name: profile.name,
         state: profile.state,
         threads: profile.threads,
+        score: points,
         timeMs: Math.round(totalMs),
-        score: Math.round(totalMs),
         attempts: totalFails + 1,
         mode: 'daily',
         date: new Date().toISOString()
@@ -873,7 +908,10 @@
         list = [];
       }
       list.push(entry);
-      list.sort((a, b) => (a.timeMs || 0) - (b.timeMs || 0));
+      list.sort((a, b) => {
+        if ((b.score || 0) !== (a.score || 0)) return (b.score || 0) - (a.score || 0);
+        return (a.timeMs || 0) - (b.timeMs || 0);
+      });
       list = list.slice(0, 20);
       localStorage.setItem(LOCAL_SCORES_KEY, JSON.stringify(list));
       return list;
@@ -915,7 +953,10 @@
         badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-amber-400/20 text-amber-300 border border-amber-400/40';
       }
 
-      list.sort((a, b) => (a.timeMs || 0) - (b.timeMs || 0));
+      list.sort((a, b) => {
+        if ((b.score || 0) !== (a.score || 0)) return (b.score || 0) - (a.score || 0);
+        return (a.timeMs || 0) - (b.timeMs || 0);
+      });
       renderLeaderboard(list.slice(0, 10));
     }
 
@@ -934,7 +975,7 @@
               <span class="font-bold ml-1">${escapeHtml(r.name || 'Pemain')}</span>
               <span class="text-zinc-400">(${escapeHtml(r.state || 'MY')})${escapeHtml(th)}</span>
             </div>
-            <span class="text-emerald-400 font-extrabold shrink-0">${formatSeconds(r.timeMs || r.score || 0)}</span>
+            <span class="text-emerald-400 font-extrabold shrink-0">${Number(r.score || 0)} pts</span>
           </div>
         `;
       }).join('');
@@ -1006,7 +1047,6 @@
         if (Math.abs(c.speed) < 2) c.speed = 0;
       }
 
-      // Hill gravity effect on Test 2
       if (currentLayout && currentLayout.type === 'hill') {
         const inZone = pointInRect(c.x, c.y, currentLayout.zone);
         const pastZone = c.x > currentLayout.zone.x + currentLayout.zone.w;
@@ -1035,23 +1075,16 @@
       if (!L) return;
 
       if (L.type === 'parallel') {
-        // Road boundary check
         const outRoad = corners.some(p => !pointInRect(p.x, p.y, L.road));
         if (outRoad) {
           triggerFail('Keluar kawasan litar parkir sisi');
           return;
         }
-        // Cone collision check
-        const hitCone = L.cones.some(cn => {
-          const dx = c.x - cn.x;
-          const dy = c.y - cn.y;
-          return Math.hypot(dx, dy) < cn.r + 12;
-        });
+        const hitCone = L.cones.some(cn => Math.hypot(c.x - cn.x, c.y - cn.y) < cn.r + 12);
         if (hitCone) {
           triggerFail('Terlanggar kon / tiang petak parkir');
           return;
         }
-        // Check full inside yellow parking box & stopped
         const allInBox = corners.every(p => pointInRect(p.x, p.y, L.box));
         if (allInBox && Math.abs(c.speed) < 6 && !input.gas) {
           completeCurrentStage();
@@ -1096,7 +1129,6 @@
           triggerFail('Melebihi had 3 tukaran gear');
           return;
         }
-        // Must face rightwards (angle near 0) inside goal circle
         const distGoal = Math.hypot(c.x - L.goal.x, c.y - L.goal.y);
         const normAngle = Math.atan2(Math.sin(c.angle), Math.cos(c.angle));
         if (distGoal < L.goal.r && Math.abs(normAngle) < 0.55 && Math.abs(c.speed) < 15) {
@@ -1120,7 +1152,6 @@
       const w = Math.max(320, Math.floor(rect.width));
       const h = Math.max(320, Math.floor(rect.height));
 
-      // Ground shoulder
       ctx.fillStyle = '#141916';
       ctx.fillRect(0, 0, w, h);
 
@@ -1135,14 +1166,12 @@
         ctx.lineWidth = 2.5;
         ctx.strokeRect(L.road.x, L.road.y, L.road.w, L.road.h);
 
-        // Parking box
         ctx.fillStyle = 'rgba(250, 204, 21, 0.14)';
         ctx.fillRect(L.box.x, L.box.y, L.box.w, L.box.h);
         ctx.strokeStyle = '#FACC15';
         ctx.lineWidth = 2;
         ctx.strokeRect(L.box.x, L.box.y, L.box.w, L.box.h);
 
-        // Cones
         L.cones.forEach(cn => {
           ctx.beginPath();
           ctx.arc(cn.x, cn.y, cn.r, 0, Math.PI * 2);
@@ -1158,14 +1187,12 @@
         ctx.lineWidth = 2.5;
         ctx.strokeRect(L.road.x, L.road.y, L.road.w, L.road.h);
 
-        // Yellow stop zone
         ctx.fillStyle = state.hillHoldDone ? 'rgba(16, 185, 129, 0.25)' : 'rgba(250, 204, 21, 0.24)';
         ctx.fillRect(L.zone.x, L.zone.y, L.zone.w, L.zone.h);
         ctx.strokeStyle = state.hillHoldDone ? '#34D399' : '#FACC15';
         ctx.lineWidth = 2;
         ctx.strokeRect(L.zone.x, L.zone.y, L.zone.w, L.zone.h);
 
-        // Finish line
         ctx.fillStyle = 'rgba(16, 185, 129, 0.35)';
         ctx.fillRect(L.finish.x, L.finish.y, L.finish.w, L.finish.h);
         ctx.strokeStyle = '#34D399';
@@ -1176,7 +1203,6 @@
         ctx.lineWidth = 2.5;
         ctx.strokeRect(L.road.x, L.road.y, L.road.w, L.road.h);
 
-        // Goal zone
         ctx.beginPath();
         ctx.arc(L.goal.x, L.goal.y, L.goal.r, 0, Math.PI * 2);
         ctx.fillStyle = 'rgba(16, 185, 129, 0.22)';
@@ -1185,7 +1211,6 @@
         ctx.lineWidth = 2;
         ctx.stroke();
 
-        // Gear counter badge on canvas
         ctx.fillStyle = '#FACC15';
         ctx.font = 'bold 12px "JetBrains Mono", monospace';
         ctx.fillText(`TUKAR GEAR: ${state.gearShifts}/3`, L.road.x + 12, L.road.y + 20);
@@ -1217,7 +1242,6 @@
       ctx.save();
       ctx.translate(o.x, o.y);
 
-      // Shoulders / Uniform
       ctx.fillStyle = '#1D4ED8';
       ctx.beginPath();
       ctx.roundRect(-9, 3, 18, 10, 4);
@@ -1226,7 +1250,6 @@
       ctx.lineWidth = 1.5;
       ctx.stroke();
 
-      // Head looking toward car
       ctx.save();
       ctx.rotate(lookAngle);
       ctx.fillStyle = '#FDBA74';
@@ -1235,7 +1258,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // JPJ Cap
       ctx.fillStyle = '#1E3A8A';
       ctx.beginPath();
       ctx.arc(0, -1, 7.5, Math.PI * 0.85, Math.PI * 2.15);
@@ -1243,7 +1265,6 @@
       ctx.fillRect(2, -2.5, 7, 3);
       ctx.restore();
 
-      // Speech bubble
       if (o.speech) {
         ctx.font = 'bold 11px "Plus Jakarta Sans", sans-serif';
         const tw = ctx.measureText(o.speech).width;
@@ -1275,7 +1296,6 @@
       ctx.translate(c.x, c.y);
       ctx.rotate(c.angle);
 
-      // Car body
       ctx.fillStyle = '#38BDF8';
       ctx.strokeStyle = '#0F172A';
       ctx.lineWidth = 2;
@@ -1284,18 +1304,15 @@
       ctx.fill();
       ctx.stroke();
 
-      // Cabin / windshield
       ctx.fillStyle = '#0F172A';
       ctx.beginPath();
       ctx.roundRect(-c.w * 0.16, -c.h * 0.34, c.w * 0.45, c.h * 0.68, 3);
       ctx.fill();
 
-      // Headlights (front = +x)
       ctx.fillStyle = '#FEF08A';
       ctx.fillRect(c.w / 2 - 3, -c.h / 2 + 2, 3, 4);
       ctx.fillRect(c.w / 2 - 3, c.h / 2 - 6, 3, 4);
 
-      // Tail lights (rear = -x)
       ctx.fillStyle = '#EF4444';
       ctx.fillRect(-c.w / 2, -c.h / 2 + 2, 3, 4);
       ctx.fillRect(-c.w / 2, c.h / 2 - 6, 3, 4);
@@ -1313,7 +1330,6 @@
       requestAnimationFrame(gameLoop);
     }
 
-    // Bind Controls
     function bindHoldButton(id, keyName) {
       const el = document.getElementById(id);
       const down = (e) => {
@@ -1392,9 +1408,10 @@
       document.getElementById('btn-share-threads').addEventListener('click', () => {
         const totalMs = state.stageTimesMs.reduce((a, b) => a + b, 0);
         const totalFails = state.stageFails.reduce((a, b) => a + b, 0);
+        const points = calculatePoints(totalMs, totalFails);
         const p = loadProfile();
         const th = p.threads ? ` (@${p.threads})` : '';
-        const text = `PARKIR: UJIAN JPJ — Lulus 5 Ujian Litar dalam ${formatSeconds(totalMs)} (${totalFails} gagal) oleh ${p.name}${th} di mainkejab.my!`;
+        const text = `PARKIR: UJIAN JPJ — Dapat ${points} pts (${formatSeconds(totalMs)}, ${totalFails} gagal) oleh ${p.name}${th} di mainkejab.my!`;
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).catch(() => {});
         }
@@ -1402,13 +1419,11 @@
         window.open(shareUrl, '_blank', 'noopener,noreferrer');
       });
 
-      // Sound toggle
       document.getElementById('btn-toggle-sound').addEventListener('click', (e) => {
         soundEnabled = !soundEnabled;
         e.currentTarget.textContent = `SFX: ${soundEnabled ? 'ON' : 'OFF'}`;
       });
 
-      // Profile modal
       const pModal = document.getElementById('profile-modal');
       document.getElementById('btn-open-profile').addEventListener('click', () => {
         const p = loadProfile();
