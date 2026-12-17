@@ -41,13 +41,11 @@ export default {
       });
     }
 
-    // 4c. Live Scoreboard: PARKIR (/api/parkir/scores) - Masa terpantas (ascending)
+    // 4c. Live Scoreboard: PARKIR (/api/parkir/scores) - Point tertinggi (descending)
     if (url.pathname === "/api/parkir/scores") {
       return handleLeaderboard(request, env, "scores:parkir", (a, b) => {
-        const aTime = Number(a.timeMs || a.time || 0);
-        const bTime = Number(b.timeMs || b.time || 0);
-        if (aTime !== bTime) return aTime - bTime;
-        return (a.attempts || 1) - (b.attempts || 1);
+        if ((b.score || 0) !== (a.score || 0)) return (b.score || 0) - (a.score || 0);
+        return (a.timeMs || 0) - (b.timeMs || 0);
       });
     }
 
