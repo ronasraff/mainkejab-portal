@@ -516,6 +516,53 @@
   </div>
 
   <script>
+    const PORTAL_PROFILE_KEY = "mainkejab_portal_profile_v1";
+
+    function getUnifiedProfile() {
+      const keys = [PORTAL_PROFILE_KEY, "mainkejab_profile", "sambungje_profile_v1", "kata5_player"];
+      for (const k of keys) {
+        try {
+          const raw = localStorage.getItem(k);
+          if (!raw) continue;
+          const p = JSON.parse(raw);
+          const name = String(p?.name || "").trim();
+          const state = String(p?.state || "").trim();
+          const threads = String(p?.threads || "").trim().replace(/^@+/, "");
+          if (name && state && threads) {
+            return { name, state, threads };
+          }
+        } catch (_) {}
+      }
+      return null;
+    }
+
+    function saveUnifiedProfile({ name, state, threads }) {
+      const clean = {
+        name: String(name || "").trim(),
+        state: String(state || "").trim(),
+        threads: String(threads || "").trim().replace(/^@+/, ""),
+        updatedAt: Date.now()
+      };
+      localStorage.setItem(PORTAL_PROFILE_KEY, JSON.stringify(clean));
+      localStorage.setItem("mainkejab_profile", JSON.stringify(clean));
+
+      try {
+        const prevSJ = JSON.parse(localStorage.getItem("sambungje_profile_v1") || "{}");
+        localStorage.setItem("sambungje_profile_v1", JSON.stringify({ ...prevSJ, ...clean }));
+      } catch (_) {
+        localStorage.setItem("sambungje_profile_v1", JSON.stringify(clean));
+      }
+
+      try {
+        const prevK5 = JSON.parse(localStorage.getItem("kata5_player") || "{}");
+        localStorage.setItem("kata5_player", JSON.stringify({ ...prevK5, ...clean }));
+      } catch (_) {
+        localStorage.setItem("kata5_player", JSON.stringify(clean));
+      }
+
+      return clean;
+    }
+
     class KilatAudio {
       constructor() {
         this.ctx = null;
@@ -1140,9 +1187,15 @@
           initGrid();
         }
 
-        playerName = rawName;
-        playerState = selectPlayerState.value || "Selangor";
-        playerThreads = normThreads;
+        const savedProfile = saveUnifiedProfile({
+          name: rawName,
+          state: selectPlayerState.value || "Selangor",
+          threads: normThreads
+        });
+
+        playerName = savedProfile.name;
+        playerState = savedProfile.state;
+        playerThreads = "@" + savedProfile.threads;
 
         // Dapatkan token sesi sekali guna dari pelayan secara tidak menyekat
         activeSessionToken = "";
@@ -1272,6 +1325,17 @@
         document.getElementById("icon-sound-on").classList.toggle("hidden", muted);
         document.getElementById("icon-sound-off").classList.toggle("hidden", !muted);
       });
+
+      const existingProfile = getUnifiedProfile();
+      if (existingProfile) {
+        playerName = existingProfile.name;
+        playerState = existingProfile.state;
+        playerThreads = "@" + existingProfile.threads;
+        inputPlayerName.value = existingProfile.name;
+        selectPlayerState.value = existingProfile.state;
+        inputThreadsUsername.value = existingProfile.threads;
+        overlayStart.classList.add("hidden");
+      }
 
       initGrid();
       updateHUD();
