@@ -539,6 +539,7 @@
      * ============================================================================
      */
 
+    const PORTAL_PROFILE_KEY = 'mainkejab_portal_profile_v1';
     const PROFILE_STORAGE_KEY = 'sambungje_profile_v1';
     const SCOREBOARD_STORAGE_KEY = 'sambungje_isolated_scoreboard_v1';
     const SOUND_PREF_KEY = 'sambungje_sound_enabled_v1';
@@ -1029,7 +1030,7 @@
     let activeScoreboardFilter = 'overall';
 
     // ============================================================================
-    // PENGURUSAN PROFIL PEMAIN (NAMA, NEGERI, THREADS USERNAME)
+    // PENGURUSAN PROFIL PEMAIN BERSAMA (mainkejab_portal_profile_v1)
     // ============================================================================
     function normalizeThreadsHandle(raw) {
       const cleaned = String(raw || '').trim().replace(/^@+/, '').replace(/\s+/g, '');
@@ -1044,13 +1045,77 @@
       return nameOk && stateOk && threadsOk;
     }
 
+    function getUnifiedProfile() {
+      const keys = [PORTAL_PROFILE_KEY, 'mainkejab_profile', PROFILE_STORAGE_KEY, 'kata5_player'];
+      for (const k of keys) {
+        try {
+          const raw = safeStorageGet(k);
+          if (!raw) continue;
+          const p = JSON.parse(raw);
+          const name = String(p?.name || '').trim();
+          const state = String(p?.state || '').trim();
+          const threads = normalizeThreadsHandle(p?.threads);
+          if (name.length >= 2 && MALAYSIA_STATES.includes(state) && /^@[a-zA-Z0-9._]{1,30}$/.test(threads)) {
+            return {
+              playerId: p?.playerId || `sj-${threads.slice(1).toLowerCase()}`,
+              name,
+              state,
+              threads
+            };
+          }
+        } catch (_) {}
+      }
+      return null;
+    }
+
+    function saveUnifiedProfile({ playerId, name, state, threads }) {
+      const cleanThreadsNoAt = String(threads || '').trim().replace(/^@+/, '');
+      const formattedThreads = normalizeThreadsHandle(cleanThreadsNoAt);
+      const cleanName = String(name || '').trim();
+      const cleanState = String(state || '').trim();
+      const resolvedId = playerId || `sj-${cleanThreadsNoAt.toLowerCase()}`;
+
+      const unifiedPayload = {
+        playerId: resolvedId,
+        name: cleanName,
+        state: cleanState,
+        threads: cleanThreadsNoAt,
+        updatedAt: Date.now()
+      };
+
+      const sambungJePayload = {
+        playerId: resolvedId,
+        name: cleanName,
+        state: cleanState,
+        threads: formattedThreads,
+        updatedAt: Date.now()
+      };
+
+      safeStorageSet(PORTAL_PROFILE_KEY, JSON.stringify(unifiedPayload));
+      safeStorageSet('mainkejab_profile', JSON.stringify(unifiedPayload));
+      safeStorageSet(PROFILE_STORAGE_KEY, JSON.stringify(sambungJePayload));
+
+      try {
+        const prevK5 = JSON.parse(safeStorageGet('kata5_player') || '{}');
+        safeStorageSet('kata5_player', JSON.stringify({ ...prevK5, ...unifiedPayload }));
+      } catch (_) {
+        safeStorageSet('kata5_player', JSON.stringify(unifiedPayload));
+      }
+
+      return sambungJePayload;
+    }
+
     function loadSavedProfile() {
       try {
+        const unified = getUnifiedProfile();
+        if (isProfileComplete(unified)) {
+          return unified;
+        }
         const raw = safeStorageGet(PROFILE_STORAGE_KEY);
         if (!raw) return null;
         const parsed = JSON.parse(raw);
+        if (parsed) parsed.threads = normalizeThreadsHandle(parsed.threads);
         if (isProfileComplete(parsed)) {
-          parsed.threads = normalizeThreadsHandle(parsed.threads);
           return parsed;
         }
       } catch (err) {
@@ -1061,7 +1126,7 @@
 
     function persistProfile(profile) {
       try {
-        safeStorageSet(PROFILE_STORAGE_KEY, JSON.stringify(profile));
+        saveUnifiedProfile(profile);
       } catch (err) {
         console.debug('Profile write skipped:', err);
       }
