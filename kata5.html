@@ -210,6 +210,56 @@
   </div>
 
   <script>
+    const PORTAL_PROFILE_KEY = 'mainkejab_portal_profile_v1';
+
+    function getUnifiedProfile() {
+      const keys = [PORTAL_PROFILE_KEY, 'mainkejab_profile', 'kata5_player', 'sambungje_profile_v1'];
+      for (const k of keys) {
+        try {
+          const raw = localStorage.getItem(k);
+          if (!raw) continue;
+          const p = JSON.parse(raw);
+          const name = String(p?.name || '').trim();
+          const state = String(p?.state || '').trim();
+          const threads = String(p?.threads || '').trim().replace(/^@+/, '');
+          if (name && state && threads) {
+            return { name, state, threads };
+          }
+        } catch (_) {}
+      }
+      return null;
+    }
+
+    function saveUnifiedProfile({ name, state, threads }) {
+      const clean = {
+        name: String(name || '').trim(),
+        state: String(state || '').trim(),
+        threads: String(threads || '').trim().replace(/^@+/, ''),
+        updatedAt: Date.now()
+      };
+      localStorage.setItem(PORTAL_PROFILE_KEY, JSON.stringify(clean));
+      localStorage.setItem('mainkejab_profile', JSON.stringify(clean));
+      localStorage.setItem('kata5_player', JSON.stringify(clean));
+
+      try {
+        const prevSJ = JSON.parse(localStorage.getItem('sambungje_profile_v1') || '{}');
+        localStorage.setItem('sambungje_profile_v1', JSON.stringify({
+          ...prevSJ,
+          name: clean.name,
+          state: clean.state,
+          threads: '@' + clean.threads,
+          updatedAt: clean.updatedAt
+        }));
+      } catch (_) {
+        localStorage.setItem('sambungje_profile_v1', JSON.stringify({
+          ...clean,
+          threads: '@' + clean.threads
+        }));
+      }
+
+      return clean;
+    }
+
     const WORD_BANK = [
       { word: "KASUT", clue: "Alas kaki bertali atau berzip" },
       { word: "PINTU", clue: "Daun penutup laluan keluar masuk rumah" },
@@ -717,10 +767,7 @@
       const state = document.getElementById('input-state').value.trim();
       const threads = document.getElementById('input-threads').value.trim().replace(/^@+/, '');
       if (!name || !state || !threads) return;
-      player = { name: name, state: state, threads: threads };
-      try {
-        localStorage.setItem('kata5_player', JSON.stringify(player));
-      } catch (err) {}
+      player = saveUnifiedProfile({ name: name, state: state, threads: threads });
       updatePlayerHeader();
       document.getElementById('modal-player').classList.add('hidden');
       startTimer();
@@ -793,23 +840,28 @@
 
     (function boot() {
       try {
-        const saved = localStorage.getItem('kata5_player');
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (parsed && parsed.name && parsed.state) {
-            player = parsed;
+        const unified = getUnifiedProfile();
+        if (unified && unified.name && unified.state) {
+          player = saveUnifiedProfile(unified);
+        } else {
+          const saved = localStorage.getItem('kata5_player');
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (parsed && parsed.name && parsed.state) {
+              player = parsed;
+            }
           }
-        }
-        if (!player) {
-          const sjSaved = localStorage.getItem('sambungje_profile_v1');
-          if (sjSaved) {
-            const sj = JSON.parse(sjSaved);
-            if (sj && sj.name) {
-              player = {
-                name: sj.name,
-                state: sj.state || 'Selangor',
-                threads: String(sj.threads || '').replace(/^@+/, '')
-              };
+          if (!player) {
+            const sjSaved = localStorage.getItem('sambungje_profile_v1');
+            if (sjSaved) {
+              const sj = JSON.parse(sjSaved);
+              if (sj && sj.name) {
+                player = {
+                  name: sj.name,
+                  state: sj.state || 'Selangor',
+                  threads: String(sj.threads || '').replace(/^@+/, '')
+                };
+              }
             }
           }
         }
