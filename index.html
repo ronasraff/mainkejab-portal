@@ -345,7 +345,7 @@
 
               <div class="flex items-center gap-1.5 text-[11px] font-bold text-slateInk pt-1 flex-wrap">
                 <span class="px-2 py-0.5 rounded-lg bg-paper border border-ink/15 text-ink">5 Ujian JPJ</span>
-                <span class="px-2 py-0.5 rounded-lg bg-paper border border-ink/15 text-ink">Masa Terpantas</span>
+                <span class="px-2 py-0.5 rounded-lg bg-paper border border-ink/15 text-ink">Skor Point</span>
               </div>
             </div>
 
@@ -614,15 +614,6 @@
       return `${name}${state}${threads}`;
     }
 
-    function formatParkirDuration(item) {
-      const ms = Number(item?.timeMs ?? item?.time ?? 0);
-      if (!ms || ms <= 0) return '-';
-      const totalSec = ms / 1000;
-      const mins = Math.floor(totalSec / 60);
-      const secs = (totalSec % 60).toFixed(2).padStart(5, '0');
-      return mins > 0 ? `${mins}:${secs}s` : `${secs}s`;
-    }
-
     async function fetchGameLeader(url, playerElId, scoreElId, formatter) {
       const playerEl = document.getElementById(playerElId);
       const scoreEl = document.getElementById(scoreElId);
@@ -666,7 +657,7 @@
           return `${item.score || 0} pts`;
         }),
         fetchGameLeader('/api/parkir/scores', 'top-pk-player', 'top-pk-score', item => {
-          return formatParkirDuration(item);
+          return `${item.score || 0} pts`;
         })
       ]);
 
