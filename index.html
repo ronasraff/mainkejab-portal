@@ -129,9 +129,11 @@
         <span class="w-2.5 h-2.5 rounded-full bg-mint shrink-0"></span>
         <p id="portal-welcome-text" class="text-xs sm:text-sm font-bold text-ink truncate"></p>
       </div>
-      <span class="text-[10px] font-mono font-extrabold px-2 py-0.5 rounded-md bg-cream border border-ink/20 text-ink shrink-0">
-        SEDIA MAIN
-      </span>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-edit-profile" type="button" class="text-[10px] font-mono font-extrabold px-2.5 py-1 rounded-md bg-cream hover:bg-amber-200 border border-ink text-ink transition-colors">
+          TUKAR
+        </button>
+      </div>
     </div>
   </header>
 
@@ -389,7 +391,117 @@
     </p>
   </footer>
 
+  <!-- Modal Kemas Kini Profil Bersama -->
+  <div id="profile-modal" class="hidden fixed inset-0 z-50 bg-ink/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-white p-5 card-tactile space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-display text-lg font-extrabold text-ink">Profil Pemain</h3>
+          <p class="text-xs text-slateInk">Digunakan di semua game mainkejab.my</p>
+        </div>
+        <button id="btn-close-profile" type="button" class="w-8 h-8 rounded-full bg-cream border-2 border-ink font-extrabold text-sm text-ink">&times;</button>
+      </div>
+
+      <form id="portal-profile-form" class="space-y-3">
+        <div>
+          <label for="pf-name" class="block text-xs font-bold text-ink mb-1">Nama *</label>
+          <input id="pf-name" type="text" maxlength="24" required placeholder="Contoh: Ron"
+            class="w-full px-3 py-2 rounded-xl bg-paper border-2 border-ink text-sm font-semibold text-ink outline-none focus:bg-white" />
+        </div>
+        <div>
+          <label for="pf-state" class="block text-xs font-bold text-ink mb-1">Negeri *</label>
+          <select id="pf-state" required
+            class="w-full px-3 py-2 rounded-xl bg-paper border-2 border-ink text-sm font-semibold text-ink outline-none focus:bg-white">
+            <option value="">-- Pilih Negeri --</option>
+            <option value="Kuala Lumpur">Kuala Lumpur</option>
+            <option value="Selangor">Selangor</option>
+            <option value="Johor">Johor</option>
+            <option value="Pulau Pinang">Pulau Pinang</option>
+            <option value="Perak">Perak</option>
+            <option value="Negeri Sembilan">Negeri Sembilan</option>
+            <option value="Melaka">Melaka</option>
+            <option value="Pahang">Pahang</option>
+            <option value="Terengganu">Terengganu</option>
+            <option value="Kelantan">Kelantan</option>
+            <option value="Kedah">Kedah</option>
+            <option value="Perlis">Perlis</option>
+            <option value="Sabah">Sabah</option>
+            <option value="Sarawak">Sarawak</option>
+            <option value="Putrajaya">Putrajaya</option>
+            <option value="Labuan">Labuan</option>
+          </select>
+        </div>
+        <div>
+          <label for="pf-threads" class="block text-xs font-bold text-ink mb-1">Threads Username *</label>
+          <input id="pf-threads" type="text" maxlength="30" required placeholder="@username"
+            class="w-full px-3 py-2 rounded-xl bg-paper border-2 border-ink text-sm font-semibold text-ink outline-none focus:bg-white" />
+        </div>
+        <button type="submit"
+          class="w-full py-2.5 px-4 rounded-xl bg-mint hover:bg-mintDark text-white font-display font-extrabold text-sm btn-tactile">
+          Simpan Profil
+        </button>
+      </form>
+    </div>
+  </div>
+
   <script>
+    const PORTAL_PROFILE_KEY = 'mainkejab_portal_profile_v1';
+
+    function getUnifiedProfile() {
+      const keys = [PORTAL_PROFILE_KEY, 'mainkejab_profile', 'sambungje_profile_v1', 'kata5_player'];
+      for (const k of keys) {
+        try {
+          const raw = localStorage.getItem(k);
+          if (!raw) continue;
+          const p = JSON.parse(raw);
+          const name = String(p?.name || '').trim();
+          const state = String(p?.state || '').trim();
+          const threads = String(p?.threads || '').trim().replace(/^@+/, '');
+          if (name && state) {
+            return { name, state, threads };
+          }
+        } catch (_) {}
+      }
+      return null;
+    }
+
+    function saveUnifiedProfile({ name, state, threads }) {
+      const clean = {
+        name: String(name || '').trim(),
+        state: String(state || '').trim(),
+        threads: String(threads || '').trim().replace(/^@+/, ''),
+        updatedAt: Date.now()
+      };
+      localStorage.setItem(PORTAL_PROFILE_KEY, JSON.stringify(clean));
+      localStorage.setItem('mainkejab_profile', JSON.stringify(clean));
+
+      try {
+        const prevSJ = JSON.parse(localStorage.getItem('sambungje_profile_v1') || '{}');
+        localStorage.setItem('sambungje_profile_v1', JSON.stringify({ ...prevSJ, ...clean }));
+      } catch (_) {
+        localStorage.setItem('sambungje_profile_v1', JSON.stringify(clean));
+      }
+
+      try {
+        const prevK5 = JSON.parse(localStorage.getItem('kata5_player') || '{}');
+        localStorage.setItem('kata5_player', JSON.stringify({ ...prevK5, ...clean }));
+      } catch (_) {
+        localStorage.setItem('kata5_player', JSON.stringify(clean));
+      }
+
+      return clean;
+    }
+
+    function renderWelcomeBar(profile) {
+      const bar = document.getElementById('portal-welcome-bar');
+      const text = document.getElementById('portal-welcome-text');
+      if (profile && profile.name) {
+        const threadsText = profile.threads ? ` • @${profile.threads}` : '';
+        text.textContent = `Selamat kembali, ${profile.name} (${profile.state || 'Malaysia'})${threadsText}!`;
+        bar.classList.remove('hidden');
+      }
+    }
+
     function extractTop(data) {
       const list = Array.isArray(data) ? data : (Array.isArray(data?.scores) ? data.scores : []);
       return list.length > 0 ? list[0] : null;
@@ -454,17 +566,14 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-      try {
-        const sjRaw = localStorage.getItem('sambungje_profile_v1');
-        const k5Raw = localStorage.getItem('kata5_player');
-        const profile = sjRaw ? JSON.parse(sjRaw) : (k5Raw ? JSON.parse(k5Raw) : null);
+      const profile = getUnifiedProfile();
+      if (profile) {
+        // Auto-sync ke kunci unified jika pemain datang dari kunci lama
+        saveUnifiedProfile(profile);
+        renderWelcomeBar(profile);
 
-        if (profile && profile.name) {
-          const bar = document.getElementById('portal-welcome-bar');
-          const text = document.getElementById('portal-welcome-text');
-          text.textContent = `Selamat kembali, ${profile.name} (${profile.state || 'Malaysia'})!`;
-          bar.classList.remove('hidden');
-
+        try {
+          const sjRaw = localStorage.getItem('sambungje_profile_v1');
           if (sjRaw) {
             const sjProfile = JSON.parse(sjRaw);
             const sbRaw = localStorage.getItem('sambungje_isolated_scoreboard_v1');
@@ -481,8 +590,31 @@
               }
             }
           }
+        } catch (_) {}
+      }
+
+      // Modal Edit Profil
+      const modal = document.getElementById('profile-modal');
+      document.getElementById('btn-edit-profile').addEventListener('click', () => {
+        const cur = getUnifiedProfile();
+        if (cur) {
+          document.getElementById('pf-name').value = cur.name;
+          document.getElementById('pf-state').value = cur.state;
+          document.getElementById('pf-threads').value = cur.threads ? `@${cur.threads}` : '';
         }
-      } catch (_) {}
+        modal.classList.remove('hidden');
+      });
+      document.getElementById('btn-close-profile').addEventListener('click', () => modal.classList.add('hidden'));
+      document.getElementById('portal-profile-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const saved = saveUnifiedProfile({
+          name: document.getElementById('pf-name').value,
+          state: document.getElementById('pf-state').value,
+          threads: document.getElementById('pf-threads').value
+        });
+        renderWelcomeBar(saved);
+        modal.classList.add('hidden');
+      });
 
       loadAllTopScores();
       document.getElementById('btn-refresh-scores').addEventListener('click', loadAllTopScores);
