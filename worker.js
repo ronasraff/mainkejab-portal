@@ -41,7 +41,17 @@ export default {
       });
     }
 
-    // 5. Hidangkan fail HTML / aset portal (index.html, tap-kilat.html, sambung-je.html, kata5/index.html, libas/index.html)
+    // 4c. Live Scoreboard: PARKIR (/api/parkir/scores) - Masa terpantas (ascending)
+    if (url.pathname === "/api/parkir/scores") {
+      return handleLeaderboard(request, env, "scores:parkir", (a, b) => {
+        const aTime = Number(a.timeMs || a.time || 0);
+        const bTime = Number(b.timeMs || b.time || 0);
+        if (aTime !== bTime) return aTime - bTime;
+        return (a.attempts || 1) - (b.attempts || 1);
+      });
+    }
+
+    // 5. Hidangkan fail HTML / aset portal (index.html, tap-kilat.html, sambung-je.html, kata5/index.html, libas/index.html, parkir/index.html)
     return env.ASSETS.fetch(request);
   }
 };
@@ -72,7 +82,7 @@ async function handleLeaderboard(request, env, kvKey, sortFn) {
         wave: Number(body.wave || 0),
         kills: Number(body.kills || 0),
         attempts: Number(body.attempts || 1),
-        timeMs: Number(body.timeMs || 0),
+        timeMs: Number(body.timeMs ?? body.time ?? 0),
         mode: body.mode === "practice" ? "practice" : "daily",
         date: new Date().toISOString()
       };
