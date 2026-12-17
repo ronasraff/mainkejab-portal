@@ -39,7 +39,8 @@
   </script>
 
   <style>
-    * {
+    *, *::before, *::after {
+      box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
       -webkit-user-select: none;
@@ -581,6 +582,20 @@
       'W.P. Putrajaya'
     ];
 
+    function canonicalizeMalaysiaState(rawState) {
+      const cleaned = String(rawState || '').trim();
+      if (!cleaned) return '';
+      if (MALAYSIA_STATES.includes(cleaned)) return cleaned;
+      const lower = cleaned.toLowerCase();
+      if (lower.includes('kuala lumpur') || lower === 'kl') return 'W.P. Kuala Lumpur';
+      if (lower.includes('putrajaya')) return 'W.P. Putrajaya';
+      if (lower.includes('labuan')) return 'W.P. Labuan';
+      if (lower.includes('pinang') || lower === 'penang') return 'Pulau Pinang';
+      if (lower.includes('sembilan') || lower === 'n9' || lower === 'ns') return 'Negeri Sembilan';
+      const match = MALAYSIA_STATES.find((st) => st.toLowerCase() === lower);
+      return match || cleaned;
+    }
+
     /**
      * Enjin Kesan Bunyi Web Audio API (Tiada fail luaran diperlukan)
      */
@@ -760,25 +775,7 @@
       return path;
     }
 
-    function buildDoubleSwitchbackPath(size) {
-      // Corak zig-zag bersambung sebelah-menyebelah tanpa melangkau baris atau mencipta jalan mati
-      const path = [];
-      for (let r = 0; r < size; r++) {
-        if (r % 2 === 0) {
-          for (let c = 0; c < size; c++) {
-            path.push(r * size + c);
-          }
-        } else {
-          for (let c = size - 1; c >= 0; c--) {
-            path.push(r * size + c);
-          }
-        }
-      }
-      return path;
-    }
-
     function buildSerpentineSnakePath(size) {
-      // Laluan ular berselang-seli baris & lajur untuk mencipta selekoh tajam yang 100% boleh diselesaikan
       const path = [];
       let r = 0;
       while (r < size) {
@@ -970,7 +967,6 @@
       return selected;
     }
 
-    // Dinding penghalang meningkat drastik selepas Tahap 5
     LEVELS[2].walls = generateVerifiedWalls(LEVELS[2], 4);
     LEVELS[3].walls = generateVerifiedWalls(LEVELS[3], 6);
     LEVELS[4].walls = generateVerifiedWalls(LEVELS[4], 8);
@@ -1039,9 +1035,11 @@
 
     function isProfileComplete(profile) {
       if (!profile) return false;
+      const normalizedState = canonicalizeMalaysiaState(profile.state);
+      const normalizedThreads = normalizeThreadsHandle(profile.threads);
       const nameOk = typeof profile.name === 'string' && profile.name.trim().length >= 2;
-      const stateOk = typeof profile.state === 'string' && MALAYSIA_STATES.includes(profile.state);
-      const threadsOk = typeof profile.threads === 'string' && /^@[a-zA-Z0-9._]{1,30}$/.test(profile.threads);
+      const stateOk = MALAYSIA_STATES.includes(normalizedState);
+      const threadsOk = /^@[a-zA-Z0-9._]{1,30}$/.test(normalizedThreads);
       return nameOk && stateOk && threadsOk;
     }
 
@@ -1053,7 +1051,7 @@
           if (!raw) continue;
           const p = JSON.parse(raw);
           const name = String(p?.name || '').trim();
-          const state = String(p?.state || '').trim();
+          const state = canonicalizeMalaysiaState(p?.state);
           const threads = normalizeThreadsHandle(p?.threads);
           if (name.length >= 2 && MALAYSIA_STATES.includes(state) && /^@[a-zA-Z0-9._]{1,30}$/.test(threads)) {
             return {
@@ -1072,7 +1070,7 @@
       const cleanThreadsNoAt = String(threads || '').trim().replace(/^@+/, '');
       const formattedThreads = normalizeThreadsHandle(cleanThreadsNoAt);
       const cleanName = String(name || '').trim();
-      const cleanState = String(state || '').trim();
+      const cleanState = canonicalizeMalaysiaState(state);
       const resolvedId = playerId || `sj-${cleanThreadsNoAt.toLowerCase()}`;
 
       const unifiedPayload = {
@@ -1114,7 +1112,10 @@
         const raw = safeStorageGet(PROFILE_STORAGE_KEY);
         if (!raw) return null;
         const parsed = JSON.parse(raw);
-        if (parsed) parsed.threads = normalizeThreadsHandle(parsed.threads);
+        if (parsed) {
+          parsed.state = canonicalizeMalaysiaState(parsed.state);
+          parsed.threads = normalizeThreadsHandle(parsed.threads);
+        }
         if (isProfileComplete(parsed)) {
           return parsed;
         }
@@ -1144,7 +1145,7 @@
       stopTimer();
       if (activeProfile) {
         regNameInput.value = activeProfile.name;
-        regStateSelect.value = activeProfile.state;
+        regStateSelect.value = canonicalizeMalaysiaState(activeProfile.state);
         regThreadsInput.value = activeProfile.threads.replace(/^@/, '');
       }
       regErrorEl.classList.add('hidden');
@@ -1745,7 +1746,6 @@
 
       if (targetIndex === headIndex) return;
 
-      // 1. Undur selangkah jika menyeret kembali ke petak sebelumnya
       if (playerPath.length >= 2 && targetIndex === playerPath[playerPath.length - 2]) {
         playerPath.pop();
         SoundFX.playUndo();
@@ -1753,10 +1753,8 @@
         return;
       }
 
-      // 2. Pastikan bersebelahan secara ortogon
       if (!areAdjacent(headIndex, targetIndex, size)) return;
 
-      // 3. Semak dinding merah
       if (wallSet.has(getWallKey(headIndex, targetIndex))) {
         triggerBoardShake();
         SoundFX.playBlocked();
@@ -1764,7 +1762,6 @@
         return;
       }
 
-      // 4. Tidak boleh melintas petak yang sudah dilalui
       if (playerPath.includes(targetIndex)) {
         triggerBoardShake();
         SoundFX.playBlocked();
@@ -1772,7 +1769,6 @@
         return;
       }
 
-      // 5. Semak urutan titik nombor (checkpoint)
       const targetCp = checkpointMap.get(targetIndex);
       const currentHighestCp = getHighestReachedCheckpoint();
       const nextRequiredCp = currentHighestCp + 1;
@@ -1784,7 +1780,6 @@
         return;
       }
 
-      // Langkah sah — mulakan pemasa undur jika belum bermula
       startTimerIfNeeded();
       playerPath.push(targetIndex);
 
@@ -2053,7 +2048,7 @@
     registrationForm.addEventListener('submit', (e) => {
       e.preventDefault();
       const rawName = regNameInput.value.trim();
-      const selectedState = regStateSelect.value;
+      const selectedState = canonicalizeMalaysiaState(regStateSelect.value);
       const normalizedThreads = normalizeThreadsHandle(regThreadsInput.value);
 
       if (rawName.length < 2) {
