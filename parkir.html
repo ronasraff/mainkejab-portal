@@ -43,1408 +43,1691 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-            display: ['"Space Grotesk"', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace'],
-          },
-          colors: {
-            paper: '#F6F4EF',
-            cream: '#EDE9DF',
-            ink: '#18181B',
-            coral: '#FF5A36',
-            mint: '#10B981',
-            amberjpj: '#F59E0B',
-          },
-          boxShadow: {
-            tactile: '4px 4px 0px #18181B',
-            'tactile-sm': '2px 2px 0px #18181B',
-          }
-        }
-      }
-    };
-  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     * {
+      box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
       -webkit-user-select: none;
     }
+
     html, body {
-      background-color: #121216;
-      color: #F6F4EF;
-      min-height: 100dvh;
-      overflow-x: hidden;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0f172a;
+      font-family: 'Inter', sans-serif;
       touch-action: manipulation;
+      color: #f8fafc;
     }
-    .btn-tactile {
-      border: 2px solid #18181B;
-      box-shadow: 3px 3px 0px #18181B;
-      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease;
+
+    input, select {
+      user-select: text;
+      -webkit-user-select: text;
     }
-    .btn-tactile:active {
-      transform: translate(2px, 2px);
-      box-shadow: 1px 1px 0px #18181B;
-    }
-    .ctrl-btn {
-      border: 2px solid #18181B;
-      box-shadow: 3px 3px 0px #18181B;
-      transition: transform 0.07s ease, box-shadow 0.07s ease, background-color 0.1s ease;
+
+    .game-btn {
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.1s ease;
       touch-action: none;
     }
-    .ctrl-btn.is-pressed, .ctrl-btn:active {
-      transform: translate(2px, 2px);
-      box-shadow: 1px 1px 0px #18181B;
+    .game-btn:active, .game-btn.pressed {
+      transform: translateY(3px) scale(0.97);
+      filter: brightness(1.08);
     }
-    canvas {
-      display: block;
-      touch-action: none;
+
+    .pedal-gas {
+      background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+      box-shadow: 0 5px 0 #14532d, 0 8px 16px rgba(0, 0, 0, 0.35);
+    }
+    .pedal-gas:active, .pedal-gas.pressed {
+      box-shadow: 0 2px 0 #14532d, 0 4px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    .pedal-brake {
+      background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+      box-shadow: 0 5px 0 #7f1d1d, 0 8px 16px rgba(0, 0, 0, 0.35);
+    }
+    .pedal-brake:active, .pedal-brake.pressed {
+      box-shadow: 0 2px 0 #7f1d1d, 0 4px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    .steer-btn {
+      background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+      border: 2px solid #475569;
+      box-shadow: 0 4px 0 #0f172a, 0 6px 12px rgba(0, 0, 0, 0.3);
+    }
+    .steer-btn:active, .steer-btn.pressed {
+      box-shadow: 0 1px 0 #0f172a;
+      border-color: #facc15;
+    }
+
+    .gear-active-d {
+      background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+      border-color: #93c5fd !important;
+      color: #fff !important;
+      box-shadow: 0 0 12px rgba(59, 130, 246, 0.55);
+    }
+    .gear-active-r {
+      background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+      border-color: #fde68a !important;
+      color: #fff !important;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.55);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.88); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pop-in {
+      animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
   </style>
 </head>
-<body class="flex flex-col min-h-dvh antialiased">
+<body class="flex flex-col h-full w-full max-w-md mx-auto bg-slate-950 shadow-2xl relative overflow-hidden">
 
-  <!-- Top Header -->
-  <header class="w-full max-w-4xl mx-auto px-3 pt-3 pb-2 flex items-center justify-between gap-2">
-    <div class="flex items-center gap-2 min-w-0">
-      <a href="../"
-        class="px-2.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-xs font-display font-extrabold text-white flex items-center gap-1 shrink-0 transition-colors">
-        <span>&larr;</span>
-        <span>Home</span>
+  <!-- TOP HEADER -->
+  <header class="flex items-center justify-between px-3 py-2 bg-slate-900 border-b border-slate-800 shrink-0 z-20 gap-2">
+    <div class="flex items-center gap-1.5 min-w-0">
+      <a href="../" aria-label="Kembali ke laman utama"
+        class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[10px] font-black shrink-0">
+        &larr; Home
       </a>
-
-      <div class="flex items-center gap-2 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-amber-400 text-ink border-2 border-ink shadow-tactile-sm flex items-center justify-center font-mono font-extrabold text-xs shrink-0">
-          JPJ
+      <div class="flex flex-col min-w-0">
+        <div class="flex items-center gap-1.5">
+          <span class="text-sm font-black tracking-tight text-yellow-400 whitespace-nowrap">PARKIR: JPJ</span>
+          <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">mainkejab.my</span>
         </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <h1 class="font-display font-extrabold text-base sm:text-lg tracking-tight text-white leading-none truncate">
-              PARKIR: UJIAN JPJ
-            </h1>
-            <span class="px-1.5 py-0.5 rounded bg-amber-400/20 border border-amber-400/50 text-[10px] font-mono font-bold text-amber-300">
-              V1
-            </span>
-          </div>
-          <p id="header-player-info" class="text-[11px] text-zinc-400 truncate mt-0.5">
-            mainkejab.my &bull; Litar 5 Ujian
-          </p>
+        <div id="header-subtitle" class="text-[11px] font-semibold text-slate-300 leading-tight truncate">
+          Ujian 1/5: Parkir Sisi
         </div>
       </div>
     </div>
 
-    <div class="flex items-center gap-1.5 shrink-0">
-      <button id="btn-open-profile" type="button"
-        class="px-2.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-[11px] font-mono font-bold text-zinc-200">
-        Profil
+    <div class="flex items-center gap-1 shrink-0">
+      <button id="btn-open-profile" class="flex items-center gap-1 px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[10px] font-bold max-w-[92px]">
+        <span>👤</span>
+        <span id="profile-badge-name" class="truncate">Tetamu</span>
       </button>
-      <button id="btn-toggle-sound" type="button"
-        class="px-2.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-[11px] font-mono font-bold text-zinc-200">
-        SFX: ON
+      <button id="btn-open-leaderboard" aria-label="Papan markah" class="p-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-bold">
+        🏆
+      </button>
+      <button id="btn-mute" aria-label="Toggle bunyi" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold">
+        🔊
+      </button>
+      <button id="btn-quick-reset" aria-label="Ulang ujian" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold">
+        ↺
       </button>
     </div>
   </header>
 
-  <!-- Main Stage -->
-  <main class="w-full max-w-4xl mx-auto px-3 pb-4 flex-1 flex flex-col gap-2.5">
-
-    <!-- HUD Bar -->
-    <div class="grid grid-cols-4 gap-2 bg-zinc-900 border border-zinc-800 rounded-2xl p-2 text-center">
-      <div class="bg-zinc-950/80 rounded-xl py-1.5 px-2 border border-zinc-800">
-        <div class="text-[10px] font-mono uppercase text-zinc-400">Ujian</div>
-        <div id="hud-stage" class="font-mono font-extrabold text-xs sm:text-sm text-amber-400">1/5</div>
-      </div>
-      <div class="bg-zinc-950/80 rounded-xl py-1.5 px-2 border border-zinc-800">
-        <div class="text-[10px] font-mono uppercase text-zinc-400">Baki Masa</div>
-        <div id="hud-timer" class="font-mono font-extrabold text-xs sm:text-sm text-emerald-400">60.0s</div>
-      </div>
-      <div class="bg-zinc-950/80 rounded-xl py-1.5 px-2 border border-zinc-800">
-        <div class="text-[10px] font-mono uppercase text-zinc-400">Gagal Ujian</div>
-        <div id="hud-fails" class="font-mono font-extrabold text-xs sm:text-sm text-rose-400">0/4</div>
-      </div>
-      <div class="bg-zinc-950/80 rounded-xl py-1.5 px-2 border border-zinc-800">
-        <div class="text-[10px] font-mono uppercase text-zinc-400">Anggaran Point</div>
-        <div id="hud-points" class="font-mono font-extrabold text-xs sm:text-sm text-sky-400">4000</div>
-      </div>
+  <!-- 5-LEVEL PILLS & HUD STATUS BAR -->
+  <div class="flex items-center justify-between px-3 py-1.5 bg-slate-900/95 border-b border-slate-800 shrink-0 z-20 gap-2">
+    <div class="flex items-center gap-1" id="level-pills">
+      <span data-lvl="0" class="lvl-pill px-2 py-0.5 rounded text-[10px] font-extrabold border border-yellow-400 bg-yellow-400 text-slate-950">1</span>
+      <span data-lvl="1" class="lvl-pill px-2 py-0.5 rounded text-[10px] font-extrabold border border-slate-700 bg-slate-800 text-slate-400">2</span>
+      <span data-lvl="2" class="lvl-pill px-2 py-0.5 rounded text-[10px] font-extrabold border border-slate-700 bg-slate-800 text-slate-400">3</span>
+      <span data-lvl="3" class="lvl-pill px-2 py-0.5 rounded text-[10px] font-extrabold border border-slate-700 bg-slate-800 text-slate-400">4</span>
+      <span data-lvl="4" class="lvl-pill px-2 py-0.5 rounded text-[10px] font-extrabold border border-slate-700 bg-slate-800 text-slate-400">5</span>
     </div>
 
-    <!-- Objective Banner -->
-    <div class="bg-zinc-900/90 border border-zinc-800 rounded-2xl px-3 py-2 flex items-center justify-between gap-2">
-      <div class="min-w-0">
-        <div id="stage-title" class="font-display font-extrabold text-sm text-amber-300">
-          Ujian 1: Parkir Sisi
-        </div>
-        <p id="stage-desc" class="text-xs text-zinc-300 leading-snug">
-          Undur masuk penuh ke dalam kotak parkir kuning di antara tiang tanpa langgar tiang atau garisan.
-        </p>
-      </div>
-      <div id="stage-badge" class="shrink-0 px-2.5 py-1 rounded-xl bg-zinc-800 border border-zinc-700 text-[11px] font-mono font-bold text-zinc-200">
-        HAD 60s
-      </div>
-    </div>
-
-    <!-- Canvas Container -->
-    <div class="relative w-full rounded-2xl overflow-hidden border-2 border-zinc-800 bg-zinc-950 shadow-xl">
-      <canvas id="game-canvas" class="w-full h-[360px] sm:h-[420px]"></canvas>
-
-      <!-- Start Overlay -->
-      <div id="start-overlay" class="absolute inset-0 bg-zinc-950/85 backdrop-blur-[2px] flex flex-col items-center justify-center p-4 text-center">
-        <div class="max-w-md w-full bg-zinc-900 border-2 border-zinc-700 rounded-3xl p-5 space-y-4">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 text-xs font-mono font-bold">
-            UJIAN LITAR JPJ MALAYSIA &bull; 5 UJIAN
-          </div>
-          <h2 class="font-display text-2xl font-extrabold text-white">
-            PARKIR: UJIAN JPJ
-          </h2>
-          <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">
-            Selesaikan <strong>5 ujian litar</strong> sepantas mungkin &mdash; <strong>lagi laju selesai, lagi tinggi point!</strong> Gagal <strong>4 kali</strong> pada ujian yang sama akan mula semula dari <strong>Ujian 1</strong>.
-          </p>
-          <div class="grid grid-cols-2 gap-2 text-left text-[11px] bg-zinc-950 p-3 rounded-2xl border border-zinc-800 text-zinc-300">
-            <div>&bull; 1. Parkir Sisi</div>
-            <div>&bull; 2. Bukit (Zon Kuning)</div>
-            <div>&bull; 3. Tiga Penjuru (Max 3 Gear)</div>
-            <div>&bull; 4. Selekoh S</div>
-            <div class="col-span-2">&bull; 5. Selekoh Z</div>
-          </div>
-          <button id="btn-start-game" type="button"
-            class="w-full py-3 px-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-ink font-display font-extrabold text-sm btn-tactile">
-            MULA UJIAN JPJ &rarr;
-          </button>
-        </div>
-      </div>
-
-      <!-- Fail / Roast Modal Overlay -->
-      <div id="fail-overlay" class="hidden absolute inset-0 bg-zinc-950/85 backdrop-blur-[2px] flex items-center justify-center p-4">
-        <div class="max-w-md w-full bg-zinc-900 border-2 border-rose-500/70 rounded-3xl p-5 space-y-4 text-center">
-          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/20 border border-rose-500/50 text-rose-300 text-xs font-mono font-extrabold">
-            <span id="fail-badge-text">GAGAL UJIAN (1/4)</span>
-          </div>
-
-          <div id="fail-reason" class="text-xs font-mono text-zinc-400">
-            Sebab: Tayar melepasi / memijak garisan kuning
-          </div>
-
-          <blockquote id="fail-roast-quote" class="bg-zinc-950 border border-zinc-800 rounded-2xl p-4 font-display text-base sm:text-lg font-extrabold text-white leading-snug">
-            "Cuba lagi. Kali pertama biasa lah, semua orang pun macam tu."
-          </blockquote>
-
-          <div id="fail-restart-notice" class="hidden text-xs font-bold text-amber-300 bg-amber-400/10 border border-amber-400/30 rounded-xl py-2 px-3">
-            4 kali gagal pada ujian ini! Permainan akan diset semula ke Ujian 1.
-          </div>
-
-          <button id="btn-retry-test" type="button"
-            class="w-full py-3 px-4 rounded-2xl bg-rose-500 hover:bg-rose-400 text-white font-display font-extrabold text-sm btn-tactile">
-            CUBA LAGI
-          </button>
-        </div>
-      </div>
-
-      <!-- Stage Clear Banner -->
-      <div id="stage-clear-overlay" class="hidden absolute inset-0 bg-zinc-950/80 backdrop-blur-[2px] flex items-center justify-center p-4">
-        <div class="max-w-sm w-full bg-zinc-900 border-2 border-emerald-400/70 rounded-3xl p-5 space-y-3 text-center">
-          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs font-mono font-extrabold">
-            UJIAN LULUS
-          </div>
-          <h3 id="clear-stage-title" class="font-display text-xl font-extrabold text-white">
-            Ujian 1 Selesai!
-          </h3>
-          <p id="clear-stage-time" class="font-mono text-sm text-emerald-300 font-bold">
-            Masa Ujian: 08.42s
-          </p>
-          <button id="btn-next-stage" type="button"
-            class="w-full py-3 px-4 rounded-2xl bg-emerald-400 hover:bg-emerald-300 text-ink font-display font-extrabold text-sm btn-tactile">
-            UJIAN SETERUSNYA &rarr;
-          </button>
-        </div>
-      </div>
-
-      <!-- Final Completion & Leaderboard Modal -->
-      <div id="complete-overlay" class="hidden absolute inset-0 bg-zinc-950/90 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-        <div class="max-w-lg w-full bg-zinc-900 border-2 border-amber-400 rounded-3xl p-4 sm:p-5 space-y-4 my-auto">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[10px] font-mono font-extrabold uppercase">
-                Lulus Semua 5 Ujian JPJ
-              </span>
-              <h3 class="font-display text-xl sm:text-2xl font-extrabold text-white mt-1">
-                Lesen Litar Diterima!
-              </h3>
-              <p id="final-summary-sub" class="text-[11px] font-mono text-zinc-400 mt-0.5">
-                Masa: 00.00s &bull; Gagal: 0
-              </p>
-            </div>
-            <div class="text-right">
-              <div class="text-[10px] font-mono text-zinc-400 uppercase">Jumlah Point</div>
-              <div id="final-total-score" class="font-mono text-2xl font-extrabold text-amber-400">0 pts</div>
-            </div>
-          </div>
-
-          <div id="stage-breakdown-list" class="grid grid-cols-5 gap-1.5 text-center bg-zinc-950 p-2.5 rounded-2xl border border-zinc-800"></div>
-
-          <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-display font-extrabold text-white">Papan Skor Point (Top 10)</span>
-              <span id="lb-source-badge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-zinc-800 text-zinc-300">MEMUATKAN...</span>
-            </div>
-            <div id="leaderboard-rows" class="space-y-1.5 max-h-40 overflow-y-auto text-xs font-mono"></div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <button id="btn-share-threads" type="button"
-              class="py-3 px-4 rounded-2xl bg-white hover:bg-zinc-100 text-ink font-display font-extrabold text-xs sm:text-sm btn-tactile">
-              Kongsi ke Threads
-            </button>
-            <button id="btn-play-again" type="button"
-              class="py-3 px-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-ink font-display font-extrabold text-xs sm:text-sm btn-tactile">
-              Main Semula (Kejar Point)
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Mobile & Desktop Touch Controls -->
-    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-2.5 sm:p-3 grid grid-cols-3 gap-2.5 items-center">
-      <!-- Steering Left / Right -->
-      <div class="flex items-center gap-2">
-        <button id="ctrl-left" type="button"
-          class="ctrl-btn flex-1 h-12 sm:h-14 rounded-2xl bg-zinc-800 hover:bg-zinc-700 text-white font-display font-extrabold text-lg flex items-center justify-center">
-          &larr;
-        </button>
-        <button id="ctrl-right" type="button"
-          class="ctrl-btn flex-1 h-12 sm:h-14 rounded-2xl bg-zinc-800 hover:bg-zinc-700 text-white font-display font-extrabold text-lg flex items-center justify-center">
-          &rarr;
-        </button>
-      </div>
-
-      <!-- Gear D / R -->
-      <div class="flex items-center gap-1.5 justify-center">
-        <button id="ctrl-gear-d" type="button"
-          class="ctrl-btn px-3 h-12 sm:h-14 rounded-2xl bg-emerald-400 text-ink font-mono font-extrabold text-xs sm:text-sm flex flex-col items-center justify-center leading-none">
-          <span>D</span>
-          <span class="text-[9px] font-sans font-bold mt-0.5">DEPAN</span>
-        </button>
-        <button id="ctrl-gear-r" type="button"
-          class="ctrl-btn px-3 h-12 sm:h-14 rounded-2xl bg-zinc-800 text-zinc-200 font-mono font-extrabold text-xs sm:text-sm flex flex-col items-center justify-center leading-none">
-          <span>R</span>
-          <span class="text-[9px] font-sans font-bold mt-0.5">UNDUR</span>
-        </button>
-      </div>
-
-      <!-- Gas & Brake -->
-      <div class="flex items-center gap-2">
-        <button id="ctrl-brake" type="button"
-          class="ctrl-btn flex-1 h-12 sm:h-14 rounded-2xl bg-rose-500/90 hover:bg-rose-500 text-white font-display font-extrabold text-xs sm:text-sm flex items-center justify-center">
-          BREK
-        </button>
-        <button id="ctrl-gas" type="button"
-          class="ctrl-btn flex-1 h-12 sm:h-14 rounded-2xl bg-amber-400 hover:bg-amber-300 text-ink font-display font-extrabold text-xs sm:text-sm flex items-center justify-center">
-          GAS
-        </button>
-      </div>
-    </div>
-
-    <p class="text-[11px] text-zinc-400 text-center">
-      Kawalan papan kekunci: <span class="font-mono text-zinc-300">W/S atau Up/Down</span> (Gas/Undur), <span class="font-mono text-zinc-300">A/D atau Left/Right</span> (Stereng), <span class="font-mono text-zinc-300">Space</span> (Brek).
-    </p>
-  </main>
-
-  <!-- Profile Modal -->
-  <div id="profile-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="max-w-sm w-full bg-zinc-900 border-2 border-zinc-700 rounded-3xl p-5 space-y-4">
-      <div class="flex items-center justify-between">
-        <div>
-          <h3 class="font-display font-extrabold text-lg text-white">Profil Pemain</h3>
-          <p class="text-xs text-zinc-400">Dikongsi bersama portal mainkejab.my</p>
-        </div>
-        <button id="btn-close-profile" type="button" class="w-8 h-8 rounded-full bg-zinc-800 text-zinc-200 font-bold">&times;</button>
-      </div>
-      <form id="profile-form" class="space-y-3">
-        <div>
-          <label for="inp-name" class="block text-xs font-bold text-zinc-300 mb-1">Nama *</label>
-          <input id="inp-name" type="text" maxlength="24" required placeholder="Nama anda"
-            class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-700 text-sm text-white outline-none focus:border-amber-400" />
-        </div>
-        <div>
-          <label for="inp-state" class="block text-xs font-bold text-zinc-300 mb-1">Negeri *</label>
-          <select id="inp-state" required
-            class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-700 text-sm text-white outline-none focus:border-amber-400">
-            <option value="">-- Pilih Negeri --</option>
-            <option value="Kuala Lumpur">Kuala Lumpur</option>
-            <option value="Selangor">Selangor</option>
-            <option value="Johor">Johor</option>
-            <option value="Pulau Pinang">Pulau Pinang</option>
-            <option value="Perak">Perak</option>
-            <option value="Negeri Sembilan">Negeri Sembilan</option>
-            <option value="Melaka">Melaka</option>
-            <option value="Pahang">Pahang</option>
-            <option value="Terengganu">Terengganu</option>
-            <option value="Kelantan">Kelantan</option>
-            <option value="Kedah">Kedah</option>
-            <option value="Perlis">Perlis</option>
-            <option value="Sabah">Sabah</option>
-            <option value="Sarawak">Sarawak</option>
-            <option value="Putrajaya">Putrajaya</option>
-            <option value="Labuan">Labuan</option>
-          </select>
-        </div>
-        <div>
-          <label for="inp-threads" class="block text-xs font-bold text-zinc-300 mb-1">Threads Username (Pilihan)</label>
-          <input id="inp-threads" type="text" maxlength="30" placeholder="@username"
-            class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-700 text-sm text-white outline-none focus:border-amber-400" />
-        </div>
-        <button type="submit"
-          class="w-full py-2.5 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-ink font-display font-extrabold text-sm btn-tactile">
-          Simpan Profil
-        </button>
-      </form>
+    <div class="flex items-center gap-1.5 text-[11px] font-bold">
+      <span id="hud-timer" class="px-2 py-0.5 rounded bg-slate-800 text-amber-300 border border-slate-700 tabular-nums">⏱ 01:00</span>
+      <span id="hud-gear-count" class="px-2 py-0.5 rounded bg-slate-800 text-sky-300 border border-slate-700 tabular-nums">Gear: 0</span>
     </div>
   </div>
 
-  <script>
-    const PORTAL_PROFILE_KEY = 'mainkejab_portal_profile_v1';
-    const LOCAL_SCORES_KEY = 'parkir_jpj_local_scores_v1';
-    const API_ENDPOINT = '/api/parkir/scores';
-    const TEST_TIME_LIMIT_MS = 60000;
-    const TOTAL_MAX_TIME_MS = TEST_TIME_LIMIT_MS * 5; // 300,000ms
-    const MAX_FAILS_PER_TEST = 4;
+  <!-- SHORT TIP BANNER -->
+  <div id="tip-banner" class="px-3 py-1 bg-yellow-400/15 border-b border-yellow-500/30 text-yellow-200 text-[11px] font-semibold text-center shrink-0 z-20">
+    Undur masuk petak kuning antara tiang tanpa langgar kon.
+  </div>
 
-    const ROAST_QUOTES = [
-      'Cuba lagi. Kali pertama biasa lah, semua orang pun macam tu.',
-      'Cuba lagi bro, bebal sangat kau ni.',
-      'Lain sikit eh? Ni belajar memandu ke tengah high?',
-      'Makin teruk ni... kau tak payah bawa kereta lah, bebal sangat.'
-    ];
+  <!-- MAIN CANVAS AREA -->
+  <main class="relative flex-1 w-full bg-slate-800 overflow-hidden flex items-center justify-center">
+    <canvas id="gameCanvas" class="block w-full h-full"></canvas>
 
-    const STAGES = [
-      {
-        id: 1,
-        code: 'UJIAN 1',
-        name: 'Parkir Sisi',
-        desc: 'Undur masuk penuh ke dalam kotak parkir kuning di antara tiang tanpa langgar tiang atau garisan.',
-        badge: 'HAD 60s'
-      },
-      {
-        id: 2,
-        code: 'UJIAN 2',
-        name: 'Bukit',
-        desc: 'Naik ke zon kuning, berhenti stabil 1.2s tanpa mengundur jatuh, kemudian terus ke puncak.',
-        badge: 'ZON KUNING'
-      },
-      {
-        id: 3,
-        code: 'UJIAN 3',
-        name: 'Tiga Penjuru',
-        desc: 'Pusing arah kereta menghadap ke kanan dalam ruang sempit dengan maksimum 3 tukaran gear.',
-        badge: 'MAX 3 GEAR'
-      },
-      {
-        id: 4,
-        code: 'UJIAN 4',
-        name: 'Selekoh S',
-        desc: 'Ikut laluan selekoh S ke garisan penamat hijau tanpa memijak garisan kuning atau kon.',
-        badge: 'SELEKOH S'
-      },
-      {
-        id: 5,
-        code: 'UJIAN 5',
-        name: 'Selekoh Z',
-        desc: 'Lalui selekoh tajam bersudut Z ke garisan penamat hijau tanpa langgar garisan atau pembahagi.',
-        badge: 'SELEKOH Z'
-      }
-    ];
+    <!-- Steering Wheel Badge -->
+    <div class="absolute top-2 left-2 flex items-center gap-1.5 bg-slate-900/85 backdrop-blur px-2 py-1 rounded-full border border-slate-700 pointer-events-none">
+      <svg id="wheel-icon" viewBox="0 0 24 24" class="w-4 h-4 text-yellow-400 transition-transform duration-75" fill="none" stroke="currentColor" stroke-width="2.2">
+        <circle cx="12" cy="12" r="9" />
+        <circle cx="12" cy="12" r="2" />
+        <path d="M12 10V3M10.2 13L4.5 16.5M13.8 13L19.5 16.5" />
+      </svg>
+      <span id="wheel-deg" class="text-[10px] font-bold text-slate-200 w-7 text-right tabular-nums">0°</span>
+    </div>
 
-    function calculatePoints(totalTimeMs, totalFails) {
-      const base = 1000;
-      const speedBonus = Math.max(0, Math.round((TOTAL_MAX_TIME_MS - totalTimeMs) / 100));
-      const failPenalty = totalFails * 150;
-      return Math.max(100, base + speedBonus - failPenalty);
-    }
+    <!-- Per-Test Fail Counter Pill -->
+    <div class="absolute top-2 right-2 bg-slate-900/85 backdrop-blur px-2 py-1 rounded-full border border-slate-700 pointer-events-none text-[10px] font-bold text-slate-300">
+      Gagal Ujian: <span id="fail-count-hud" class="text-rose-400 tabular-nums">0/4</span>
+    </div>
 
-    let soundEnabled = true;
-    let audioCtx = null;
-    function getAudioCtx() {
-      if (!soundEnabled) return null;
-      if (!audioCtx) {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (Ctx) audioCtx = new Ctx();
-      }
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
-      }
-      return audioCtx;
-    }
-
-    function playTone(freq, duration = 0.14, type = 'sine', gainVal = 0.08) {
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, ctx.currentTime);
-      gain.gain.setValueAtTime(gainVal, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + duration);
-    }
-
-    function playFailBuzz() {
-      playTone(170, 0.22, 'sawtooth', 0.1);
-      setTimeout(() => playTone(125, 0.28, 'sawtooth', 0.1), 130);
-    }
-
-    function playSuccessChime() {
-      playTone(587.33, 0.12, 'triangle', 0.09);
-      setTimeout(() => playTone(880, 0.22, 'triangle', 0.09), 110);
-    }
-
-    function loadProfile() {
-      const keys = [PORTAL_PROFILE_KEY, 'mainkejab_profile', 'sambungje_profile_v1', 'kata5_player'];
-      for (const k of keys) {
-        try {
-          const raw = localStorage.getItem(k);
-          if (!raw) continue;
-          const p = JSON.parse(raw);
-          if (p && String(p.name || '').trim()) {
-            return {
-              name: String(p.name).trim(),
-              state: String(p.state || 'Selangor').trim(),
-              threads: String(p.threads || '').trim().replace(/^@+/, '')
-            };
-          }
-        } catch (_) {}
-      }
-      return { name: 'Pemain', state: 'Selangor', threads: '' };
-    }
-
-    function saveProfile(p) {
-      const clean = {
-        name: String(p.name || 'Pemain').trim() || 'Pemain',
-        state: String(p.state || 'Selangor').trim() || 'Selangor',
-        threads: String(p.threads || '').trim().replace(/^@+/, ''),
-        updatedAt: Date.now()
-      };
-      localStorage.setItem(PORTAL_PROFILE_KEY, JSON.stringify(clean));
-      localStorage.setItem('mainkejab_profile', JSON.stringify(clean));
-      updateHeaderProfile();
-      return clean;
-    }
-
-    function updateHeaderProfile() {
-      const p = loadProfile();
-      const el = document.getElementById('header-player-info');
-      const th = p.threads ? ` • @${p.threads}` : '';
-      el.textContent = `${p.name} (${p.state})${th}`;
-    }
-
-    const state = {
-      phase: 'title',
-      stageIndex: 0,
-      stageFails: [0, 0, 0, 0, 0],
-      stageTimesMs: [0, 0, 0, 0, 0],
-      stageElapsedMs: 0,
-      hillHoldMs: 0,
-      hillHoldDone: false,
-      gearShifts: 0,
-      lastGear: 'D',
-      car: {
-        x: 120,
-        y: 190,
-        angle: 0,
-        speed: 0,
-        steer: 0,
-        gear: 'D',
-        w: 44,
-        h: 22
-      },
-      officer: {
-        x: 200,
-        y: 55,
-        speech: 'Perhati...',
-        speechTimer: 2.0,
-        mood: 'neutral'
-      },
-      lastRaf: 0
-    };
-
-    const input = {
-      left: false,
-      right: false,
-      gas: false,
-      brake: false
-    };
-
-    const canvas = document.getElementById('game-canvas');
-    const ctx = canvas.getContext('2d');
-    let roadPattern = null;
-
-    function createAsphaltPattern() {
-      const pCanvas = document.createElement('canvas');
-      pCanvas.width = 96;
-      pCanvas.height = 96;
-      const pCtx = pCanvas.getContext('2d');
-      pCtx.fillStyle = '#1e1e24';
-      pCtx.fillRect(0, 0, 96, 96);
-
-      for (let i = 0; i < 420; i++) {
-        const gx = (i * 37) % 96;
-        const gy = (i * 61 + (i % 7) * 11) % 96;
-        const shade = (i % 3 === 0) ? 'rgba(255,255,255,0.045)' : 'rgba(0,0,0,0.28)';
-        pCtx.fillStyle = shade;
-        pCtx.fillRect(gx, gy, 1.5, 1.5);
-      }
-      roadPattern = ctx.createPattern(pCanvas, 'repeat');
-    }
-
-    function resizeCanvas() {
-      const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.max(320, Math.floor(rect.width));
-      const h = Math.max(320, Math.floor(rect.height));
-      if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
-        canvas.width = w * dpr;
-        canvas.height = h * dpr;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-      if (!roadPattern) createAsphaltPattern();
-      setupStageGeometry(state.stageIndex, w, h, true);
-    }
-
-    let currentLayout = null;
-
-    function setupStageGeometry(idx, w, h, resetCar = true) {
-      const padX = Math.max(24, w * 0.04);
-      const padY = Math.max(24, h * 0.06);
-      const roadW = w - padX * 2;
-      const roadH = h - padY * 2;
-
-      if (idx === 0) {
-        const boxW = Math.min(112, roadW * 0.24);
-        const boxH = 44;
-        const boxX = padX + roadW * 0.56;
-        const boxY = padY + roadH * 0.58;
-        currentLayout = {
-          type: 'parallel',
-          road: { x: padX, y: padY, w: roadW, h: roadH },
-          box: { x: boxX, y: boxY, w: boxW, h: boxH },
-          cones: [
-            { x: boxX - 8, y: boxY - 6, r: 7 },
-            { x: boxX + boxW + 8, y: boxY - 6, r: 7 },
-            { x: boxX - 8, y: boxY + boxH + 6, r: 7 },
-            { x: boxX + boxW + 8, y: boxY + boxH + 6, r: 7 }
-          ],
-          officer: { x: boxX + boxW * 0.5, y: Math.max(18, boxY - 38) },
-          start: { x: padX + roadW * 0.22, y: boxY - 42, angle: 0, gear: 'R' }
-        };
-      } else if (idx === 1) {
-        const laneY = padY + roadH * 0.52;
-        const zoneX = padX + roadW * 0.52;
-        const zoneW = Math.min(96, roadW * 0.18);
-        const zoneH = 68;
-        const finishX = padX + roadW - 44;
-        currentLayout = {
-          type: 'hill',
-          road: { x: padX, y: laneY - 48, w: roadW, h: 96 },
-          zone: { x: zoneX, y: laneY - zoneH / 2, w: zoneW, h: zoneH },
-          finish: { x: finishX, y: laneY - 36, w: 22, h: 72 },
-          officer: { x: zoneX + zoneW * 0.5, y: Math.max(18, laneY - 76) },
-          start: { x: padX + 44, y: laneY, angle: 0, gear: 'D' }
-        };
-      } else if (idx === 2) {
-        const box = { x: padX + 16, y: padY + 18, w: roadW - 32, h: roadH - 36 };
-        const goal = { x: box.x + box.w - 58, y: box.y + box.h * 0.5, r: 28 };
-        currentLayout = {
-          type: 'threePoint',
-          road: box,
-          goal,
-          officer: { x: box.x + box.w * 0.5, y: Math.max(14, box.y - 14) },
-          start: { x: box.x + box.w - 64, y: box.y + box.h * 0.72, angle: Math.PI, gear: 'D' }
-        };
-      } else if (idx === 3) {
-        const topY = padY + 26;
-        const midY = padY + roadH * 0.5;
-        const botY = padY + roadH - 26;
-        const trackW = 68;
-        const seg1 = { x: padX + 16, y: topY, w: roadW * 0.44, h: trackW };
-        const seg2 = { x: padX + roadW * 0.34, y: midY - trackW / 2, w: roadW * 0.34, h: trackW };
-        const seg3 = { x: padX + roadW * 0.46, y: botY - trackW, w: roadW * 0.46, h: trackW };
-        const finish = { x: seg3.x + seg3.w - 22, y: seg3.y + 6, w: 18, h: trackW - 12 };
-        currentLayout = {
-          type: 'sBend',
-          segs: [seg1, seg2, seg3],
-          finish,
-          officer: { x: padX + roadW * 0.5, y: Math.max(16, topY - 18) },
-          start: { x: seg1.x + 36, y: seg1.y + trackW / 2, angle: 0, gear: 'D' }
-        };
-      } else {
-        const trackW = 66;
-        const topY = padY + 22;
-        const botY = padY + roadH - 22 - trackW;
-        const z1 = { x: padX + 16, y: topY, w: roadW * 0.48, h: trackW };
-        const zDiag = { x: padX + roadW * 0.32, y: topY + trackW - 6, w: roadW * 0.36, h: (botY - topY) + 12 };
-        const z2 = { x: padX + roadW * 0.46, y: botY, w: roadW * 0.48, h: trackW };
-        const finish = { x: z2.x + z2.w - 22, y: z2.y + 6, w: 18, h: trackW - 12 };
-        currentLayout = {
-          type: 'zBend',
-          segs: [z1, z2],
-          zDiag,
-          finish,
-          officer: { x: padX + roadW * 0.55, y: Math.max(16, topY - 16) },
-          start: { x: z1.x + 36, y: z1.y + trackW / 2, angle: 0, gear: 'D' }
-        };
-      }
-
-      if (resetCar && currentLayout) {
-        state.car.x = currentLayout.start.x;
-        state.car.y = currentLayout.start.y;
-        state.car.angle = currentLayout.start.angle;
-        state.car.speed = 0;
-        state.car.steer = 0;
-        state.car.gear = currentLayout.start.gear;
-        state.lastGear = currentLayout.start.gear;
-        state.gearShifts = 0;
-        state.stageElapsedMs = 0;
-        state.hillHoldMs = 0;
-        state.hillHoldDone = false;
-        state.officer.x = currentLayout.officer.x;
-        state.officer.y = currentLayout.officer.y;
-        state.officer.speech = 'Perhati...';
-        state.officer.speechTimer = 1.8;
-        state.officer.mood = 'neutral';
-        syncGearButtons();
-      }
-    }
-
-    function syncGearButtons() {
-      const btnD = document.getElementById('ctrl-gear-d');
-      const btnR = document.getElementById('ctrl-gear-r');
-      if (state.car.gear === 'D') {
-        btnD.className = 'ctrl-btn px-3 h-12 sm:h-14 rounded-2xl bg-emerald-400 text-ink font-mono font-extrabold text-xs sm:text-sm flex flex-col items-center justify-center leading-none';
-        btnR.className = 'ctrl-btn px-3 h-12 sm:h-14 rounded-2xl bg-zinc-800 text-zinc-200 font-mono font-extrabold text-xs sm:text-sm flex flex-col items-center justify-center leading-none';
-      } else {
-        btnR.className = 'ctrl-btn px-3 h-12 sm:h-14 rounded-2xl bg-amber-400 text-ink font-mono font-extrabold text-xs sm:text-sm flex flex-col items-center justify-center leading-none';
-        btnD.className = 'ctrl-btn px-3 h-12 sm:h-14 rounded-2xl bg-zinc-800 text-zinc-200 font-mono font-extrabold text-xs sm:text-sm flex flex-col items-center justify-center leading-none';
-      }
-    }
-
-    function setGear(newGear) {
-      if (state.phase !== 'playing') return;
-      if (state.car.gear !== newGear) {
-        state.car.gear = newGear;
-        state.gearShifts += 1;
-        syncGearButtons();
-        playTone(newGear === 'D' ? 520 : 420, 0.07, 'sine', 0.05);
-        if (currentLayout && currentLayout.type === 'threePoint' && state.gearShifts > 3) {
-          triggerFail('Melebihi had 3 tukaran gear dalam Ujian Tiga Penjuru');
-        }
-      }
-    }
-
-    function updateHUD() {
-      const st = STAGES[state.stageIndex];
-      document.getElementById('hud-stage').textContent = `${state.stageIndex + 1}/${STAGES.length}`;
-      const remMs = Math.max(0, TEST_TIME_LIMIT_MS - state.stageElapsedMs);
-      const remEl = document.getElementById('hud-timer');
-      remEl.textContent = `${(remMs / 1000).toFixed(1)}s`;
-      remEl.className = remMs < 10000
-        ? 'font-mono font-extrabold text-xs sm:text-sm text-rose-400'
-        : 'font-mono font-extrabold text-xs sm:text-sm text-emerald-400';
-
-      const curFails = state.stageFails[state.stageIndex] || 0;
-      document.getElementById('hud-fails').textContent = `${curFails}/${MAX_FAILS_PER_TEST}`;
-
-      const completedMs = state.stageTimesMs.slice(0, state.stageIndex).reduce((a, b) => a + b, 0);
-      const totalMs = completedMs + (state.phase === 'playing' ? state.stageElapsedMs : 0);
-      const totalFails = state.stageFails.reduce((a, b) => a + b, 0);
-      document.getElementById('hud-points').textContent = `${calculatePoints(totalMs, totalFails)}`;
-
-      document.getElementById('stage-title').textContent = `${st.code}: ${st.name}`;
-      document.getElementById('stage-desc').textContent = st.desc;
-      document.getElementById('stage-badge').textContent = st.badge;
-    }
-
-    function formatSeconds(ms) {
-      const s = Math.max(0, ms) / 1000;
-      return `${s.toFixed(2)}s`;
-    }
-
-    function setOfficerSpeech(text, mood = 'neutral', sec = 2.0) {
-      state.officer.speech = text;
-      state.officer.mood = mood;
-      state.officer.speechTimer = sec;
-    }
-
-    function triggerFail(reason) {
-      if (state.phase !== 'playing') return;
-      state.phase = 'failed';
-      playFailBuzz();
-
-      const idx = state.stageIndex;
-      state.stageFails[idx] = (state.stageFails[idx] || 0) + 1;
-      const failCount = state.stageFails[idx];
-
-      const roastIndex = Math.min(failCount - 1, ROAST_QUOTES.length - 1);
-      const quote = ROAST_QUOTES[roastIndex];
-
-      document.getElementById('fail-badge-text').textContent = `GAGAL UJIAN (${failCount}/${MAX_FAILS_PER_TEST})`;
-      document.getElementById('fail-reason').textContent = `Sebab: ${reason}`;
-      document.getElementById('fail-roast-quote').textContent = `"${quote}"`;
-      setOfficerSpeech('GAGAL!', 'bad', 2.5);
-
-      const isAutoRestart = failCount >= MAX_FAILS_PER_TEST;
-      document.getElementById('fail-restart-notice').classList.toggle('hidden', !isAutoRestart);
-      document.getElementById('fail-overlay').classList.remove('hidden');
-      updateHUD();
-    }
-
-    function handleRetryClick() {
-      const idx = state.stageIndex;
-      const failCount = state.stageFails[idx] || 0;
-      document.getElementById('fail-overlay').classList.add('hidden');
-
-      if (failCount >= MAX_FAILS_PER_TEST) {
-        resetFullRun();
-        state.phase = 'playing';
-        updateHUD();
-        return;
-      }
-
-      const rect = canvas.getBoundingClientRect();
-      setupStageGeometry(idx, Math.max(320, Math.floor(rect.width)), Math.max(320, Math.floor(rect.height)), true);
-      state.phase = 'playing';
-      updateHUD();
-    }
-
-    function completeCurrentStage() {
-      if (state.phase !== 'playing') return;
-      state.phase = 'stageClear';
-      playSuccessChime();
-      setOfficerSpeech('LULUS!', 'good', 2.5);
-
-      const elapsed = Math.min(TEST_TIME_LIMIT_MS, state.stageElapsedMs);
-      state.stageTimesMs[state.stageIndex] = elapsed;
-
-      const st = STAGES[state.stageIndex];
-      if (state.stageIndex < STAGES.length - 1) {
-        document.getElementById('clear-stage-title').textContent = `${st.code}: ${st.name} Selesai!`;
-        document.getElementById('clear-stage-time').textContent = `Masa Ujian: ${formatSeconds(elapsed)}`;
-        document.getElementById('btn-next-stage').textContent = 'UJIAN SETERUSNYA →';
-        document.getElementById('stage-clear-overlay').classList.remove('hidden');
-      } else {
-        document.getElementById('stage-clear-overlay').classList.add('hidden');
-        finishAllStages();
-      }
-      updateHUD();
-    }
-
-    function handleNextStageClick() {
-      document.getElementById('stage-clear-overlay').classList.add('hidden');
-      if (state.stageIndex < STAGES.length - 1) {
-        state.stageIndex += 1;
-        state.stageFails[state.stageIndex] = 0;
-        const rect = canvas.getBoundingClientRect();
-        setupStageGeometry(state.stageIndex, Math.max(320, Math.floor(rect.width)), Math.max(320, Math.floor(rect.height)), true);
-        state.phase = 'playing';
-        updateHUD();
-      }
-    }
-
-    function resetFullRun() {
-      state.stageIndex = 0;
-      state.stageFails = [0, 0, 0, 0, 0];
-      state.stageTimesMs = [0, 0, 0, 0, 0];
-      state.stageElapsedMs = 0;
-      const rect = canvas.getBoundingClientRect();
-      setupStageGeometry(0, Math.max(320, Math.floor(rect.width)), Math.max(320, Math.floor(rect.height)), true);
-    }
-
-    async function finishAllStages() {
-      state.phase = 'complete';
-      const totalMs = state.stageTimesMs.reduce((a, b) => a + b, 0);
-      const totalFails = state.stageFails.reduce((a, b) => a + b, 0);
-      const points = calculatePoints(totalMs, totalFails);
-      const profile = loadProfile();
-
-      document.getElementById('final-total-score').textContent = `${points} pts`;
-      document.getElementById('final-summary-sub').textContent = `Masa: ${formatSeconds(totalMs)} • Gagal: ${totalFails}`;
-
-      const breakdownEl = document.getElementById('stage-breakdown-list');
-      breakdownEl.innerHTML = state.stageTimesMs.map((ms, i) => `
-        <div class="bg-zinc-900 rounded-xl p-1.5 border border-zinc-800">
-          <div class="text-[9px] font-mono text-zinc-400">U${i + 1}</div>
-          <div class="text-[11px] font-mono font-bold text-emerald-300">${(ms / 1000).toFixed(1)}s</div>
+    <!-- MODAL: FAIL -->
+    <div id="modal-fail" class="hidden absolute inset-0 bg-slate-950/85 backdrop-blur-sm z-30 flex items-center justify-center p-4">
+      <div class="pop-in w-full max-w-xs bg-slate-900 border-2 border-rose-500 rounded-2xl p-5 text-center shadow-2xl">
+        <div class="w-12 h-12 mx-auto mb-2 rounded-full bg-rose-500/20 border border-rose-500 flex items-center justify-center text-2xl">🚫</div>
+        <h2 class="text-xl font-black text-rose-400 tracking-tight">GAGAL UJIAN JPJ</h2>
+        <div id="fail-badge-4x" class="hidden mt-1.5 inline-block px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black tracking-wide uppercase">
+          4x GAGAL — MULA SEMULA!
         </div>
-      `).join('');
+        <p id="fail-reason" class="mt-2 text-xs font-bold text-amber-300 bg-rose-950/60 border border-rose-500/30 rounded-lg py-1.5 px-2">
+          Langgar tiang / kon!
+        </p>
+        <div class="mt-3 p-3 rounded-xl bg-slate-800 border border-slate-700">
+          <div class="text-[10px] uppercase tracking-wider font-bold text-slate-400 mb-1">Kata Pegawai JPJ:</div>
+          <p id="roast-text" class="text-sm font-extrabold text-white leading-snug"></p>
+        </div>
+        <p id="auto-restart-note" class="hidden mt-2 text-[11px] font-bold text-rose-300">
+          Kembali ke Ujian 1 secara automatik dalam 3 saat...
+        </p>
+        <button id="btn-retry" class="game-btn mt-3.5 w-full py-3 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-black text-sm tracking-wide shadow-lg border-b-4 border-rose-700">
+          CUBA LAGI
+        </button>
+      </div>
+    </div>
 
-      const entry = {
-        name: profile.name,
-        state: profile.state,
-        threads: profile.threads,
-        score: points,
-        timeMs: Math.round(totalMs),
-        attempts: totalFails + 1,
-        mode: 'daily',
-        date: new Date().toISOString()
-      };
-
-      saveLocalScore(entry);
-      await submitAndLoadLeaderboard(entry);
-      document.getElementById('complete-overlay').classList.remove('hidden');
-    }
-
-    function saveLocalScore(entry) {
-      let list = [];
-      try {
-        list = JSON.parse(localStorage.getItem(LOCAL_SCORES_KEY) || '[]');
-        if (!Array.isArray(list)) list = [];
-      } catch (_) {
-        list = [];
-      }
-      list.push(entry);
-      list.sort((a, b) => {
-        if ((b.score || 0) !== (a.score || 0)) return (b.score || 0) - (a.score || 0);
-        return (a.timeMs || 0) - (b.timeMs || 0);
-      });
-      list = list.slice(0, 20);
-      localStorage.setItem(LOCAL_SCORES_KEY, JSON.stringify(list));
-      return list;
-    }
-
-    async function submitAndLoadLeaderboard(entry) {
-      const badge = document.getElementById('lb-source-badge');
-      let list = [];
-      try {
-        const postRes = await fetch(API_ENDPOINT, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(entry)
-        });
-        const getRes = await fetch(API_ENDPOINT, { cache: 'no-store' });
-        if (getRes.ok) {
-          const data = await getRes.json();
-          if (Array.isArray(data) && data.length > 0) {
-            list = data;
-            badge.textContent = 'LIVE KV';
-            badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
-          } else if (postRes.ok) {
-            const pData = await postRes.json();
-            if (Array.isArray(pData?.scores) && pData.scores.length > 0) {
-              list = pData.scores;
-              badge.textContent = 'LIVE KV';
-            }
-          }
-        }
-      } catch (_) {}
-
-      if (list.length === 0) {
-        try {
-          list = JSON.parse(localStorage.getItem(LOCAL_SCORES_KEY) || '[]');
-        } catch (_) {
-          list = [entry];
-        }
-        badge.textContent = 'LOKAL';
-        badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-amber-400/20 text-amber-300 border border-amber-400/40';
-      }
-
-      list.sort((a, b) => {
-        if ((b.score || 0) !== (a.score || 0)) return (b.score || 0) - (a.score || 0);
-        return (a.timeMs || 0) - (b.timeMs || 0);
-      });
-      renderLeaderboard(list.slice(0, 10));
-    }
-
-    function renderLeaderboard(rows) {
-      const container = document.getElementById('leaderboard-rows');
-      if (!rows || rows.length === 0) {
-        container.innerHTML = '<div class="text-zinc-400 text-center py-2">Belum ada rekod.</div>';
-        return;
-      }
-      container.innerHTML = rows.map((r, i) => {
-        const th = r.threads ? ` @${String(r.threads).replace(/^@+/, '')}` : '';
-        return `
-          <div class="flex items-center justify-between gap-2 bg-zinc-900/90 px-2.5 py-1.5 rounded-xl border border-zinc-800">
-            <div class="truncate text-zinc-200">
-              <span class="text-amber-400 font-extrabold">#${i + 1}</span>
-              <span class="font-bold ml-1">${escapeHtml(r.name || 'Pemain')}</span>
-              <span class="text-zinc-400">(${escapeHtml(r.state || 'MY')})${escapeHtml(th)}</span>
-            </div>
-            <span class="text-emerald-400 font-extrabold shrink-0">${Number(r.score || 0)} pts</span>
+    <!-- MODAL: PASS SINGLE TEST -->
+    <div id="modal-pass" class="hidden absolute inset-0 bg-slate-950/85 backdrop-blur-sm z-30 flex items-center justify-center p-4">
+      <div class="pop-in w-full max-w-xs bg-slate-900 border-2 border-emerald-500 rounded-2xl p-5 text-center shadow-2xl">
+        <div class="w-12 h-12 mx-auto mb-2 rounded-full bg-emerald-500/20 border border-emerald-500 flex items-center justify-center text-2xl">✅</div>
+        <h2 id="pass-title" class="text-xl font-black text-emerald-400 tracking-tight">LULUS UJIAN!</h2>
+        <p class="mt-1 text-xs font-semibold text-slate-300">Mantap! Teruskan ke ujian seterusnya.</p>
+        <div class="mt-3 grid grid-cols-2 gap-2">
+          <div class="p-2 rounded-xl bg-slate-800 border border-slate-700">
+            <div class="text-[10px] font-bold text-slate-400 uppercase">Masa Ujian</div>
+            <div id="pass-time" class="text-base font-black text-amber-300 tabular-nums">0.0s</div>
           </div>
-        `;
-      }).join('');
-    }
+          <div class="p-2 rounded-xl bg-slate-800 border border-slate-700">
+            <div class="text-[10px] font-bold text-slate-400 uppercase">Tukar Gear</div>
+            <div id="pass-shifts" class="text-base font-black text-sky-300 tabular-nums">0</div>
+          </div>
+        </div>
+        <button id="btn-next" class="game-btn mt-4 w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm tracking-wide shadow-lg border-b-4 border-emerald-700">
+          SETERUSNYA
+        </button>
+      </div>
+    </div>
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, s => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[s]));
-    }
+    <!-- MODAL: FINAL SUMMARY (ALL 5 TESTS DONE) -->
+    <div id="modal-summary" class="hidden absolute inset-0 bg-slate-950/90 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+      <div class="pop-in w-full max-w-xs bg-slate-900 border-2 border-yellow-400 rounded-2xl p-4 text-center shadow-2xl max-h-[90vh] overflow-y-auto">
+        <div class="text-3xl mb-1">🏆</div>
+        <h2 class="text-lg font-black text-yellow-400 leading-tight">LULUS UJIAN JPJ!</h2>
+        <p class="mt-1 text-xs font-semibold text-slate-300">Tahniah! Semua 5 ujian litar selesai.</p>
 
-    function pointInRect(px, py, r) {
-      return px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h;
-    }
+        <div class="mt-3 p-2.5 rounded-xl bg-slate-800 border border-slate-700">
+          <div class="text-[10px] font-bold text-slate-400 uppercase">Jumlah Point Terkumpul</div>
+          <div id="summary-total-score" class="text-2xl font-black text-yellow-400 tabular-nums">0 pts</div>
+          <div id="summary-total-time" class="text-xs font-bold text-amber-300 tabular-nums mt-0.5">Masa: 0.00s</div>
+          <div id="summary-submit-status" class="mt-1 text-[10px] font-bold text-emerald-400">Menyimpan rekod...</div>
+        </div>
 
-    function getCarCorners() {
-      const c = state.car;
-      const hw = c.w * 0.45;
-      const hh = c.h * 0.44;
-      const cos = Math.cos(c.angle);
-      const sin = Math.sin(c.angle);
-      const localPts = [
-        [-hw, -hh],
-        [hw, -hh],
-        [hw, hh],
-        [-hw, hh]
+        <div id="summary-breakdown" class="mt-2.5 space-y-1 text-left text-[11px] font-semibold"></div>
+
+        <button id="btn-summary-leaderboard" class="game-btn mt-3 w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs border-b-4 border-amber-600">
+          Lihat Papan Point (Top 10)
+        </button>
+        <button id="btn-share" class="game-btn mt-2 w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs border-b-4 border-sky-700">
+          Kongsi ke Threads
+        </button>
+        <div id="share-toast" class="hidden mt-1.5 text-[11px] font-bold text-emerald-400">
+          Disalin ke papan keratan!
+        </div>
+        <button id="btn-play-again" class="game-btn mt-2 w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs border border-slate-600">
+          Main Semula Dari Ujian 1
+        </button>
+      </div>
+    </div>
+
+    <!-- MODAL: LEADERBOARD (TOP 10 HIGHEST POINTS) -->
+    <div id="modal-leaderboard" class="hidden absolute inset-0 bg-slate-950/90 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+      <div class="pop-in w-full max-w-xs bg-slate-900 border-2 border-amber-400 rounded-2xl p-4 shadow-2xl flex flex-col max-h-[85vh]">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-2">
+            <h2 class="text-base font-black text-amber-400">TOP 10 POINT</h2>
+            <span id="lb-mode-badge" class="text-[9px] font-black px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-slate-300">LOKAL</span>
+          </div>
+          <button id="btn-close-leaderboard" class="p-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white text-xs font-bold">✕</button>
+        </div>
+
+        <div id="lb-list" class="flex-1 overflow-y-auto space-y-1.5 pr-1 text-xs">
+          <div class="text-center text-slate-400 py-6">Memuatkan rekod...</div>
+        </div>
+
+        <button id="btn-refresh-leaderboard" class="game-btn mt-3 w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-xs border border-slate-700">
+          Muat Semula
+        </button>
+      </div>
+    </div>
+
+    <!-- MODAL: SHARED PLAYER PROFILE -->
+    <div id="modal-profile" class="hidden absolute inset-0 bg-slate-950/90 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div class="pop-in w-full max-w-xs bg-slate-900 border-2 border-yellow-400 rounded-2xl p-5 shadow-2xl">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-base font-black text-yellow-400">Profil Pemain</h2>
+          <button id="btn-close-profile" class="p-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white text-xs font-bold">✕</button>
+        </div>
+        <form id="form-profile" class="space-y-3 text-left">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1" for="prof-name">Nama <span class="text-rose-400">*</span></label>
+            <input id="prof-name" type="text" required maxlength="24" placeholder="Contoh: Amirul" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-600 text-white text-xs font-semibold focus:outline-none focus:border-yellow-400" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1" for="prof-state">Negeri</label>
+            <select id="prof-state" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-600 text-white text-xs font-semibold focus:outline-none focus:border-yellow-400">
+              <option value="Selangor">Selangor</option>
+              <option value="WP Kuala Lumpur">WP Kuala Lumpur</option>
+              <option value="Johor">Johor</option>
+              <option value="Pulau Pinang">Pulau Pinang</option>
+              <option value="Perak">Perak</option>
+              <option value="Kedah">Kedah</option>
+              <option value="Kelantan">Kelantan</option>
+              <option value="Terengganu">Terengganu</option>
+              <option value="Pahang">Pahang</option>
+              <option value="Negeri Sembilan">Negeri Sembilan</option>
+              <option value="Melaka">Melaka</option>
+              <option value="Perlis">Perlis</option>
+              <option value="Sabah">Sabah</option>
+              <option value="Sarawak">Sarawak</option>
+              <option value="WP Putrajaya">WP Putrajaya</option>
+              <option value="WP Labuan">WP Labuan</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1" for="prof-threads">Username Threads (pilihan)</label>
+            <input id="prof-threads" type="text" maxlength="30" placeholder="@username" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-600 text-white text-xs font-semibold focus:outline-none focus:border-yellow-400" />
+          </div>
+          <button type="submit" class="game-btn w-full py-2.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-black text-xs border-b-4 border-yellow-600">
+            Simpan Profil
+          </button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <!-- MOBILE-FIRST TOUCH CONTROLS -->
+  <footer class="bg-slate-900 border-t border-slate-800 px-3 pt-2 pb-3 shrink-0 z-20">
+    <div class="flex items-center justify-between gap-2 mb-2">
+      <div class="flex items-center gap-2 flex-1">
+        <button id="btn-gear-d" class="game-btn flex-1 py-2 rounded-xl border-2 border-slate-700 bg-slate-800 text-slate-300 font-black text-xs tracking-wide gear-active-d">
+          D • DEPAN
+        </button>
+        <button id="btn-gear-r" class="game-btn flex-1 py-2 rounded-xl border-2 border-slate-700 bg-slate-800 text-slate-300 font-black text-xs tracking-wide">
+          R • UNDUR
+        </button>
+      </div>
+      <div class="text-[9px] font-bold text-slate-400 text-right leading-tight hidden sm:block">
+        WASD / Arrow<br/>Space: Brek • R: Ulang
+      </div>
+    </div>
+
+    <div class="grid grid-cols-4 gap-2 items-stretch h-16">
+      <button id="btn-left" aria-label="Stereng kiri" class="game-btn steer-btn rounded-xl flex items-center justify-center text-white text-xl font-black">
+        ◀
+      </button>
+      <button id="btn-right" aria-label="Stereng kanan" class="game-btn steer-btn rounded-xl flex items-center justify-center text-white text-xl font-black">
+        ▶
+      </button>
+      <button id="btn-brake" class="game-btn pedal-brake rounded-xl flex flex-col items-center justify-center text-white font-black leading-none">
+        <span class="text-xs">BREK</span>
+        <span class="text-[9px] opacity-90 mt-0.5">BERHENTI</span>
+      </button>
+      <button id="btn-gas" class="game-btn pedal-gas rounded-xl flex flex-col items-center justify-center text-white font-black leading-none">
+        <span class="text-xs">MINYAK</span>
+        <span class="text-[9px] opacity-90 mt-0.5">TEKAN</span>
+      </button>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // --- 1. CONSTANTS & EXACT ROAST ESCALATION ---
+      const TIME_LIMIT_SEC = 60;
+      const TOTAL_MAX_SEC = TIME_LIMIT_SEC * 5;
+      const PROFILE_KEYS = ['mainkejab_profile', 'player_profile', 'mk_profile', 'user_profile'];
+      const LOCAL_SCORES_KEY = 'parkir_scores_local';
+      const ROAST_MESSAGES = [
+        'Cuba lagi. Kali pertama biasa lah, semua orang pun macam tu.',
+        'Cuba lagi bro, bebal sangat kau ni.',
+        'Lain sikit eh? Ni belajar memandu ke tengah high?',
+        'Makin teruk ni... kau tak payah bawa kereta lah, bebal sangat.'
       ];
-      return localPts.map(([lx, ly]) => ({
-        x: c.x + lx * cos - ly * sin,
-        y: c.y + lx * sin + ly * cos
-      }));
-    }
 
-    function stepPhysics(dt) {
-      if (state.phase !== 'playing') return;
-
-      state.stageElapsedMs += dt * 1000;
-      if (state.stageElapsedMs >= TEST_TIME_LIMIT_MS) {
-        state.stageElapsedMs = TEST_TIME_LIMIT_MS;
-        triggerFail('Masa 60 saat tamat sebelum ujian selesai');
-        return;
+      function getRoastMessage(failNum) {
+        if (failNum <= 1) return ROAST_MESSAGES[0];
+        if (failNum === 2) return ROAST_MESSAGES[1];
+        if (failNum === 3) return ROAST_MESSAGES[2];
+        return ROAST_MESSAGES[3];
       }
 
-      if (state.officer.speechTimer > 0) {
-        state.officer.speechTimer -= dt;
-        if (state.officer.speechTimer <= 0) {
-          state.officer.speech = 'Perhati...';
-          state.officer.mood = 'neutral';
-        }
+      // Lagi laju selesai, lagi tinggi point
+      function calculatePoints(totalSec) {
+        const remainingSec = Math.max(0, TOTAL_MAX_SEC - Number(totalSec || 0));
+        return Math.max(100, 1000 + Math.round(remainingSec * 10));
       }
 
-      const c = state.car;
-      const steerInput = (input.right ? 1 : 0) - (input.left ? 1 : 0);
-      c.steer += (steerInput - c.steer) * Math.min(1, dt * 12);
+      // --- 2. AUDIO SYNTHESIZER (Web Audio API) ---
+      let audioCtx = null;
+      let isMuted = false;
 
-      const dirSign = c.gear === 'R' ? -1 : 1;
-      const accelRate = 240;
-      const maxSpeed = 125;
-
-      if (input.brake) {
-        c.speed *= Math.pow(0.001, dt);
-        if (Math.abs(c.speed) < 3) c.speed = 0;
-      } else if (input.gas) {
-        c.speed += dirSign * accelRate * dt;
-        if (c.speed > maxSpeed) c.speed = maxSpeed;
-        if (c.speed < -maxSpeed * 0.85) c.speed = -maxSpeed * 0.85;
-      } else {
-        c.speed *= Math.pow(0.08, dt);
-        if (Math.abs(c.speed) < 2) c.speed = 0;
+      function initAudio() {
+        try {
+          if (!audioCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) audioCtx = new AC();
+          }
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(function () {});
+          }
+        } catch (e) {}
       }
 
-      if (currentLayout && currentLayout.type === 'hill') {
-        const inZone = pointInRect(c.x, c.y, currentLayout.zone);
-        const pastZone = c.x > currentLayout.zone.x + currentLayout.zone.w;
-        if (!inZone && !pastZone && !input.gas) {
-          c.speed -= 42 * dt;
-          if (c.speed < -75) c.speed = -75;
-        }
+      function playTone(freq, dur, type, vol) {
+        if (isMuted || !audioCtx) return;
+        try {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(vol || 0.1, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + dur);
+        } catch (e) {}
       }
 
-      if (Math.abs(c.speed) > 1) {
-        const turnFactor = (c.speed / maxSpeed) * 2.55;
-        c.angle += c.steer * turnFactor * dt;
+      function sfxGear() { playTone(320, 0.055, 'sine', 0.07); }
+      function sfxStart() { playTone(520, 0.09, 'triangle', 0.08); }
+      function sfxFail() {
+        playTone(170, 0.2, 'sawtooth', 0.12);
+        setTimeout(function () { playTone(115, 0.3, 'sawtooth', 0.12); }, 110);
+      }
+      function sfxPass() {
+        playTone(523.25, 0.11, 'triangle', 0.1);
+        setTimeout(function () { playTone(659.25, 0.13, 'triangle', 0.1); }, 100);
+        setTimeout(function () { playTone(783.99, 0.24, 'triangle', 0.12); }, 200);
       }
 
-      c.x += Math.cos(c.angle) * c.speed * dt;
-      c.y += Math.sin(c.angle) * c.speed * dt;
+      // --- 3. SHARED PLAYER PROFILE (localStorage) ---
+      let playerProfile = { name: '', state: 'Selangor', threads: '' };
 
-      evaluateStageRules(dt);
-      updateHUD();
-    }
+      function loadProfile() {
+        for (let i = 0; i < PROFILE_KEYS.length; i++) {
+          try {
+            const raw = localStorage.getItem(PROFILE_KEYS[i]);
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (parsed && typeof parsed.name === 'string' && parsed.name.trim()) {
+                playerProfile = {
+                  name: parsed.name.trim(),
+                  state: parsed.state || 'Selangor',
+                  threads: parsed.threads || ''
+                };
+                break;
+              }
+            }
+          } catch (e) {}
+        }
+        updateProfileUI();
+      }
 
-    function evaluateStageRules(dt) {
-      const c = state.car;
-      const corners = getCarCorners();
-      const L = currentLayout;
-      if (!L) return;
+      function saveProfile(prof) {
+        playerProfile = {
+          name: prof.name.trim(),
+          state: prof.state || 'Selangor',
+          threads: (prof.threads || '').trim()
+        };
+        try {
+          localStorage.setItem('mainkejab_profile', JSON.stringify(playerProfile));
+        } catch (e) {}
+        updateProfileUI();
+      }
 
-      if (L.type === 'parallel') {
-        const outRoad = corners.some(p => !pointInRect(p.x, p.y, L.road));
-        if (outRoad) {
-          triggerFail('Keluar kawasan litar parkir sisi');
-          return;
-        }
-        const hitCone = L.cones.some(cn => Math.hypot(c.x - cn.x, c.y - cn.y) < cn.r + 12);
-        if (hitCone) {
-          triggerFail('Terlanggar kon / tiang petak parkir');
-          return;
-        }
-        const allInBox = corners.every(p => pointInRect(p.x, p.y, L.box));
-        if (allInBox && Math.abs(c.speed) < 6 && !input.gas) {
-          completeCurrentStage();
-        }
-      } else if (L.type === 'hill') {
-        const outRoad = corners.some(p => !pointInRect(p.x, p.y, L.road));
-        if (outRoad) {
-          triggerFail('Keluar garisan laluan bukit');
-          return;
-        }
-        if (c.x < L.zone.x - 36 && c.speed < -25) {
-          triggerFail('Kereta mengundur jauh ke belakang di bukit');
-          return;
-        }
+      function updateProfileUI() {
+        document.getElementById('profile-badge-name').textContent = playerProfile.name || 'Tetamu';
+      }
 
-        const inZone = pointInRect(c.x, c.y, L.zone);
-        if (inZone && !state.hillHoldDone) {
-          if (Math.abs(c.speed) < 8) {
-            state.hillHoldMs += dt * 1000;
-            setOfficerSpeech(`Tahan... ${(state.hillHoldMs / 1000).toFixed(1)}s`, 'neutral', 0.4);
-            if (state.hillHoldMs >= 1200) {
-              state.hillHoldDone = true;
-              setOfficerSpeech('Bagus! Jalan terus!', 'good', 2.0);
-              playTone(660, 0.1, 'sine', 0.06);
+      function openProfileModal() {
+        document.getElementById('prof-name').value = playerProfile.name;
+        document.getElementById('prof-state').value = playerProfile.state || 'Selangor';
+        document.getElementById('prof-threads').value = playerProfile.threads || '';
+        document.getElementById('modal-profile').classList.remove('hidden');
+      }
+
+      function closeProfileModal() {
+        document.getElementById('modal-profile').classList.add('hidden');
+      }
+
+      // --- 4. LEADERBOARD API (/api/parkir/scores + localStorage fallback) ---
+      function getLocalScores() {
+        try {
+          const raw = localStorage.getItem(LOCAL_SCORES_KEY);
+          if (raw) {
+            const arr = JSON.parse(raw);
+            if (Array.isArray(arr)) return arr;
+          }
+        } catch (e) {}
+        return [];
+      }
+
+      function getEntryPoints(item) {
+        if (item && Number.isFinite(Number(item.points))) return Number(item.points);
+        if (item && Number.isFinite(Number(item.score)) && Number(item.score) > 60) return Number(item.score);
+        const t = Number(item && (item.time != null ? item.time : item.score));
+        return calculatePoints(Number.isFinite(t) ? t : TOTAL_MAX_SEC);
+      }
+
+      function sortScoresDesc(list) {
+        return list.slice().sort(function (a, b) {
+          const pa = getEntryPoints(a);
+          const pb = getEntryPoints(b);
+          if (pb !== pa) return pb - pa;
+          const ta = Number(a && a.time != null ? a.time : TOTAL_MAX_SEC);
+          const tb = Number(b && b.time != null ? b.time : TOTAL_MAX_SEC);
+          return ta - tb;
+        });
+      }
+
+      function saveLocalScore(entry) {
+        const list = sortScoresDesc(getLocalScores().concat([entry])).slice(0, 20);
+        try {
+          localStorage.setItem(LOCAL_SCORES_KEY, JSON.stringify(list));
+        } catch (e) {}
+        return list;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      async function fetchAndRenderLeaderboard() {
+        const listEl = document.getElementById('lb-list');
+        const badgeEl = document.getElementById('lb-mode-badge');
+        listEl.innerHTML = '<div class="text-center text-slate-400 py-6">Memuatkan rekod...</div>';
+
+        let scores = [];
+        let isLive = false;
+
+        try {
+          const res = await fetch('/api/parkir/scores', { method: 'GET', cache: 'no-store' });
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data)) {
+              scores = sortScoresDesc(data).slice(0, 10);
+              isLive = true;
+            } else if (data && Array.isArray(data.scores)) {
+              scores = sortScoresDesc(data.scores).slice(0, 10);
+              isLive = true;
             }
           }
-        } else if (c.x > L.zone.x + L.zone.w && !state.hillHoldDone) {
-          triggerFail('Terlepas zon kuning bukit tanpa berhenti stabil');
+        } catch (e) {}
+
+        if (!isLive) {
+          scores = sortScoresDesc(getLocalScores()).slice(0, 10);
+          badgeEl.textContent = 'LOKAL';
+          badgeEl.className = 'text-[9px] font-black px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-amber-300';
+        } else {
+          badgeEl.textContent = 'LIVE';
+          badgeEl.className = 'text-[9px] font-black px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/50 text-emerald-300';
+        }
+
+        if (scores.length === 0) {
+          listEl.innerHTML = '<div class="text-center text-slate-400 py-6">Belum ada rekod. Jadi orang pertama tamatkan semua 5 ujian!</div>';
           return;
         }
 
-        if (state.hillHoldDone && pointInRect(c.x, c.y, L.finish)) {
-          completeCurrentStage();
-        }
-      } else if (L.type === 'threePoint') {
-        const outBox = corners.some(p => !pointInRect(p.x, p.y, L.road));
-        if (outBox) {
-          triggerFail('Tayar memijak / melepasi garisan Tiga Penjuru');
-          return;
-        }
-        if (state.gearShifts > 3) {
-          triggerFail('Melebihi had 3 tukaran gear');
-          return;
-        }
-        const distGoal = Math.hypot(c.x - L.goal.x, c.y - L.goal.y);
-        const normAngle = Math.atan2(Math.sin(c.angle), Math.cos(c.angle));
-        if (distGoal < L.goal.r && Math.abs(normAngle) < 0.55 && Math.abs(c.speed) < 15) {
-          completeCurrentStage();
-        }
-      } else if (L.type === 'sBend' || L.type === 'zBend') {
-        const validPolys = L.zDiag ? [...L.segs, L.zDiag] : L.segs;
-        const allOnRoad = corners.every(p => validPolys.some(seg => pointInRect(p.x, p.y, seg)));
-        if (!allOnRoad) {
-          triggerFail(`Tayar melepasi garisan kuning ${STAGES[state.stageIndex].name}`);
-          return;
-        }
-        if (pointInRect(c.x, c.y, L.finish)) {
-          completeCurrentStage();
-        }
-      }
-    }
-
-    function drawCircuit() {
-      const rect = canvas.getBoundingClientRect();
-      const w = Math.max(320, Math.floor(rect.width));
-      const h = Math.max(320, Math.floor(rect.height));
-
-      ctx.fillStyle = '#141916';
-      ctx.fillRect(0, 0, w, h);
-
-      const L = currentLayout;
-      if (!L) return;
-
-      ctx.fillStyle = roadPattern || '#1e1e24';
-
-      if (L.type === 'parallel') {
-        ctx.fillRect(L.road.x, L.road.y, L.road.w, L.road.h);
-        ctx.strokeStyle = '#FACC15';
-        ctx.lineWidth = 2.5;
-        ctx.strokeRect(L.road.x, L.road.y, L.road.w, L.road.h);
-
-        ctx.fillStyle = 'rgba(250, 204, 21, 0.14)';
-        ctx.fillRect(L.box.x, L.box.y, L.box.w, L.box.h);
-        ctx.strokeStyle = '#FACC15';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(L.box.x, L.box.y, L.box.w, L.box.h);
-
-        L.cones.forEach(cn => {
-          ctx.beginPath();
-          ctx.arc(cn.x, cn.y, cn.r, 0, Math.PI * 2);
-          ctx.fillStyle = '#FF5A36';
-          ctx.fill();
-          ctx.lineWidth = 2;
-          ctx.strokeStyle = '#FFFFFF';
-          ctx.stroke();
-        });
-      } else if (L.type === 'hill') {
-        ctx.fillRect(L.road.x, L.road.y, L.road.w, L.road.h);
-        ctx.strokeStyle = '#FACC15';
-        ctx.lineWidth = 2.5;
-        ctx.strokeRect(L.road.x, L.road.y, L.road.w, L.road.h);
-
-        ctx.fillStyle = state.hillHoldDone ? 'rgba(16, 185, 129, 0.25)' : 'rgba(250, 204, 21, 0.24)';
-        ctx.fillRect(L.zone.x, L.zone.y, L.zone.w, L.zone.h);
-        ctx.strokeStyle = state.hillHoldDone ? '#34D399' : '#FACC15';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(L.zone.x, L.zone.y, L.zone.w, L.zone.h);
-
-        ctx.fillStyle = 'rgba(16, 185, 129, 0.35)';
-        ctx.fillRect(L.finish.x, L.finish.y, L.finish.w, L.finish.h);
-        ctx.strokeStyle = '#34D399';
-        ctx.strokeRect(L.finish.x, L.finish.y, L.finish.w, L.finish.h);
-      } else if (L.type === 'threePoint') {
-        ctx.fillRect(L.road.x, L.road.y, L.road.w, L.road.h);
-        ctx.strokeStyle = '#FACC15';
-        ctx.lineWidth = 2.5;
-        ctx.strokeRect(L.road.x, L.road.y, L.road.w, L.road.h);
-
-        ctx.beginPath();
-        ctx.arc(L.goal.x, L.goal.y, L.goal.r, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(16, 185, 129, 0.22)';
-        ctx.fill();
-        ctx.strokeStyle = '#34D399';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        ctx.fillStyle = '#FACC15';
-        ctx.font = 'bold 12px "JetBrains Mono", monospace';
-        ctx.fillText(`TUKAR GEAR: ${state.gearShifts}/3`, L.road.x + 12, L.road.y + 20);
-      } else if (L.type === 'sBend' || L.type === 'zBend') {
-        const polys = L.zDiag ? [...L.segs, L.zDiag] : L.segs;
-        polys.forEach(seg => {
-          ctx.fillStyle = roadPattern || '#1e1e24';
-          ctx.fillRect(seg.x, seg.y, seg.w, seg.h);
-          ctx.strokeStyle = '#FACC15';
-          ctx.lineWidth = 2;
-          ctx.strokeRect(seg.x, seg.y, seg.w, seg.h);
-        });
-        ctx.fillStyle = 'rgba(16, 185, 129, 0.35)';
-        ctx.fillRect(L.finish.x, L.finish.y, L.finish.w, L.finish.h);
-        ctx.strokeStyle = '#34D399';
-        ctx.strokeRect(L.finish.x, L.finish.y, L.finish.w, L.finish.h);
+        listEl.innerHTML = scores.map(function (item, idx) {
+          const rankIcon = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : '#' + (idx + 1)));
+          const safeName = escapeHtml(item.name || 'Tetamu');
+          const safeState = escapeHtml(item.state || '');
+          const pts = getEntryPoints(item);
+          const tVal = Number(item.time);
+          const subMeta = Number.isFinite(tVal) ? (safeState + (safeState ? ' • ' : '') + tVal.toFixed(2) + 's') : safeState;
+          return (
+            '<div class="flex items-center justify-between px-2.5 py-2 rounded-xl bg-slate-800 border border-slate-700">' +
+              '<div class="flex items-center gap-2 min-w-0">' +
+                '<span class="w-6 text-center font-black text-amber-300 shrink-0">' + rankIcon + '</span>' +
+                '<div class="min-w-0">' +
+                  '<div class="font-extrabold text-white truncate">' + safeName + '</div>' +
+                  '<div class="text-[10px] text-slate-400 truncate">' + escapeHtml(subMeta) + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<span class="font-black text-emerald-400 tabular-nums shrink-0 ml-2">' + pts + ' pts</span>' +
+            '</div>'
+          );
+        }).join('');
       }
 
-      drawJPJOfficer();
-      drawCar();
-    }
+      async function submitScore(totalSec, breakdownArr) {
+        const statusEl = document.getElementById('summary-submit-status');
+        const points = calculatePoints(totalSec);
+        const payload = {
+          name: playerProfile.name || 'Tetamu',
+          state: playerProfile.state || 'Selangor',
+          threads: playerProfile.threads || '',
+          score: points,
+          points: points,
+          time: Number(totalSec.toFixed(2)),
+          breakdown: breakdownArr.map(function (t) { return Number(t.toFixed(2)); }),
+          date: new Date().toISOString()
+        };
 
-    function drawJPJOfficer() {
-      const o = state.officer;
-      const dx = state.car.x - o.x;
-      const dy = state.car.y - o.y;
-      const lookAngle = Math.atan2(dy, dx);
+        saveLocalScore(payload);
+        statusEl.textContent = 'Menghantar ke papan point...';
+        statusEl.className = 'mt-1 text-[10px] font-bold text-amber-300';
 
-      ctx.save();
-      ctx.translate(o.x, o.y);
+        try {
+          const res = await fetch('/api/parkir/scores', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (res.ok) {
+            statusEl.textContent = 'Rekod berjaya disimpan (LIVE)!';
+            statusEl.className = 'mt-1 text-[10px] font-bold text-emerald-400';
+            return;
+          }
+        } catch (e) {}
 
-      ctx.fillStyle = '#1D4ED8';
-      ctx.beginPath();
-      ctx.roundRect(-9, 3, 18, 10, 4);
-      ctx.fill();
-      ctx.strokeStyle = '#0F172A';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-
-      ctx.save();
-      ctx.rotate(lookAngle);
-      ctx.fillStyle = '#FDBA74';
-      ctx.beginPath();
-      ctx.arc(0, 0, 7.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = '#1E3A8A';
-      ctx.beginPath();
-      ctx.arc(0, -1, 7.5, Math.PI * 0.85, Math.PI * 2.15);
-      ctx.fill();
-      ctx.fillRect(2, -2.5, 7, 3);
-      ctx.restore();
-
-      if (o.speech) {
-        ctx.font = 'bold 11px "Plus Jakarta Sans", sans-serif';
-        const tw = ctx.measureText(o.speech).width;
-        const bw = tw + 14;
-        const bh = 20;
-        const bx = Math.max(-o.x + 6, Math.min(canvas.getBoundingClientRect().width - o.x - bw - 6, -bw / 2));
-        const by = -30;
-
-        ctx.fillStyle = o.mood === 'bad' ? '#EF4444' : (o.mood === 'good' ? '#10B981' : '#FFFFFF');
-        ctx.beginPath();
-        ctx.roundRect(bx, by, bw, bh, 7);
-        ctx.fill();
-        ctx.strokeStyle = '#18181B';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-
-        ctx.fillStyle = o.mood === 'neutral' ? '#18181B' : '#FFFFFF';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(o.speech, bx + bw / 2, by + bh / 2 + 0.5);
+        statusEl.textContent = 'Disimpan secara LOKAL (offline fallback).';
+        statusEl.className = 'mt-1 text-[10px] font-bold text-sky-300';
       }
 
-      ctx.restore();
-    }
+      // --- 5. CANVAS & VIRTUAL WORLD ---
+      const WORLD_W = 360;
+      const WORLD_H = 520;
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
 
-    function drawCar() {
-      const c = state.car;
-      ctx.save();
-      ctx.translate(c.x, c.y);
-      ctx.rotate(c.angle);
+      let renderScale = 1;
+      let offsetX = 0;
+      let offsetY = 0;
 
-      ctx.fillStyle = '#38BDF8';
-      ctx.strokeStyle = '#0F172A';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.roundRect(-c.w / 2, -c.h / 2, c.w, c.h, 5);
-      ctx.fill();
-      ctx.stroke();
+      function resizeCanvas() {
+        const parent = canvas.parentElement;
+        if (!parent) return;
+        const rect = parent.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      ctx.fillStyle = '#0F172A';
-      ctx.beginPath();
-      ctx.roundRect(-c.w * 0.16, -c.h * 0.34, c.w * 0.45, c.h * 0.68, 3);
-      ctx.fill();
+        const sx = rect.width / WORLD_W;
+        const sy = rect.height / WORLD_H;
+        renderScale = Math.min(sx, sy);
+        offsetX = (rect.width - WORLD_W * renderScale) / 2;
+        offsetY = (rect.height - WORLD_H * renderScale) / 2;
+      }
 
-      ctx.fillStyle = '#FEF08A';
-      ctx.fillRect(c.w / 2 - 3, -c.h / 2 + 2, 3, 4);
-      ctx.fillRect(c.w / 2 - 3, c.h / 2 - 6, 3, 4);
-
-      ctx.fillStyle = '#EF4444';
-      ctx.fillRect(-c.w / 2, -c.h / 2 + 2, 3, 4);
-      ctx.fillRect(-c.w / 2, c.h / 2 - 6, 3, 4);
-
-      ctx.restore();
-    }
-
-    function gameLoop(ts) {
-      if (!state.lastRaf) state.lastRaf = ts;
-      const dt = Math.min(0.05, (ts - state.lastRaf) / 1000);
-      state.lastRaf = ts;
-
-      stepPhysics(dt);
-      drawCircuit();
-      requestAnimationFrame(gameLoop);
-    }
-
-    function bindHoldButton(id, keyName) {
-      const el = document.getElementById(id);
-      const down = (e) => {
-        e.preventDefault();
-        input[keyName] = true;
-        el.classList.add('is-pressed');
-      };
-      const up = (e) => {
-        e.preventDefault();
-        input[keyName] = false;
-        el.classList.remove('is-pressed');
-      };
-      el.addEventListener('pointerdown', down);
-      el.addEventListener('pointerup', up);
-      el.addEventListener('pointerleave', up);
-      el.addEventListener('pointercancel', up);
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      updateHeaderProfile();
-      resizeCanvas();
       window.addEventListener('resize', resizeCanvas);
 
-      bindHoldButton('ctrl-left', 'left');
-      bindHoldButton('ctrl-right', 'right');
-      bindHoldButton('ctrl-gas', 'gas');
-      bindHoldButton('ctrl-brake', 'brake');
+      // --- 6. CAR PHYSICS & ALL 5 JPJ MALAYSIA CIRCUIT TESTS ---
+      const CAR_W = 34;
+      const CAR_L = 62;
+      const WHEELBASE = 40;
+      const MAX_STEER = 0.62;
+      const STEER_SPEED = 2.8;
 
-      document.getElementById('ctrl-gear-d').addEventListener('click', () => setGear('D'));
-      document.getElementById('ctrl-gear-r').addEventListener('click', () => setGear('R'));
+      const LEVELS = [
+        // 1. Parkir Sisi
+        {
+          id: 0,
+          name: 'Parkir Sisi',
+          tip: 'Undur masuk petak kuning antara tiang tanpa langgar kon.',
+          type: 'side_parking',
+          start: { x: 140, y: 150, angle: -Math.PI / 2, gear: 'R' },
+          target: { x: 245, y: 270, w: 68, h: 120 },
+          walls: [
+            { x: 35, y: 20, w: 16, h: 480 },
+            { x: 310, y: 20, w: 16, h: 480 },
+            { x: 35, y: 20, w: 291, h: 16 },
+            { x: 35, y: 484, w: 291, h: 16 }
+          ],
+          lines: [{ x: 296, y: 185, w: 8, h: 170 }],
+          cones: [
+            { x: 212, y: 204, r: 7 },
+            { x: 278, y: 204, r: 7 },
+            { x: 212, y: 336, r: 7 },
+            { x: 278, y: 336, r: 7 }
+          ],
+          decoCars: [
+            { x: 245, y: 118, color: '#64748b' },
+            { x: 245, y: 416, color: '#475569' }
+          ],
+          holdRequired: 0.65,
+          maxShifts: 0
+        },
+        // 2. Bukit (hold 1.2s in yellow stop zone without rolling back)
+        {
+          id: 1,
+          name: 'Bukit',
+          tip: 'Berhenti dalam zon kuning 1.2s tanpa undur, lalu gerak ke atas!',
+          type: 'hill',
+          start: { x: 180, y: 432, angle: -Math.PI / 2, gear: 'D' },
+          ramp: { x: 115, y: 130, w: 130, h: 250, crestY: 225 },
+          yellowZone: { x: 118, y: 204, w: 124, h: 52 },
+          finishZone: { x: 115, y: 40, w: 130, h: 65 },
+          walls: [
+            { x: 96, y: 20, w: 16, h: 480 },
+            { x: 248, y: 20, w: 16, h: 480 },
+            { x: 96, y: 484, w: 168, h: 16 }
+          ],
+          lines: [],
+          cones: [
+            { x: 122, y: 204, r: 6 },
+            { x: 238, y: 204, r: 6 }
+          ],
+          decoCars: [],
+          holdRequired: 1.2,
+          maxShifts: 0
+        },
+        // 3. Tiga Penjuru
+        {
+          id: 2,
+          name: 'Tiga Penjuru',
+          tip: 'Pusing arah & keluar ke bawah dalam maksimum 3 tukaran gear!',
+          type: 'three_point',
+          start: { x: 110, y: 412, angle: -Math.PI / 2, gear: 'D' },
+          target: { x: 110, y: 412, w: 76, h: 94 },
+          walls: [
+            { x: 42, y: 20, w: 18, h: 480 },
+            { x: 162, y: 20, w: 18, h: 162 },
+            { x: 162, y: 318, w: 18, h: 182 },
+            { x: 162, y: 168, w: 155, h: 18 },
+            { x: 162, y: 314, w: 155, h: 18 },
+            { x: 302, y: 168, w: 18, h: 164 },
+            { x: 42, y: 20, w: 138, h: 18 }
+          ],
+          lines: [],
+          cones: [
+            { x: 170, y: 194, r: 6 },
+            { x: 170, y: 306, r: 6 }
+          ],
+          decoCars: [],
+          holdRequired: 0.25,
+          maxShifts: 3
+        },
+        // 4. Selekoh S
+        {
+          id: 3,
+          name: 'Selekoh S',
+          tip: 'Kawal stereng ikut lengkuk S tanpa pijak garisan kuning atau kon!',
+          type: 'track_finish',
+          start: { x: 105, y: 438, angle: -Math.PI / 2, gear: 'D' },
+          finishZone: { x: 185, y: 42, w: 105, h: 64 },
+          walls: [
+            { x: 25, y: 20, w: 16, h: 480 },
+            { x: 319, y: 20, w: 16, h: 480 },
+            { x: 25, y: 484, w: 310, h: 16 }
+          ],
+          lines: [
+            { x: 41, y: 30, w: 12, h: 454 },
+            { x: 307, y: 30, w: 12, h: 454 },
+            { x: 178, y: 312, w: 129, h: 12 },
+            { x: 178, y: 312, w: 12, h: 172 },
+            { x: 53, y: 178, w: 130, h: 12 },
+            { x: 171, y: 30, w: 12, h: 160 }
+          ],
+          cones: [
+            { x: 180, y: 318, r: 6 },
+            { x: 182, y: 184, r: 6 },
+            { x: 112, y: 262, r: 6 },
+            { x: 250, y: 245, r: 6 }
+          ],
+          decoCars: [],
+          holdRequired: 0,
+          maxShifts: 0
+        },
+        // 5. Selekoh Z
+        {
+          id: 4,
+          name: 'Selekoh Z',
+          tip: 'Laluan selekoh tajam 90° berbentuk Z menuju garisan tamat hijau!',
+          type: 'track_finish',
+          start: { x: 88, y: 438, angle: -Math.PI / 2, gear: 'D' },
+          finishZone: { x: 222, y: 42, w: 86, h: 68 },
+          walls: [
+            { x: 25, y: 20, w: 16, h: 480 },
+            { x: 319, y: 20, w: 16, h: 480 },
+            { x: 25, y: 484, w: 310, h: 16 }
+          ],
+          lines: [
+            { x: 145, y: 310, w: 174, h: 14 },
+            { x: 145, y: 310, w: 14, h: 174 },
+            { x: 41, y: 186, w: 172, h: 14 },
+            { x: 199, y: 30, w: 14, h: 170 }
+          ],
+          cones: [
+            { x: 148, y: 312, r: 6 },
+            { x: 208, y: 196, r: 6 },
+            { x: 295, y: 200, r: 6 },
+            { x: 58, y: 200, r: 6 }
+          ],
+          decoCars: [],
+          holdRequired: 0,
+          maxShifts: 0
+        }
+      ];
 
-      window.addEventListener('keydown', (e) => {
-        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', ' '].includes(e.key)) {
+      // --- 7. GAME STATE ---
+      let currentLevelIdx = 0;
+      let gameState = 'playing';
+      let levelElapsed = 0;
+      let testTimes = [0, 0, 0, 0, 0];
+      let testFailCount = 0;
+      let shiftCount = 0;
+      let insideHoldTimer = 0;
+      let hillStoppedInZone = false;
+      let hillStopHold = 0;
+      let autoRestartTimer = null;
+
+      const car = { x: 180, y: 300, angle: -Math.PI / 2, speed: 0, steer: 0, gear: 'D' };
+      const input = { left: false, right: false, gas: false, brake: false };
+
+      // DOM refs
+      const headerSubtitle = document.getElementById('header-subtitle');
+      const tipBanner = document.getElementById('tip-banner');
+      const hudTimer = document.getElementById('hud-timer');
+      const hudGearCount = document.getElementById('hud-gear-count');
+      const failCountHud = document.getElementById('fail-count-hud');
+      const wheelIcon = document.getElementById('wheel-icon');
+      const wheelDeg = document.getElementById('wheel-deg');
+
+      const modalFail = document.getElementById('modal-fail');
+      const failBadge4x = document.getElementById('fail-badge-4x');
+      const failReasonEl = document.getElementById('fail-reason');
+      const roastTextEl = document.getElementById('roast-text');
+      const autoRestartNote = document.getElementById('auto-restart-note');
+      const btnRetry = document.getElementById('btn-retry');
+
+      const modalPass = document.getElementById('modal-pass');
+      const passTitle = document.getElementById('pass-title');
+      const passTimeEl = document.getElementById('pass-time');
+      const passShiftsEl = document.getElementById('pass-shifts');
+
+      const modalSummary = document.getElementById('modal-summary');
+      const summaryTotalScore = document.getElementById('summary-total-score');
+      const summaryTotalTime = document.getElementById('summary-total-time');
+      const summaryBreakdown = document.getElementById('summary-breakdown');
+      const shareToast = document.getElementById('share-toast');
+
+      const btnGearD = document.getElementById('btn-gear-d');
+      const btnGearR = document.getElementById('btn-gear-r');
+
+      function clearAutoRestartTimer() {
+        if (autoRestartTimer) {
+          clearTimeout(autoRestartTimer);
+          autoRestartTimer = null;
+        }
+      }
+
+      function formatCountdown(sec) {
+        const clamped = Math.max(0, Math.ceil(sec));
+        const m = Math.floor(clamped / 60);
+        const s = clamped % 60;
+        return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      }
+
+      function updateGearUI() {
+        if (car.gear === 'D') {
+          btnGearD.classList.add('gear-active-d');
+          btnGearR.classList.remove('gear-active-r');
+        } else {
+          btnGearR.classList.add('gear-active-r');
+          btnGearD.classList.remove('gear-active-d');
+        }
+      }
+
+      function setGear(newGear) {
+        if (gameState !== 'playing') return;
+        if (car.gear !== newGear) {
+          car.gear = newGear;
+          shiftCount++;
+          sfxGear();
+          updateGearUI();
+
+          const lvl = LEVELS[currentLevelIdx];
+          if (lvl.maxShifts > 0 && shiftCount > lvl.maxShifts) {
+            triggerFail('Lebih ' + lvl.maxShifts + ' tukaran gear dalam Tiga Penjuru!');
+          }
+        }
+      }
+
+      function updateLevelPills() {
+        document.querySelectorAll('.lvl-pill').forEach(function (pill, idx) {
+          if (idx === currentLevelIdx) {
+            pill.className = 'lvl-pill px-2 py-0.5 rounded text-[10px] font-extrabold border border-yellow-400 bg-yellow-400 text-slate-950';
+          } else if (idx < currentLevelIdx) {
+            pill.className = 'lvl-pill px-2 py-0.5 rounded text-[10px] font-extrabold border border-emerald-500 bg-emerald-500/20 text-emerald-300';
+          } else {
+            pill.className = 'lvl-pill px-2 py-0.5 rounded text-[10px] font-extrabold border border-slate-700 bg-slate-800 text-slate-400';
+          }
+        });
+      }
+
+      function loadLevel(idx, resetTestFails) {
+        clearAutoRestartTimer();
+        currentLevelIdx = idx;
+        if (resetTestFails) testFailCount = 0;
+
+        const lvl = LEVELS[currentLevelIdx];
+        car.x = lvl.start.x;
+        car.y = lvl.start.y;
+        car.angle = lvl.start.angle;
+        car.speed = 0;
+        car.steer = 0;
+        car.gear = lvl.start.gear || 'D';
+
+        levelElapsed = 0;
+        shiftCount = 0;
+        insideHoldTimer = 0;
+        hillStoppedInZone = false;
+        hillStopHold = 0;
+        gameState = 'playing';
+
+        modalFail.classList.add('hidden');
+        modalPass.classList.add('hidden');
+        modalSummary.classList.add('hidden');
+
+        headerSubtitle.textContent = 'Ujian ' + (idx + 1) + '/5: ' + lvl.name;
+        tipBanner.textContent = lvl.tip;
+        failCountHud.textContent = testFailCount + '/4';
+        hudTimer.textContent = '⏱ ' + formatCountdown(TIME_LIMIT_SEC);
+
+        updateGearUI();
+        updateLevelPills();
+        sfxStart();
+      }
+
+      function restartFullRun() {
+        testTimes = [0, 0, 0, 0, 0];
+        loadLevel(0, true);
+      }
+
+      function triggerFail(reason) {
+        if (gameState !== 'playing') return;
+        gameState = 'failed';
+        testFailCount++;
+        failCountHud.textContent = testFailCount + '/4';
+
+        failReasonEl.textContent = reason;
+        roastTextEl.textContent = getRoastMessage(testFailCount);
+
+        if (testFailCount >= 4) {
+          failBadge4x.classList.remove('hidden');
+          autoRestartNote.classList.remove('hidden');
+          btnRetry.textContent = 'MULA SEMULA DARI UJIAN 1';
+          autoRestartTimer = setTimeout(function () {
+            restartFullRun();
+          }, 3000);
+        } else {
+          failBadge4x.classList.add('hidden');
+          autoRestartNote.classList.add('hidden');
+          btnRetry.textContent = 'CUBA LAGI';
+        }
+
+        modalFail.classList.remove('hidden');
+        sfxFail();
+      }
+
+      function triggerPass() {
+        if (gameState !== 'playing') return;
+        gameState = 'passed';
+        testTimes[currentLevelIdx] = levelElapsed;
+
+        const lvl = LEVELS[currentLevelIdx];
+        passTitle.textContent = 'LULUS: ' + lvl.name.toUpperCase() + '!';
+        passTimeEl.textContent = levelElapsed.toFixed(1) + 's';
+        passShiftsEl.textContent = String(shiftCount);
+        modalPass.classList.remove('hidden');
+        sfxPass();
+      }
+
+      function showSummary() {
+        gameState = 'summary';
+        modalPass.classList.add('hidden');
+
+        const total = testTimes.reduce(function (sum, t) { return sum + t; }, 0);
+        const points = calculatePoints(total);
+        summaryTotalScore.textContent = points + ' pts';
+        summaryTotalTime.textContent = 'Masa: ' + total.toFixed(2) + 's';
+
+        summaryBreakdown.innerHTML = LEVELS.map(function (lvl, idx) {
+          return (
+            '<div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700">' +
+              '<span class="text-slate-300">' + (idx + 1) + '. ' + lvl.name + '</span>' +
+              '<span class="text-amber-300 font-black tabular-nums">' + testTimes[idx].toFixed(2) + 's</span>' +
+            '</div>'
+          );
+        }).join('');
+
+        modalSummary.classList.remove('hidden');
+        submitScore(total, testTimes);
+      }
+
+      // --- 8. GEOMETRY & COLLISIONS ---
+      function getCarCorners(c) {
+        const cos = Math.cos(c.angle);
+        const sin = Math.sin(c.angle);
+        const hw = CAR_W / 2;
+        const hl = CAR_L / 2;
+        return [
+          { x: c.x + cos * hl - sin * hw, y: c.y + sin * hl + cos * hw },
+          { x: c.x + cos * hl + sin * hw, y: c.y + sin * hl - cos * hw },
+          { x: c.x - cos * hl + sin * hw, y: c.y - sin * hl - cos * hw },
+          { x: c.x - cos * hl - sin * hw, y: c.y - sin * hl + cos * hw }
+        ];
+      }
+
+      function getFrontAxleCenter(c) {
+        return {
+          x: c.x + Math.cos(c.angle) * (WHEELBASE / 2),
+          y: c.y + Math.sin(c.angle) * (WHEELBASE / 2)
+        };
+      }
+
+      function pointInRect(px, py, r) {
+        return px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h;
+      }
+
+      function carHitsRect(corners, r) {
+        for (let i = 0; i < corners.length; i++) {
+          if (pointInRect(corners[i].x, corners[i].y, r)) return true;
+        }
+        const rectCorners = [
+          { x: r.x, y: r.y },
+          { x: r.x + r.w, y: r.y },
+          { x: r.x + r.w, y: r.y + r.h },
+          { x: r.x, y: r.y + r.h }
+        ];
+        const cos = Math.cos(-car.angle);
+        const sin = Math.sin(-car.angle);
+        const hw = CAR_W / 2;
+        const hl = CAR_L / 2;
+        for (let j = 0; j < rectCorners.length; j++) {
+          const dx = rectCorners[j].x - car.x;
+          const dy = rectCorners[j].y - car.y;
+          const lx = dx * cos - dy * sin;
+          const ly = dx * sin + dy * cos;
+          if (Math.abs(lx) < hl && Math.abs(ly) < hw) return true;
+        }
+        return false;
+      }
+
+      function carHitsCircle(c, cx, cy, cr) {
+        const cos = Math.cos(-c.angle);
+        const sin = Math.sin(-c.angle);
+        const dx = cx - c.x;
+        const dy = cy - c.y;
+        const lx = dx * cos - dy * sin;
+        const ly = dx * sin + dy * cos;
+        const hw = CAR_W / 2;
+        const hl = CAR_L / 2;
+        const closestX = Math.max(-hl, Math.min(lx, hl));
+        const closestY = Math.max(-hw, Math.min(ly, hw));
+        const distX = lx - closestX;
+        const distY = ly - closestY;
+        return (distX * distX + distY * distY) < (cr * cr);
+      }
+
+      // --- 9. PHYSICS UPDATE ---
+      function update(dt) {
+        if (gameState !== 'playing') return;
+
+        const lvl = LEVELS[currentLevelIdx];
+        levelElapsed += dt;
+
+        const rem = Math.max(0, TIME_LIMIT_SEC - levelElapsed);
+        hudTimer.textContent = '⏱ ' + formatCountdown(rem);
+        if (rem <= 0) {
+          triggerFail('Masa Tamat!');
+          return;
+        }
+
+        if (lvl.maxShifts > 0) {
+          hudGearCount.textContent = 'Gear: ' + shiftCount + '/' + lvl.maxShifts;
+        } else {
+          hudGearCount.textContent = 'Gear: ' + shiftCount;
+        }
+
+        if (input.left) {
+          car.steer = Math.max(-MAX_STEER, car.steer - STEER_SPEED * dt);
+        } else if (input.right) {
+          car.steer = Math.min(MAX_STEER, car.steer + STEER_SPEED * dt);
+        } else if (Math.abs(car.speed) > 10) {
+          car.steer *= Math.pow(0.25, dt);
+        }
+
+        const deg = Math.round((car.steer / MAX_STEER) * 180);
+        wheelIcon.style.transform = 'rotate(' + deg + 'deg)';
+        wheelDeg.textContent = deg + '°';
+
+        const dir = car.gear === 'D' ? 1 : -1;
+        const maxSpeed = 122;
+        const accel = 170;
+        const brakeDecel = 320;
+        const friction = 135;
+
+        if (input.brake) {
+          if (Math.abs(car.speed) < brakeDecel * dt) car.speed = 0;
+          else car.speed -= Math.sign(car.speed) * brakeDecel * dt;
+        } else if (input.gas) {
+          car.speed += dir * accel * dt;
+          car.speed = Math.max(-maxSpeed * 0.72, Math.min(maxSpeed, car.speed));
+        } else {
+          if (Math.abs(car.speed) < friction * dt) car.speed = 0;
+          else car.speed -= Math.sign(car.speed) * friction * dt;
+        }
+
+        if (lvl.type === 'hill' && lvl.ramp) {
+          const onRamp = car.y > lvl.ramp.crestY && car.y < (lvl.ramp.y + lvl.ramp.h);
+          if (onRamp && !input.brake && !input.gas) {
+            car.speed -= 42 * dt;
+          }
+        }
+
+        if (Math.abs(car.speed) > 0.5) {
+          const angularVel = (car.speed / WHEELBASE) * Math.tan(car.steer);
+          car.angle += angularVel * dt;
+          car.x += Math.cos(car.angle) * car.speed * dt;
+          car.y += Math.sin(car.angle) * car.speed * dt;
+        }
+
+        const corners = getCarCorners(car);
+        for (let i = 0; i < lvl.walls.length; i++) {
+          if (carHitsRect(corners, lvl.walls[i])) {
+            triggerFail('Langgar pembahagi / bahu jalan!');
+            return;
+          }
+        }
+        for (let i = 0; i < lvl.lines.length; i++) {
+          if (carHitsRect(corners, lvl.lines[i])) {
+            triggerFail('Tayar melebihi garisan kuning!');
+            return;
+          }
+        }
+        for (let i = 0; i < lvl.cones.length; i++) {
+          const cn = lvl.cones[i];
+          if (carHitsCircle(car, cn.x, cn.y, cn.r)) {
+            triggerFail('Langgar tiang / kon!');
+            return;
+          }
+        }
+
+        if (lvl.type === 'side_parking') {
+          const t = lvl.target;
+          const box = { x: t.x - t.w / 2, y: t.y - t.h / 2, w: t.w, h: t.h };
+          const allIn = corners.every(function (p) { return pointInRect(p.x, p.y, box); });
+          if (allIn && Math.abs(car.speed) < 14) {
+            insideHoldTimer += dt;
+            if (insideHoldTimer >= lvl.holdRequired) triggerPass();
+          } else {
+            insideHoldTimer = 0;
+          }
+        } else if (lvl.type === 'three_point') {
+          const t = lvl.target;
+          const box = { x: t.x - t.w / 2, y: t.y - t.h / 2, w: t.w, h: t.h };
+          const facingDown = Math.sin(car.angle) > 0.72;
+          if (pointInRect(car.x, car.y, box) && facingDown) {
+            insideHoldTimer += dt;
+            if (insideHoldTimer >= lvl.holdRequired) triggerPass();
+          } else {
+            insideHoldTimer = 0;
+          }
+        } else if (lvl.type === 'hill') {
+          const front = getFrontAxleCenter(car);
+          const inYellow = pointInRect(front.x, front.y, lvl.yellowZone);
+          if (hillStoppedInZone && car.y > lvl.yellowZone.y + lvl.yellowZone.h + 20) {
+            triggerFail('Kereta mengundur jatuh bukit!');
+            return;
+          }
+          if (inYellow && Math.abs(car.speed) < 10) {
+            hillStopHold += dt;
+            if (hillStopHold >= lvl.holdRequired) hillStoppedInZone = true;
+          } else if (!hillStoppedInZone) {
+            hillStopHold = 0;
+          }
+          if (hillStoppedInZone && pointInRect(front.x, front.y, lvl.finishZone)) {
+            triggerPass();
+          }
+        } else if (lvl.type === 'track_finish') {
+          const front = getFrontAxleCenter(car);
+          if (pointInRect(front.x, front.y, lvl.finishZone)) {
+            triggerPass();
+          }
+        }
+      }
+
+      // --- 10. RENDERING ---
+      const asphaltPatternCanvas = document.createElement('canvas');
+      asphaltPatternCanvas.width = 64;
+      asphaltPatternCanvas.height = 64;
+      const apCtx = asphaltPatternCanvas.getContext('2d');
+      apCtx.fillStyle = '#1e1e24';
+      apCtx.fillRect(0, 0, 64, 64);
+      for (let i = 0; i < 220; i++) {
+        const gx = (i * 29) % 64;
+        const gy = (i * 47 + Math.floor(i / 8) * 13) % 64;
+        const shade = (i % 3 === 0) ? '#2a2a33' : (i % 2 === 0 ? '#232329' : '#16161b');
+        apCtx.fillStyle = shade;
+        apCtx.fillRect(gx, gy, 1.5, 1.5);
+      }
+      const asphaltPattern = ctx.createPattern(asphaltPatternCanvas, 'repeat');
+
+      function getOfficerPosition(lvl) {
+        if (lvl.type === 'side_parking') return { x: 64, y: 268 };
+        if (lvl.type === 'hill') return { x: 60, y: 230 };
+        if (lvl.type === 'three_point') return { x: 232, y: 242 };
+        return { x: 256, y: 405 };
+      }
+
+      function drawJPJOfficer(lvl) {
+        const pos = getOfficerPosition(lvl);
+        const angleToCar = Math.atan2(car.y - pos.y, car.x - pos.x);
+        const timeNow = performance.now() / 1000;
+        const bob = Math.sin(timeNow * 3.5) * 1.2;
+
+        let bubbleText = 'Perhati...';
+        let bubbleBg = '#0f172a';
+        let bubbleBorder = '#facc15';
+        let bubbleColor = '#fef08a';
+
+        if (gameState === 'failed') {
+          bubbleText = 'GAGAL!';
+          bubbleBg = '#7f1d1d';
+          bubbleBorder = '#f87171';
+          bubbleColor = '#ffffff';
+        } else if (gameState === 'passed' || gameState === 'summary') {
+          bubbleText = 'LULUS!';
+          bubbleBg = '#14532d';
+          bubbleBorder = '#4ade80';
+          bubbleColor = '#ffffff';
+        } else if (lvl.type === 'hill' && hillStoppedInZone) {
+          bubbleText = 'Ok bagus!';
+          bubbleBg = '#14532d';
+          bubbleBorder = '#4ade80';
+          bubbleColor = '#bbf7d0';
+        } else if (insideHoldTimer > 0.1 || hillStopHold > 0.15) {
+          bubbleText = 'Ok bagus!';
+          bubbleBg = '#1e3a8a';
+          bubbleBorder = '#60a5fa';
+          bubbleColor = '#dbeafe';
+        } else if (Math.abs(car.speed) > 15) {
+          bubbleText = 'Hati-hati...';
+        }
+
+        ctx.save();
+        ctx.translate(pos.x, pos.y + bob);
+
+        ctx.fillStyle = 'rgba(0,0,0,0.45)';
+        ctx.beginPath();
+        ctx.ellipse(0, 6, 13, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.rotate(angleToCar);
+
+        ctx.fillStyle = '#1d4ed8';
+        ctx.beginPath();
+        ctx.roundRect(-7, -12, 14, 24, 6);
+        ctx.fill();
+
+        ctx.fillStyle = '#1e40af';
+        ctx.beginPath();
+        ctx.roundRect(1, -13, 9, 5, 2.5);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.roundRect(1, 8, 9, 5, 2.5);
+        ctx.fill();
+
+        ctx.fillStyle = '#b45309';
+        ctx.fillRect(6, 7, 10, 8);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(7, 8, 8, 6);
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(8, 9.5, 5, 1);
+        ctx.fillRect(8, 11.5, 4, 1);
+
+        ctx.fillStyle = '#f1c27d';
+        ctx.beginPath();
+        ctx.arc(1, 0, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(0, 0, 6.8, Math.PI * 0.45, Math.PI * 1.55);
+        ctx.fill();
+        ctx.fillStyle = '#1e3a8a';
+        ctx.beginPath();
+        ctx.arc(0, 0, 6.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#020617';
+        ctx.beginPath();
+        ctx.ellipse(5.5, 0, 3.5, 4.5, 0, -Math.PI / 2, Math.PI / 2);
+        ctx.fill();
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.arc(3.5, 0, 1.4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+
+        ctx.fillStyle = 'rgba(15,23,42,0.85)';
+        ctx.beginPath();
+        ctx.roundRect(-14, 14, 28, 11, 3);
+        ctx.fill();
+        ctx.fillStyle = '#93c5fd';
+        ctx.font = 'bold 7.5px Inter';
+        ctx.textAlign = 'center';
+        ctx.fillText('JPJ', 0, 22);
+
+        ctx.font = 'bold 9.5px Inter';
+        const tw = ctx.measureText(bubbleText).width;
+        const bw = Math.max(46, tw + 14);
+        const bh = 18;
+        const bx = -bw / 2;
+        const by = -34;
+
+        ctx.fillStyle = bubbleBg;
+        ctx.strokeStyle = bubbleBorder;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, bw, bh, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = bubbleBg;
+        ctx.beginPath();
+        ctx.moveTo(-4, by + bh - 1);
+        ctx.lineTo(4, by + bh - 1);
+        ctx.lineTo(0, by + bh + 5);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = bubbleColor;
+        ctx.textAlign = 'center';
+        ctx.fillText(bubbleText, 0, by + 12.2);
+
+        ctx.restore();
+      }
+
+      function drawCar(c, color, isPlayer) {
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.rotate(c.angle);
+
+        const hw = CAR_W / 2;
+        const hl = CAR_L / 2;
+
+        ctx.fillStyle = 'rgba(0,0,0,0.35)';
+        ctx.beginPath();
+        ctx.roundRect(-hl + 3, -hw + 3, CAR_L, CAR_W, 8);
+        ctx.fill();
+
+        const wheelW = 6;
+        const wheelL = 13;
+        const frontX = WHEELBASE / 2;
+        const rearX = -WHEELBASE / 2;
+
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(rearX - wheelL / 2, -hw - 2, wheelL, wheelW);
+        ctx.fillRect(rearX - wheelL / 2, hw - 4, wheelL, wheelW);
+
+        const fSteer = isPlayer ? c.steer : 0;
+        [-hw - 2, hw - 4].forEach(function (wy) {
+          ctx.save();
+          ctx.translate(frontX, wy + wheelW / 2);
+          ctx.rotate(fSteer);
+          ctx.fillRect(-wheelL / 2, -wheelW / 2, wheelL, wheelW);
+          ctx.restore();
+        });
+
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.roundRect(-hl, -hw, CAR_L, CAR_W, 8);
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(255,255,255,0.18)';
+        ctx.beginPath();
+        ctx.roundRect(-hl + 10, -hw + 4, CAR_L - 26, CAR_W - 8, 5);
+        ctx.fill();
+
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.roundRect(hl - 18, -hw + 4, 11, CAR_W - 8, 3);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.roundRect(-hl + 4, -hw + 5, 7, CAR_W - 10, 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(hl - 3, -hw + 4, 3, 6);
+        ctx.fillRect(hl - 3, hw - 10, 3, 6);
+
+        if (isPlayer) {
+          ctx.fillStyle = input.brake ? '#ff2222' : '#991b1b';
+          ctx.fillRect(-hl, -hw + 4, 3, 7);
+          ctx.fillRect(-hl, hw - 11, 3, 7);
+          if (car.gear === 'R') {
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(-hl, -3, 3, 6);
+          }
+        }
+        ctx.restore();
+      }
+
+      function draw() {
+        const parent = canvas.parentElement;
+        if (!parent) return;
+        const rect = parent.getBoundingClientRect();
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, rect.width, rect.height);
+
+        ctx.save();
+        ctx.translate(offsetX, offsetY);
+        ctx.scale(renderScale, renderScale);
+
+        const lvl = LEVELS[currentLevelIdx];
+
+        ctx.fillStyle = '#1f2d24';
+        ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+        ctx.fillStyle = asphaltPattern || '#1e1e24';
+        ctx.fillRect(24, 18, WORLD_W - 48, WORLD_H - 36);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.02)';
+        ctx.fillRect(24, 18, WORLD_W - 48, WORLD_H - 36);
+
+        if (lvl.type === 'side_parking' || lvl.type === 'three_point') {
+          ctx.strokeStyle = 'rgba(255,255,255,0.32)';
+          ctx.lineWidth = 2.2;
+          ctx.setLineDash([12, 12]);
+          ctx.beginPath();
+          ctx.moveTo(145, 40);
+          ctx.lineTo(145, 480);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        if (lvl.type === 'hill' && lvl.ramp) {
+          const r = lvl.ramp;
+          const grad = ctx.createLinearGradient(0, r.y, 0, r.y + r.h);
+          grad.addColorStop(0, '#18181d');
+          grad.addColorStop(0.38, '#2b2b34');
+          grad.addColorStop(1, '#1a1a20');
+          ctx.fillStyle = grad;
+          ctx.fillRect(r.x, r.y, r.w, r.h);
+
+          ctx.fillStyle = 'rgba(255,255,255,0.22)';
+          for (let ay = 280; ay <= 350; ay += 35) {
+            ctx.beginPath();
+            ctx.moveTo(180, ay - 10);
+            ctx.lineTo(166, ay + 6);
+            ctx.lineTo(194, ay + 6);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          const yz = lvl.yellowZone;
+          ctx.fillStyle = hillStoppedInZone ? 'rgba(34, 197, 94, 0.42)' : 'rgba(250, 204, 21, 0.35)';
+          ctx.fillRect(yz.x, yz.y, yz.w, yz.h);
+          ctx.strokeStyle = hillStoppedInZone ? '#22c55e' : '#facc15';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(yz.x, yz.y, yz.w, yz.h);
+
+          ctx.fillStyle = hillStoppedInZone ? '#bbf7d0' : '#fef08a';
+          ctx.font = 'bold 10px Inter';
+          ctx.textAlign = 'center';
+          const holdPct = Math.min(100, Math.round((hillStopHold / lvl.holdRequired) * 100));
+          ctx.fillText(
+            hillStoppedInZone ? 'TEKAN MINYAK ▲' : (hillStopHold > 0 ? 'TAHAN ' + holdPct + '%' : 'BERHENTI 1.2s'),
+            yz.x + yz.w / 2,
+            yz.y + yz.h / 2 + 4
+          );
+        }
+
+        if (lvl.finishZone) {
+          const fz = lvl.finishZone;
+          ctx.fillStyle = 'rgba(34, 197, 94, 0.25)';
+          ctx.fillRect(fz.x, fz.y, fz.w, fz.h);
+          ctx.strokeStyle = '#22c55e';
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([6, 4]);
+          ctx.strokeRect(fz.x, fz.y, fz.w, fz.h);
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#86efac';
+          ctx.font = 'bold 11px Inter';
+          ctx.textAlign = 'center';
+          ctx.fillText('TAMAT', fz.x + fz.w / 2, fz.y + fz.h / 2 + 4);
+        }
+
+        if (lvl.target) {
+          const t = lvl.target;
+          const bx = t.x - t.w / 2;
+          const by = t.y - t.h / 2;
+          const holding = insideHoldTimer > 0;
+          ctx.fillStyle = holding ? 'rgba(34, 197, 94, 0.35)' : 'rgba(250, 204, 21, 0.16)';
+          ctx.fillRect(bx, by, t.w, t.h);
+          ctx.strokeStyle = holding ? '#22c55e' : '#facc15';
+          ctx.lineWidth = 3;
+          ctx.setLineDash([8, 6]);
+          ctx.strokeRect(bx, by, t.w, t.h);
+          ctx.setLineDash([]);
+          ctx.fillStyle = holding ? '#bbf7d0' : '#facc15';
+          ctx.font = 'bold 11px Inter';
+          ctx.textAlign = 'center';
+          ctx.fillText(lvl.type === 'three_point' ? 'KELUAR ▼' : 'PETAK JPJ', t.x, t.y + 4);
+        }
+
+        lvl.decoCars.forEach(function (dc) {
+          drawCar({ x: dc.x, y: dc.y, angle: -Math.PI / 2, steer: 0 }, dc.color, false);
+        });
+
+        lvl.walls.forEach(function (w) {
+          ctx.fillStyle = '#dc2626';
+          ctx.fillRect(w.x, w.y, w.w, w.h);
+          ctx.fillStyle = '#f8fafc';
+          if (w.h > w.w) {
+            for (let y = w.y; y < w.y + w.h; y += 24) {
+              ctx.fillRect(w.x, y, w.w, Math.min(12, w.y + w.h - y));
+            }
+          } else {
+            for (let x = w.x; x < w.x + w.w; x += 24) {
+              ctx.fillRect(x, w.y, Math.min(12, w.x + w.w - x), w.h);
+            }
+          }
+        });
+
+        ctx.fillStyle = '#facc15';
+        lvl.lines.forEach(function (l) {
+          ctx.fillRect(l.x, l.y, l.w, l.h);
+        });
+
+        lvl.cones.forEach(function (cn) {
+          ctx.fillStyle = 'rgba(0,0,0,0.4)';
+          ctx.beginPath();
+          ctx.arc(cn.x + 2, cn.y + 2, cn.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#f97316';
+          ctx.beginPath();
+          ctx.arc(cn.x, cn.y, cn.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(cn.x, cn.y, cn.r * 0.45, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+
+        drawJPJOfficer(lvl);
+        drawCar(car, '#0ea5e9', true);
+        ctx.restore();
+      }
+
+      // --- 11. GAME LOOP ---
+      let lastTs = 0;
+      function loop(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+        update(dt);
+        draw();
+        requestAnimationFrame(loop);
+      }
+
+      // --- 12. EVENT LISTENERS ---
+      function bindHold(el, prop) {
+        const down = function (e) {
+          e.preventDefault();
+          initAudio();
+          input[prop] = true;
+          el.classList.add('pressed');
+        };
+        const up = function (e) {
+          e.preventDefault();
+          input[prop] = false;
+          el.classList.remove('pressed');
+        };
+        el.addEventListener('pointerdown', down);
+        el.addEventListener('pointerup', up);
+        el.addEventListener('pointerleave', up);
+        el.addEventListener('pointercancel', up);
+      }
+
+      bindHold(document.getElementById('btn-left'), 'left');
+      bindHold(document.getElementById('btn-right'), 'right');
+      bindHold(document.getElementById('btn-gas'), 'gas');
+      bindHold(document.getElementById('btn-brake'), 'brake');
+
+      btnGearD.addEventListener('click', function () { initAudio(); setGear('D'); });
+      btnGearR.addEventListener('click', function () { initAudio(); setGear('R'); });
+
+      btnRetry.addEventListener('click', function () {
+        initAudio();
+        if (testFailCount >= 4) restartFullRun();
+        else loadLevel(currentLevelIdx, false);
+      });
+
+      document.getElementById('btn-quick-reset').addEventListener('click', function () {
+        initAudio();
+        loadLevel(currentLevelIdx, false);
+      });
+
+      document.getElementById('btn-next').addEventListener('click', function () {
+        initAudio();
+        if (currentLevelIdx < LEVELS.length - 1) {
+          loadLevel(currentLevelIdx + 1, true);
+        } else {
+          showSummary();
+        }
+      });
+
+      document.getElementById('btn-play-again').addEventListener('click', function () {
+        initAudio();
+        restartFullRun();
+      });
+
+      document.getElementById('btn-mute').addEventListener('click', function (e) {
+        isMuted = !isMuted;
+        e.currentTarget.textContent = isMuted ? '🔇' : '🔊';
+      });
+
+      document.getElementById('btn-open-profile').addEventListener('click', openProfileModal);
+      document.getElementById('btn-close-profile').addEventListener('click', closeProfileModal);
+      document.getElementById('form-profile').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const nameVal = document.getElementById('prof-name').value;
+        if (!nameVal.trim()) return;
+        saveProfile({
+          name: nameVal,
+          state: document.getElementById('prof-state').value,
+          threads: document.getElementById('prof-threads').value
+        });
+        closeProfileModal();
+      });
+
+      function openLeaderboard() {
+        document.getElementById('modal-leaderboard').classList.remove('hidden');
+        fetchAndRenderLeaderboard();
+      }
+      document.getElementById('btn-open-leaderboard').addEventListener('click', openLeaderboard);
+      document.getElementById('btn-summary-leaderboard').addEventListener('click', openLeaderboard);
+      document.getElementById('btn-refresh-leaderboard').addEventListener('click', fetchAndRenderLeaderboard);
+      document.getElementById('btn-close-leaderboard').addEventListener('click', function () {
+        document.getElementById('modal-leaderboard').classList.add('hidden');
+      });
+
+      document.getElementById('btn-share').addEventListener('click', function () {
+        const total = testTimes.reduce(function (sum, t) { return sum + t; }, 0);
+        const points = calculatePoints(total);
+        const text =
+          'Saya baru LULUS PARKIR: UJIAN JPJ dekat mainkejab.my! 🚗\n' +
+          '⭐ Jumlah Point: ' + points + ' pts (' + total.toFixed(2) + 's)\n' +
+          '1. Parkir Sisi: ' + testTimes[0].toFixed(1) + 's\n' +
+          '2. Bukit: ' + testTimes[1].toFixed(1) + 's\n' +
+          '3. Tiga Penjuru: ' + testTimes[2].toFixed(1) + 's\n' +
+          '4. Selekoh S: ' + testTimes[3].toFixed(1) + 's\n' +
+          '5. Selekoh Z: ' + testTimes[4].toFixed(1) + 's\n' +
+          'Korang berani lawan point aku?';
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          shareToast.classList.remove('hidden');
+          setTimeout(function () { shareToast.classList.add('hidden'); }, 2200);
+        } catch (err) {}
+        document.body.removeChild(ta);
+      });
+
+      window.addEventListener('keydown', function (e) {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
+        initAudio();
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].indexOf(e.key) !== -1) {
           e.preventDefault();
         }
-        const k = e.key.toLowerCase();
-        if (k === 'arrowleft' || k === 'a') input.left = true;
-        if (k === 'arrowright' || k === 'd') input.right = true;
-        if (k === 'arrowup' || k === 'w') {
-          if (state.car.gear !== 'D') setGear('D');
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') input.left = true;
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') input.right = true;
+        if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+          if (car.gear !== 'D') setGear('D');
           input.gas = true;
         }
-        if (k === 'arrowdown' || k === 's') {
-          if (state.car.gear !== 'R') setGear('R');
+        if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+          if (car.gear !== 'R') setGear('R');
           input.gas = true;
         }
         if (e.key === ' ') input.brake = true;
+        if ((e.key === 'r' || e.key === 'R') && gameState === 'playing') {
+          loadLevel(currentLevelIdx, false);
+        }
       });
 
-      window.addEventListener('keyup', (e) => {
-        const k = e.key.toLowerCase();
-        if (k === 'arrowleft' || k === 'a') input.left = false;
-        if (k === 'arrowright' || k === 'd') input.right = false;
-        if (k === 'arrowup' || k === 'w' || k === 'arrowdown' || k === 's') input.gas = false;
+      window.addEventListener('keyup', function (e) {
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') input.left = false;
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') input.right = false;
+        if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') input.gas = false;
+        if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') input.gas = false;
         if (e.key === ' ') input.brake = false;
       });
 
-      document.getElementById('btn-start-game').addEventListener('click', () => {
-        getAudioCtx();
-        document.getElementById('start-overlay').classList.add('hidden');
-        resetFullRun();
-        state.phase = 'playing';
-        updateHUD();
-      });
-
-      document.getElementById('btn-retry-test').addEventListener('click', handleRetryClick);
-      document.getElementById('btn-next-stage').addEventListener('click', handleNextStageClick);
-
-      document.getElementById('btn-play-again').addEventListener('click', () => {
-        document.getElementById('complete-overlay').classList.add('hidden');
-        resetFullRun();
-        state.phase = 'playing';
-        updateHUD();
-      });
-
-      document.getElementById('btn-share-threads').addEventListener('click', () => {
-        const totalMs = state.stageTimesMs.reduce((a, b) => a + b, 0);
-        const totalFails = state.stageFails.reduce((a, b) => a + b, 0);
-        const points = calculatePoints(totalMs, totalFails);
-        const p = loadProfile();
-        const th = p.threads ? ` (@${p.threads})` : '';
-        const text = `PARKIR: UJIAN JPJ — Dapat ${points} pts (${formatSeconds(totalMs)}, ${totalFails} gagal) oleh ${p.name}${th} di mainkejab.my!`;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).catch(() => {});
-        }
-        const shareUrl = `https://www.threads.net/intent/post?text=${encodeURIComponent(text)}`;
-        window.open(shareUrl, '_blank', 'noopener,noreferrer');
-      });
-
-      document.getElementById('btn-toggle-sound').addEventListener('click', (e) => {
-        soundEnabled = !soundEnabled;
-        e.currentTarget.textContent = `SFX: ${soundEnabled ? 'ON' : 'OFF'}`;
-      });
-
-      const pModal = document.getElementById('profile-modal');
-      document.getElementById('btn-open-profile').addEventListener('click', () => {
-        const p = loadProfile();
-        document.getElementById('inp-name').value = p.name === 'Pemain' ? '' : p.name;
-        document.getElementById('inp-state').value = p.state || '';
-        document.getElementById('inp-threads').value = p.threads ? `@${p.threads}` : '';
-        pModal.classList.remove('hidden');
-      });
-      document.getElementById('btn-close-profile').addEventListener('click', () => pModal.classList.add('hidden'));
-      document.getElementById('profile-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        saveProfile({
-          name: document.getElementById('inp-name').value,
-          state: document.getElementById('inp-state').value,
-          threads: document.getElementById('inp-threads').value
-        });
-        pModal.classList.add('hidden');
-      });
-
-      requestAnimationFrame(gameLoop);
-    });
+      // --- INIT ---
+      window.onload = function () {
+        loadProfile();
+        resizeCanvas();
+        loadLevel(0, true);
+        requestAnimationFrame(loop);
+      };
+    })();
   </script>
 </body>
 </html>
