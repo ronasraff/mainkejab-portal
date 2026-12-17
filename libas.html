@@ -1,0 +1,2264 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LIBAS — mainkejab.my</title>
+  <link rel="icon" type="image/png" href="../logo.png" />
+  <style>
+    /* Reset & Touch Guardrails */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    :root {
+      --bg-portal: #0b0f19;
+      --bg-card: rgba(17, 24, 39, 0.92);
+      --border-subtle: rgba(255, 255, 255, 0.12);
+      --border-bright: rgba(255, 255, 255, 0.24);
+      --accent-red: #ef4444;
+      --accent-gold: #f59e0b;
+      --accent-emerald: #10b981;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #172033 0%, var(--bg-portal) 70%);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    /* Portal Top Header */
+    .topbar {
+      width: 100%;
+      max-width: 960px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 30;
+      flex-shrink: 0;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+      color: var(--text-main);
+      font-weight: 800;
+      font-size: 0.9rem;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-subtle);
+      padding: 5px 12px 5px 6px;
+      border-radius: 999px;
+    }
+
+    .brand-link img {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border-subtle);
+      color: #e2e8f0;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Arena Wrapper */
+    .arena-wrapper {
+      width: 100%;
+      max-width: 960px;
+      flex: 1;
+      min-height: 0;
+      padding: 0 12px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .canvas-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #c5c9cf;
+      border: 1px solid var(--border-bright);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Top HUD */
+    .hud-bar {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: stretch;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .hud-card {
+      background: rgba(11, 15, 25, 0.8);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 7px 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .bars-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 148px;
+    }
+
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .bar-icon {
+      font-size: 0.68rem;
+      font-weight: 800;
+      width: 22px;
+      color: #cbd5e1;
+    }
+
+    .meter-track {
+      flex: 1;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .hp-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #dc2626, #f87171);
+      transition: width 0.12s ease-out;
+    }
+
+    .rage-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #d97706, #fbbf24);
+      transition: width 0.12s ease-out;
+    }
+
+    .rage-fill.ready {
+      background: linear-gradient(90deg, #10b981, #34d399, #fbbf24);
+      box-shadow: 0 0 10px #34d399;
+    }
+
+    .wave-meta {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #94a3b8;
+      margin-top: 4px;
+      letter-spacing: 0.3px;
+    }
+
+    .threat-badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 800;
+      font-size: 0.64rem;
+      text-transform: uppercase;
+      margin-left: 4px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+    }
+
+    .hud-score-box {
+      text-align: right;
+      min-width: 96px;
+    }
+
+    .score-val {
+      font-size: 1.45rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.05;
+      color: #ffffff;
+    }
+
+    .combo-pill {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #fbbf24;
+      min-height: 15px;
+      margin-top: 2px;
+    }
+
+    /* PlayStation-Style Ergonomic Bottom Controller Dock */
+    .ps-dock {
+      width: 100%;
+      max-width: 960px;
+      padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .dpad-zone {
+      position: relative;
+      width: 164px;
+      height: 118px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1.5px solid rgba(255, 255, 255, 0.1);
+      border-radius: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px;
+      touch-action: none;
+    }
+
+    .dpad-btn {
+      width: 68px;
+      height: 98px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #1f2937 0%, #111827 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 5px 0 #060911, inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+      font-size: 1.5rem;
+      font-weight: 900;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      pointer-events: none;
+      transition: transform 0.06s, background 0.06s;
+    }
+
+    .dpad-btn span {
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: #94a3b8;
+      letter-spacing: 0.5px;
+    }
+
+    .dpad-btn.pressed {
+      transform: translateY(3px);
+      background: linear-gradient(180deg, #374151 0%, #1f2937 100%);
+      border-color: rgba(255, 255, 255, 0.45);
+      box-shadow: 0 2px 0 #060911;
+      color: #ffffff;
+    }
+
+    .ps-diamond {
+      position: relative;
+      width: 184px;
+      height: 146px;
+      touch-action: manipulation;
+    }
+
+    .ps-btn {
+      position: absolute;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #1f2937 0%, #0f172a 100%);
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 5px 0 #050810, inset 0 1px 1px rgba(255, 255, 255, 0.15);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.06s, box-shadow 0.06s;
+    }
+
+    .ps-btn:active,
+    .ps-btn.pressed {
+      transform: translateY(4px) scale(0.95);
+      box-shadow: 0 1px 0 #050810;
+    }
+
+    .ps-symbol {
+      font-size: 1.25rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .ps-sub {
+      font-size: 0.58rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      margin-top: 2px;
+      color: #cbd5e1;
+    }
+
+    .btn-square {
+      width: 68px;
+      height: 68px;
+      left: 0;
+      top: 39px;
+      background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+      border-color: rgba(252, 165, 165, 0.55);
+      box-shadow: 0 5px 0 #450a0a, 0 0 18px rgba(239, 68, 68, 0.35);
+    }
+    .btn-square .ps-symbol { color: #fecaca; font-size: 1.45rem; }
+    .btn-square .ps-sub { color: #ffffff; font-size: 0.64rem; }
+
+    .btn-triangle {
+      width: 56px;
+      height: 56px;
+      left: 64px;
+      top: 0;
+      border-color: rgba(52, 211, 153, 0.3);
+      opacity: 0.55;
+    }
+    .btn-triangle .ps-symbol { color: #34d399; }
+    .btn-triangle.ready {
+      opacity: 1;
+      background: linear-gradient(180deg, #059669 0%, #065f46 100%);
+      border-color: #fde047;
+      box-shadow: 0 5px 0 #022c22, 0 0 20px rgba(52, 211, 153, 0.65);
+      animation: pulseSuper 0.9s infinite alternate;
+    }
+    .btn-triangle.ready .ps-symbol { color: #fef08a; }
+
+    @keyframes pulseSuper {
+      from { transform: scale(1); }
+      to { transform: scale(1.07); }
+    }
+
+    .btn-circle {
+      width: 56px;
+      height: 56px;
+      right: 0;
+      top: 44px;
+      border-color: rgba(251, 191, 36, 0.35);
+    }
+    .btn-circle .ps-symbol { color: #fbbf24; }
+    .btn-circle.cooldown { opacity: 0.42; }
+
+    .btn-cross {
+      width: 58px;
+      height: 58px;
+      left: 63px;
+      bottom: 0;
+      border-color: rgba(96, 165, 250, 0.4);
+    }
+    .btn-cross .ps-symbol { color: #60a5fa; }
+
+    /* Overlays & Modals */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(11, 15, 25, 0.72);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overflow-y: auto;
+      z-index: 25;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .portal-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-bright);
+      border-radius: 20px;
+      padding: 18px 18px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+      margin: auto;
+    }
+
+    .card-kicker {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.1px;
+      color: #f87171;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .card-title {
+      font-size: 2.2rem;
+      font-weight: 950;
+      letter-spacing: 3px;
+      color: #ffffff;
+      line-height: 1.05;
+      margin-bottom: 6px;
+    }
+
+    .card-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+
+    .field-group {
+      text-align: left;
+      margin-bottom: 9px;
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 3px;
+    }
+
+    .field-group input,
+    .field-group select {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid var(--border-bright);
+      color: #fff;
+      padding: 8px 11px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .form-error {
+      color: #fca5a5;
+      background: rgba(220, 38, 38, 0.18);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      text-align: left;
+    }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+      text-align: left;
+    }
+
+    .legend-item {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 9px;
+      padding: 6px 8px;
+      font-size: 0.72rem;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-cta {
+      width: 100%;
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      color: #fff;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(239, 68, 68, 0.38);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 9px;
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-subtle);
+      color: #e2e8f0;
+      padding: 9px 12px;
+      border-radius: 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .summary-box {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 11px;
+      padding: 8px 6px;
+    }
+
+    .summary-lbl {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .summary-num {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #fff;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .score-list {
+      max-height: 220px;
+      overflow-y: auto;
+      text-align: left;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .score-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 8px 11px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+    }
+
+    .score-sub {
+      font-size: 0.7rem;
+      color: #94a3b8;
+    }
+
+    .score-threads {
+      color: #38bdf8;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Portal Top Header -->
+  <header class="topbar">
+    <a href="../index.html" class="brand-link">
+      <img src="../logo.png" alt="mainkejab.my" onerror="this.style.display='none'" />
+      <span>← mainkejab.my</span>
+    </a>
+    <div class="top-actions">
+      <button class="pill-btn" id="openScoresBtn">🏆 Papan Skor</button>
+      <button class="pill-btn" id="openProfileBtn">👤 <span id="profileBadgeName">Pemain</span></button>
+    </div>
+  </header>
+
+  <!-- Main Game Arena -->
+  <main class="arena-wrapper">
+    <div class="canvas-frame">
+      <canvas id="gameCanvas"></canvas>
+
+      <!-- Live HUD -->
+      <div class="hud-bar">
+        <div class="hud-card">
+          <div class="bars-stack">
+            <div class="bar-row">
+              <span class="bar-icon">HP</span>
+              <div class="meter-track"><div class="hp-fill" id="hpFill"></div></div>
+            </div>
+            <div class="bar-row">
+              <span class="bar-icon" style="color:#fbbf24;">🔥</span>
+              <div class="meter-track"><div class="rage-fill" id="rageFill"></div></div>
+            </div>
+          </div>
+          <div class="wave-meta">
+            <span id="waveText">GEL 1 • BAKI 0</span>
+            <span class="threat-badge" id="threatBadge">AI: BIASA</span>
+          </div>
+        </div>
+
+        <div class="hud-card hud-score-box">
+          <div class="score-val" id="scoreText">0</div>
+          <div class="combo-pill" id="comboText"></div>
+        </div>
+      </div>
+
+      <!-- Mandatory Registration & Start Overlay -->
+      <div class="overlay" id="startOverlay">
+        <div class="portal-card">
+          <span class="card-kicker">🇲🇾 MAINKEJAB ARENA</span>
+          <h1 class="card-title">LIBAS</h1>
+          <p class="card-desc">
+            Lengkapkan profil wajib di bawah untuk menghidupkan pedang samurai bercahaya.
+          </p>
+          <form id="mandatoryGateForm" novalidate>
+            <div class="field-group">
+              <label for="gateName">Nama *</label>
+              <input type="text" id="gateName" maxlength="20" placeholder="Contoh: Ron" required />
+            </div>
+            <div class="field-group">
+              <label for="gateState">Negeri *</label>
+              <select id="gateState" required>
+                <option value="">-- Pilih Negeri --</option>
+                <option value="Johor">Johor</option>
+                <option value="Kedah">Kedah</option>
+                <option value="Kelantan">Kelantan</option>
+                <option value="Melaka">Melaka</option>
+                <option value="Negeri Sembilan">Negeri Sembilan</option>
+                <option value="Pahang">Pahang</option>
+                <option value="Pulau Pinang">Pulau Pinang</option>
+                <option value="Perak">Perak</option>
+                <option value="Perlis">Perlis</option>
+                <option value="Sabah">Sabah</option>
+                <option value="Sarawak">Sarawak</option>
+                <option value="Selangor">Selangor</option>
+                <option value="Terengganu">Terengganu</option>
+                <option value="Kuala Lumpur">Kuala Lumpur</option>
+                <option value="Putrajaya">Putrajaya</option>
+                <option value="Labuan">Labuan</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="gateThreads">Threads Username *</label>
+              <input type="text" id="gateThreads" maxlength="28" placeholder="@username" required />
+            </div>
+            <div class="form-error hidden" id="gateError"></div>
+            <div class="legend-grid">
+              <div class="legend-item"><strong style="color:#f87171;">□ / J</strong> Libas</div>
+              <div class="legend-item"><strong style="color:#60a5fa;">✕ / W</strong> Lompat</div>
+              <div class="legend-item"><strong style="color:#fbbf24;">○ / K</strong> Elak</div>
+              <div class="legend-item"><strong style="color:#34d399;">△ / L</strong> Kuasa Naga</div>
+            </div>
+            <button type="submit" class="btn-cta" id="startBtn">SAHKAN &amp; MULA LIBAS</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Game Over Overlay -->
+      <div class="overlay hidden" id="gameOverOverlay">
+        <div class="portal-card">
+          <span class="card-kicker">PERTEMPURAN TAMAT</span>
+          <h2 class="card-title" style="font-size:2rem; letter-spacing:1.5px;">TUMBANG!</h2>
+          <p class="card-desc">Skor anda telah dihantar ke papan skor mainkejab.my.</p>
+          <div class="summary-grid">
+            <div class="summary-box">
+              <div class="summary-lbl">Skor</div>
+              <div class="summary-num" id="finalScore">0</div>
+            </div>
+            <div class="summary-box">
+              <div class="summary-lbl">Tebasan</div>
+              <div class="summary-num" id="finalKills">0</div>
+            </div>
+            <div class="summary-box">
+              <div class="summary-lbl">Rekod</div>
+              <div class="summary-num" id="bestScore" style="color:#fbbf24;">0</div>
+            </div>
+          </div>
+          <button class="btn-cta" id="restartBtn">MAIN SEMULA</button>
+          <div class="btn-row">
+            <button class="btn-ghost" id="shareThreadsBtn">🧵 Kongsi Threads</button>
+            <a href="../index.html" class="btn-ghost">🏠 Portal Utama</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Profile Modal -->
+      <div class="overlay hidden" id="profileOverlay">
+        <div class="portal-card">
+          <span class="card-kicker">PROFIL MAINKEJAB.MY</span>
+          <h3 style="font-size:1.25rem; margin-bottom:10px;">Tetapan Pemain</h3>
+          <div class="field-group">
+            <label for="inputName">Nama *</label>
+            <input type="text" id="inputName" maxlength="20" placeholder="Contoh: Ron" />
+          </div>
+          <div class="field-group">
+            <label for="inputState">Negeri *</label>
+            <select id="inputState">
+              <option value="Kuala Lumpur">Kuala Lumpur</option>
+              <option value="Selangor">Selangor</option>
+              <option value="Johor">Johor</option>
+              <option value="Pulau Pinang">Pulau Pinang</option>
+              <option value="Perak">Perak</option>
+              <option value="Negeri Sembilan">Negeri Sembilan</option>
+              <option value="Melaka">Melaka</option>
+              <option value="Pahang">Pahang</option>
+              <option value="Terengganu">Terengganu</option>
+              <option value="Kelantan">Kelantan</option>
+              <option value="Kedah">Kedah</option>
+              <option value="Perlis">Perlis</option>
+              <option value="Sabah">Sabah</option>
+              <option value="Sarawak">Sarawak</option>
+              <option value="Putrajaya">Putrajaya</option>
+              <option value="Labuan">Labuan</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="inputThreads">Threads Username *</label>
+            <input type="text" id="inputThreads" maxlength="28" placeholder="@username" />
+          </div>
+          <div class="form-error hidden" id="profileError"></div>
+          <button class="btn-cta" id="saveProfileBtn">SIMPAN PROFIL</button>
+          <button class="btn-ghost" id="closeProfileBtn" style="width:100%; margin-top:8px;">Tutup</button>
+        </div>
+      </div>
+
+      <!-- Scoreboard Modal -->
+      <div class="overlay hidden" id="scoresOverlay">
+        <div class="portal-card">
+          <span class="card-kicker">REKOD PENDEKAR LIVE</span>
+          <h3 style="font-size:1.25rem; margin-bottom:10px;">🏆 Papan Skor LIBAS</h3>
+          <div class="score-list" id="scoreListBox"></div>
+          <button class="btn-ghost" id="closeScoresBtn" style="width:100%;">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- PlayStation-Style Bottom Controller Dock -->
+  <footer class="ps-dock">
+    <div class="dpad-zone" id="dpadZone">
+      <div class="dpad-btn" id="visualLeft">◀<span>KIRI</span></div>
+      <div class="dpad-btn" id="visualRight">▶<span>KANAN</span></div>
+    </div>
+
+    <div class="ps-diamond">
+      <button class="ps-btn btn-triangle" id="btnSuper" aria-label="Kuasa Naga">
+        <span class="ps-symbol">△</span>
+        <span class="ps-sub">KUASA</span>
+      </button>
+      <button class="ps-btn btn-square" id="btnSlash" aria-label="Libas">
+        <span class="ps-symbol">□</span>
+        <span class="ps-sub">LIBAS</span>
+      </button>
+      <button class="ps-btn btn-circle" id="btnDash" aria-label="Elak">
+        <span class="ps-symbol">○</span>
+        <span class="ps-sub">ELAK</span>
+      </button>
+      <button class="ps-btn btn-cross" id="btnJump" aria-label="Lompat">
+        <span class="ps-symbol">✕</span>
+        <span class="ps-sub">LOMPAT</span>
+      </button>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+
+      // HUD & Overlay Elements
+      const hpFill = document.getElementById('hpFill');
+      const rageFill = document.getElementById('rageFill');
+      const waveText = document.getElementById('waveText');
+      const threatBadge = document.getElementById('threatBadge');
+      const scoreText = document.getElementById('scoreText');
+      const comboText = document.getElementById('comboText');
+
+      const startOverlay = document.getElementById('startOverlay');
+      const gameOverOverlay = document.getElementById('gameOverOverlay');
+      const profileOverlay = document.getElementById('profileOverlay');
+      const scoresOverlay = document.getElementById('scoresOverlay');
+
+      const btnSuper = document.getElementById('btnSuper');
+      const btnDash = document.getElementById('btnDash');
+      const visualLeft = document.getElementById('visualLeft');
+      const visualRight = document.getElementById('visualRight');
+
+      const gateForm = document.getElementById('mandatoryGateForm');
+      const gateNameInput = document.getElementById('gateName');
+      const gateStateSelect = document.getElementById('gateState');
+      const gateThreadsInput = document.getElementById('gateThreads');
+      const gateErrorEl = document.getElementById('gateError');
+      const profileErrorEl = document.getElementById('profileError');
+
+      // Canvas Dimensions & Ground Line (Initialized immediately so player is always visible)
+      let W = 800;
+      let H = 400;
+      let GROUND_Y = 340;
+
+      const player = {
+        x: 400,
+        y: GROUND_Y,
+        vx: 0,
+        vy: 0,
+        dir: 1,
+        hp: 100,
+        maxHp: 100,
+        grounded: true,
+        attackTimer: 0,
+        attackCooldown: 0,
+        slashComboStep: 0,
+        dashTimer: 0,
+        dashCooldown: 0,
+        invuln: 0,
+        walkCycle: 0,
+        bloodOnBlade: 0
+      };
+
+      function resizeCanvas() {
+        try {
+          const rect = canvas.parentElement.getBoundingClientRect();
+          W = canvas.width = Math.max(300, Math.floor(rect.width || 640));
+          H = canvas.height = Math.max(220, Math.floor(rect.height || 360));
+          GROUND_Y = H - 48;
+          if (!Number.isFinite(player.x) || player.x <= 0 || player.x >= W) {
+            player.x = Math.floor(W * 0.5);
+          }
+          if (player.grounded || player.y > GROUND_Y || !Number.isFinite(player.y)) {
+            player.y = GROUND_Y;
+          }
+        } catch (err) {
+          W = canvas.width = 640;
+          H = canvas.height = 360;
+          GROUND_Y = 312;
+          player.x = 320;
+          player.y = GROUND_Y;
+        }
+      }
+
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+
+      // Profile & Handle Helpers
+      function normalizeThreadsHandle(raw) {
+        const cleaned = String(raw || '').trim().replace(/^@+/, '').replace(/[^a-zA-Z0-9._]/g, '');
+        return cleaned ? `@${cleaned}` : '';
+      }
+
+      function syncProfileInputs(profile) {
+        if (!profile) return;
+        if (profile.name) {
+          document.getElementById('profileBadgeName').textContent = profile.name;
+          gateNameInput.value = profile.name;
+          document.getElementById('inputName').value = profile.name;
+        }
+        if (profile.state) {
+          gateStateSelect.value = profile.state;
+          document.getElementById('inputState').value = profile.state;
+        }
+        if (profile.threads) {
+          const formatted = normalizeThreadsHandle(profile.threads);
+          gateThreadsInput.value = formatted;
+          document.getElementById('inputThreads').value = formatted;
+        }
+      }
+
+      function loadSavedProfile() {
+        try {
+          const raw = localStorage.getItem('mainkejab_profile');
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          syncProfileInputs(parsed);
+        } catch (err) {}
+      }
+      loadSavedProfile();
+
+      function validateAndStoreProfile(nameVal, stateVal, threadsVal) {
+        const name = String(nameVal || '').trim();
+        const stateName = String(stateVal || '').trim();
+        const threads = normalizeThreadsHandle(threadsVal);
+
+        if (!name) return { error: 'Sila isi Nama anda sebelum mula bermain.' };
+        if (!stateName) return { error: 'Sila pilih Negeri anda sebelum mula bermain.' };
+        if (!threads) return { error: 'Sila isi Threads username (@username) sebelum mula bermain.' };
+
+        const profile = { name, state: stateName, threads };
+        try {
+          localStorage.setItem('mainkejab_profile', JSON.stringify(profile));
+        } catch (err) {}
+        syncProfileInputs(profile);
+        return { profile };
+      }
+
+      // Profile Modal Events
+      document.getElementById('openProfileBtn').addEventListener('click', () => {
+        profileErrorEl.classList.add('hidden');
+        profileOverlay.classList.remove('hidden');
+      });
+      document.getElementById('closeProfileBtn').addEventListener('click', () => {
+        profileOverlay.classList.add('hidden');
+      });
+      document.getElementById('saveProfileBtn').addEventListener('click', () => {
+        const res = validateAndStoreProfile(
+          document.getElementById('inputName').value,
+          document.getElementById('inputState').value,
+          document.getElementById('inputThreads').value
+        );
+        if (res.error) {
+          profileErrorEl.textContent = res.error;
+          profileErrorEl.classList.remove('hidden');
+          return;
+        }
+        profileErrorEl.classList.add('hidden');
+        profileOverlay.classList.add('hidden');
+      });
+
+      // Live Scoreboard Integration (/api/libas/scores + localStorage fallback)
+      function saveLocalScoreFallback(entry) {
+        try {
+          const list = JSON.parse(localStorage.getItem('libas_local_scores') || '[]');
+          list.push(entry);
+          list.sort((a, b) => Number(b.score || 0) - Number(a.score || 0));
+          localStorage.setItem('libas_local_scores', JSON.stringify(list.slice(0, 15)));
+        } catch (err) {}
+      }
+
+      async function fetchScoresFromServer() {
+        try {
+          const res = await fetch('/api/libas/scores', {
+            method: 'GET',
+            headers: { Accept: 'application/json' }
+          });
+          if (!res.ok) throw new Error('Scoreboard HTTP ' + res.status);
+          const data = await res.json();
+          const rows = Array.isArray(data)
+            ? data
+            : Array.isArray(data.scores)
+              ? data.scores
+              : Array.isArray(data.items)
+                ? data.items
+                : [];
+          rows.sort((a, b) => Number(b.score || 0) - Number(a.score || 0));
+          return { rows, isLive: true };
+        } catch (err) {
+          let fallback = [];
+          try {
+            fallback = JSON.parse(localStorage.getItem('libas_local_scores') || '[]');
+          } catch (e) {}
+          return { rows: fallback, isLive: false };
+        }
+      }
+
+      async function postScoreToServer(payload) {
+        saveLocalScoreFallback(payload);
+        try {
+          await fetch('/api/libas/scores', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+        } catch (err) {}
+      }
+
+      function renderScoreboard(rows, isLive) {
+        const box = document.getElementById('scoreListBox');
+        if (!Array.isArray(rows) || rows.length === 0) {
+          box.innerHTML = '<div style="color:#94a3b8; font-size:0.82rem; padding:14px;">Belum ada rekod skor lagi. Jadilah yang pertama!</div>';
+          return;
+        }
+        const statusBanner = isLive
+          ? '<div style="font-size:0.68rem; color:#34d399; font-weight:700; margin-bottom:4px;">● Live Scoreboard (/api/libas/scores)</div>'
+          : '<div style="font-size:0.68rem; color:#fbbf24; font-weight:700; margin-bottom:4px;">◌ Sandaran Tempatan (Luar Talian)</div>';
+
+        box.innerHTML = statusBanner + rows.slice(0, 15).map((item, idx) => {
+          const handle = item.threads ? ` <span class="score-threads">${normalizeThreadsHandle(item.threads)}</span>` : '';
+          const subMeta = [item.state, item.kills != null ? `${item.kills} tebasan` : null, item.wave ? `Gel ${item.wave}` : null]
+            .filter(Boolean)
+            .join(' • ');
+          return `
+            <div class="score-row">
+              <div>
+                <strong>#${idx + 1} ${item.name || 'Pendekar'}</strong>${handle}
+                <div class="score-sub">${subMeta || 'mainkejab.my'}</div>
+              </div>
+              <div style="font-weight:900; color:#fbbf24;">${Number(item.score || 0)}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('openScoresBtn').addEventListener('click', async () => {
+        const box = document.getElementById('scoreListBox');
+        box.innerHTML = '<div style="color:#94a3b8; font-size:0.82rem; padding:14px;">Memuatkan papan skor...</div>';
+        scoresOverlay.classList.remove('hidden');
+        const result = await fetchScoresFromServer();
+        renderScoreboard(result.rows, result.isLive);
+      });
+      document.getElementById('closeScoresBtn').addEventListener('click', () => {
+        scoresOverlay.classList.add('hidden');
+      });
+
+      // Synthesized Lightsaber & Combat Web Audio SFX
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      let audioCtx = null;
+
+      function ensureAudio() {
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+      }
+
+      function playSound(type) {
+        try {
+          const ctxAudio = ensureAudio();
+          const now = ctxAudio.currentTime;
+
+          if (type === 'ignite') {
+            // Classic Lightsaber Ignition Hum & Snap-Hiss
+            const hum = ctxAudio.createOscillator();
+            const humFilter = ctxAudio.createBiquadFilter();
+            const humGain = ctxAudio.createGain();
+            hum.type = 'sawtooth';
+            hum.frequency.setValueAtTime(55, now);
+            hum.frequency.exponentialRampToValueAtTime(118, now + 0.14);
+            hum.frequency.linearRampToValueAtTime(102, now + 0.42);
+            humFilter.type = 'lowpass';
+            humFilter.frequency.setValueAtTime(380, now);
+            humGain.gain.setValueAtTime(0.001, now);
+            humGain.gain.linearRampToValueAtTime(0.24, now + 0.08);
+            humGain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+            hum.connect(humFilter);
+            humFilter.connect(humGain);
+            humGain.connect(ctxAudio.destination);
+            hum.start(now);
+            hum.stop(now + 0.45);
+
+            const hiss = ctxAudio.createOscillator();
+            const hissGain = ctxAudio.createGain();
+            hiss.type = 'sine';
+            hiss.frequency.setValueAtTime(280, now);
+            hiss.frequency.exponentialRampToValueAtTime(920, now + 0.12);
+            hiss.frequency.exponentialRampToValueAtTime(180, now + 0.3);
+            hissGain.gain.setValueAtTime(0.14, now);
+            hissGain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+            hiss.connect(hissGain);
+            hissGain.connect(ctxAudio.destination);
+            hiss.start(now);
+            hiss.stop(now + 0.3);
+          } else if (type === 'slash') {
+            // Authentic Lightsaber Doppler Swing (Warm Sawtooth Hum + LFO Plasma Whoosh)
+            const dur = 0.21;
+
+            // Layer 1: Low warm lightsaber core hum with Doppler pitch curve
+            const coreOsc = ctxAudio.createOscillator();
+            const lfo = ctxAudio.createOscillator();
+            const lfoGain = ctxAudio.createGain();
+            const filter = ctxAudio.createBiquadFilter();
+            const coreGain = ctxAudio.createGain();
+
+            coreOsc.type = 'sawtooth';
+            coreOsc.frequency.setValueAtTime(96, now);
+            coreOsc.frequency.exponentialRampToValueAtTime(152, now + 0.075);
+            coreOsc.frequency.exponentialRampToValueAtTime(88, now + dur);
+
+            // Subtle plasma pulse modulation
+            lfo.type = 'sine';
+            lfo.frequency.setValueAtTime(42, now);
+            lfoGain.gain.setValueAtTime(14, now);
+            lfo.connect(lfoGain);
+            lfoGain.connect(coreOsc.frequency);
+
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(340, now);
+            filter.frequency.exponentialRampToValueAtTime(640, now + 0.075);
+            filter.frequency.exponentialRampToValueAtTime(280, now + dur);
+            filter.Q.setValueAtTime(3.2, now);
+
+            coreGain.gain.setValueAtTime(0.001, now);
+            coreGain.gain.linearRampToValueAtTime(0.26, now + 0.045);
+            coreGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+            coreOsc.connect(filter);
+            filter.connect(coreGain);
+            coreGain.connect(ctxAudio.destination);
+
+            coreOsc.start(now);
+            lfo.start(now);
+            coreOsc.stop(now + dur);
+            lfo.stop(now + dur);
+
+            // Layer 2: Harmonic air-sizzle sweep
+            const whooshOsc = ctxAudio.createOscillator();
+            const whooshGain = ctxAudio.createGain();
+            whooshOsc.type = 'triangle';
+            whooshOsc.frequency.setValueAtTime(195, now);
+            whooshOsc.frequency.exponentialRampToValueAtTime(330, now + 0.07);
+            whooshOsc.frequency.exponentialRampToValueAtTime(140, now + dur);
+
+            whooshGain.gain.setValueAtTime(0.001, now);
+            whooshGain.gain.linearRampToValueAtTime(0.14, now + 0.05);
+            whooshGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+            whooshOsc.connect(whooshGain);
+            whooshGain.connect(ctxAudio.destination);
+            whooshOsc.start(now);
+            whooshOsc.stop(now + dur);
+          } else if (type === 'hit') {
+            // Lightsaber Plasma Clash / Sizzle Impact
+            const dur = 0.22;
+
+            // Low bass thump
+            const thump = ctxAudio.createOscillator();
+            const thumpGain = ctxAudio.createGain();
+            thump.type = 'sine';
+            thump.frequency.setValueAtTime(160, now);
+            thump.frequency.exponentialRampToValueAtTime(38, now + dur);
+            thumpGain.gain.setValueAtTime(0.32, now);
+            thumpGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+            thump.connect(thumpGain);
+            thumpGain.connect(ctxAudio.destination);
+            thump.start(now);
+            thump.stop(now + dur);
+
+            // Electric plasma crackle burst (filtered noise buffer)
+            const bufferSize = Math.floor(ctxAudio.sampleRate * dur);
+            const noiseBuffer = ctxAudio.createBuffer(1, bufferSize, ctxAudio.sampleRate);
+            const data = noiseBuffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+              data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+            }
+            const noise = ctxAudio.createBufferSource();
+            noise.buffer = noiseBuffer;
+
+            const bandpass = ctxAudio.createBiquadFilter();
+            bandpass.type = 'bandpass';
+            bandpass.frequency.setValueAtTime(1850, now);
+            bandpass.Q.setValueAtTime(2.5, now);
+
+            const crackleGain = ctxAudio.createGain();
+            crackleGain.gain.setValueAtTime(0.34, now);
+            crackleGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+            noise.connect(bandpass);
+            bandpass.connect(crackleGain);
+            crackleGain.connect(ctxAudio.destination);
+            noise.start(now);
+
+            // High electric sizzle oscillator
+            const sizzle = ctxAudio.createOscillator();
+            const sizzleGain = ctxAudio.createGain();
+            sizzle.type = 'sawtooth';
+            sizzle.frequency.setValueAtTime(620, now);
+            sizzle.frequency.exponentialRampToValueAtTime(190, now + 0.16);
+            sizzleGain.gain.setValueAtTime(0.16, now);
+            sizzleGain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+            sizzle.connect(sizzleGain);
+            sizzleGain.connect(ctxAudio.destination);
+            sizzle.start(now);
+            sizzle.stop(now + 0.16);
+          } else if (type === 'parry') {
+            // Lightsaber Blade-on-Blade Clash Lock
+            const osc1 = ctxAudio.createOscillator();
+            const osc2 = ctxAudio.createOscillator();
+            const gain = ctxAudio.createGain();
+            osc1.type = 'sawtooth';
+            osc2.type = 'square';
+            osc1.frequency.setValueAtTime(980, now);
+            osc1.frequency.exponentialRampToValueAtTime(520, now + 0.18);
+            osc2.frequency.setValueAtTime(1420, now);
+            osc2.frequency.exponentialRampToValueAtTime(760, now + 0.18);
+            gain.gain.setValueAtTime(0.22, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+            osc1.connect(gain);
+            osc2.connect(gain);
+            gain.connect(ctxAudio.destination);
+            osc1.start(now);
+            osc2.start(now);
+            osc1.stop(now + 0.18);
+            osc2.stop(now + 0.18);
+          } else if (type === 'super') {
+            // Dragon Plasma Surge
+            const osc = ctxAudio.createOscillator();
+            const gain = ctxAudio.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(110, now);
+            osc.frequency.exponentialRampToValueAtTime(780, now + 0.32);
+            gain.gain.setValueAtTime(0.32, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+            osc.connect(gain);
+            gain.connect(ctxAudio.destination);
+            osc.start(now);
+            osc.stop(now + 0.32);
+          } else if (type === 'hurt') {
+            const osc = ctxAudio.createOscillator();
+            const gain = ctxAudio.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(135, now);
+            osc.frequency.linearRampToValueAtTime(55, now + 0.22);
+            gain.gain.setValueAtTime(0.24, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+            osc.connect(gain);
+            gain.connect(ctxAudio.destination);
+            osc.start(now);
+            osc.stop(now + 0.22);
+          } else if (type === 'dash') {
+            const osc = ctxAudio.createOscillator();
+            const gain = ctxAudio.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(320, now);
+            osc.frequency.exponentialRampToValueAtTime(660, now + 0.075);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+            osc.connect(gain);
+            gain.connect(ctxAudio.destination);
+            osc.start(now);
+            osc.stop(now + 0.075);
+          }
+        } catch (err) {}
+      }
+
+      // Game State
+      let state = 'START';
+      let score = 0;
+      let kills = 0;
+      let combo = 0;
+      let comboTimer = 0;
+      let rage = 0;
+      let wave = 1;
+      let enemiesToSpawn = 0;
+      let spawnCooldown = 0;
+      let hitstop = 0;
+      let shakeTime = 0;
+      let shakeIntensity = 0;
+      let flashAlpha = 0;
+
+      let enemies = [];
+      let particles = [];
+      let bloodStreaks = [];
+      let bloodPools = [];
+      let ragdollParts = [];
+      let slashTrails = [];
+      let dragonWaves = [];
+
+      // Controls (Zero-Drift Keyboard & D-Pad Touch Tracking)
+      const keys = {
+        ArrowLeft: false,
+        ArrowRight: false,
+        KeyA: false,
+        KeyD: false
+      };
+
+      function clearDirectionInputs() {
+        keys.ArrowLeft = false;
+        keys.ArrowRight = false;
+        keys.KeyA = false;
+        keys.KeyD = false;
+        activeDpadTouchId = null;
+        visualLeft.classList.remove('pressed');
+        visualRight.classList.remove('pressed');
+      }
+
+      window.addEventListener('blur', clearDirectionInputs);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) clearDirectionInputs();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        keys[e.code] = true;
+        if (state === 'PLAYING') {
+          if (e.code === 'Space' || e.code === 'KeyJ') triggerSlash();
+          if (e.code === 'ArrowUp' || e.code === 'KeyW') triggerJump();
+          if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyK') triggerDash();
+          if (e.code === 'KeyL' || e.code === 'Enter') triggerSuper();
+        }
+      });
+      window.addEventListener('keyup', (e) => {
+        keys[e.code] = false;
+      });
+
+      const dpadZone = document.getElementById('dpadZone');
+      let activeDpadTouchId = null;
+
+      function applyDpadPosition(clientX) {
+        const rect = dpadZone.getBoundingClientRect();
+        const relX = (clientX - rect.left) / Math.max(1, rect.width);
+
+        // Center deadzone (44% to 56%) prevents accidental right/left drift
+        if (relX < 0.44) {
+          keys.ArrowLeft = true;
+          keys.ArrowRight = false;
+          visualLeft.classList.add('pressed');
+          visualRight.classList.remove('pressed');
+        } else if (relX > 0.56) {
+          keys.ArrowRight = true;
+          keys.ArrowLeft = false;
+          visualRight.classList.add('pressed');
+          visualLeft.classList.remove('pressed');
+        } else {
+          keys.ArrowLeft = false;
+          keys.ArrowRight = false;
+          visualLeft.classList.remove('pressed');
+          visualRight.classList.remove('pressed');
+        }
+      }
+
+      dpadZone.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        if (e.changedTouches && e.changedTouches.length > 0) {
+          const t = e.changedTouches[0];
+          activeDpadTouchId = t.identifier;
+          applyDpadPosition(t.clientX);
+        }
+      }, { passive: false });
+
+      dpadZone.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        if (activeDpadTouchId === null || !e.touches) return;
+        for (let i = 0; i < e.touches.length; i++) {
+          if (e.touches[i].identifier === activeDpadTouchId) {
+            applyDpadPosition(e.touches[i].clientX);
+            return;
+          }
+        }
+        clearDirectionInputs();
+      }, { passive: false });
+
+      function onDpadRelease(e) {
+        e.preventDefault();
+        if (!e.touches || e.touches.length === 0) {
+          clearDirectionInputs();
+          return;
+        }
+        let stillActive = false;
+        for (let i = 0; i < e.touches.length; i++) {
+          if (e.touches[i].identifier === activeDpadTouchId) {
+            stillActive = true;
+            break;
+          }
+        }
+        if (!stillActive) {
+          clearDirectionInputs();
+        }
+      }
+
+      dpadZone.addEventListener('touchend', onDpadRelease, { passive: false });
+      dpadZone.addEventListener('touchcancel', onDpadRelease, { passive: false });
+
+      function bindActionBtn(el, fn) {
+        el.addEventListener('touchstart', (e) => {
+          e.preventDefault();
+          el.classList.add('pressed');
+          if (state === 'PLAYING') fn();
+        }, { passive: false });
+        el.addEventListener('touchend', () => el.classList.remove('pressed'));
+        el.addEventListener('touchcancel', () => el.classList.remove('pressed'));
+        el.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          if (state === 'PLAYING') fn();
+        });
+      }
+
+      bindActionBtn(document.getElementById('btnSlash'), triggerSlash);
+      bindActionBtn(document.getElementById('btnJump'), triggerJump);
+      bindActionBtn(document.getElementById('btnDash'), triggerDash);
+      bindActionBtn(document.getElementById('btnSuper'), triggerSuper);
+
+      // Score-Scaled Enemy AI Tiers
+      function getAITier() {
+        if (score >= 4500) return { label: 'AI: LAGENDA', speedMult: 1.48, windup: 12, eliteChance: 0.35, assassinChance: 0.35 };
+        if (score >= 2500) return { label: 'AI: MAUT', speedMult: 1.32, windup: 15, eliteChance: 0.15, assassinChance: 0.35 };
+        if (score >= 1000) return { label: 'AI: GANAS', speedMult: 1.16, windup: 17, eliteChance: 0.0, assassinChance: 0.25 };
+        return { label: 'AI: BIASA', speedMult: 1.0, windup: 20, eliteChance: 0.0, assassinChance: 0.0 };
+      }
+
+      // Combat Actions
+      function triggerJump() {
+        if (player.grounded) {
+          player.vy = -12.2;
+          player.grounded = false;
+        }
+      }
+
+      function triggerDash() {
+        if (player.dashCooldown <= 0 && player.dashTimer <= 0) {
+          player.dashTimer = 10;
+          player.dashCooldown = 40;
+          player.invuln = 15;
+          player.vx = player.dir * 16.5;
+          playSound('dash');
+        }
+      }
+
+      function triggerSuper() {
+        if (rage < 100) return;
+        rage = 0;
+        player.invuln = 35;
+        flashAlpha = 0.55;
+        shakeTime = 16;
+        shakeIntensity = 12;
+        hitstop = 4;
+        playSound('super');
+
+        dragonWaves.push({ x: player.x, y: player.y - 34, dir: 1, vx: 17, life: 45 });
+        dragonWaves.push({ x: player.x, y: player.y - 34, dir: -1, vx: -17, life: 45 });
+      }
+
+      function triggerSlash() {
+        if (player.attackCooldown > 0) return;
+        player.attackTimer = 11;
+        player.attackCooldown = 15;
+        player.slashComboStep = (player.slashComboStep + 1) % 2;
+        // Zero horizontal drift on slash so character stays anchored unless moving
+        playSound('slash');
+
+        slashTrails.push({
+          x: player.x + player.dir * 24,
+          y: player.y - 36,
+          dir: player.dir,
+          step: player.slashComboStep,
+          life: 10,
+          maxLife: 10
+        });
+
+        const reach = 98;
+        let hitAny = false;
+        let parriedAny = false;
+
+        for (let i = enemies.length - 1; i >= 0; i--) {
+          const en = enemies[i];
+          const dx = en.x - player.x;
+          const inFront = player.dir === 1 ? (dx > -18 && dx <= reach) : (dx < 18 && dx >= -reach);
+          const verticalOk = Math.abs(en.y - player.y) < 56;
+
+          if (inFront && verticalOk) {
+            if (en.blocking && en.dir !== player.dir) {
+              parriedAny = true;
+              en.blocking = false;
+              en.vx = player.dir * 7.5;
+              en.stun = 16;
+              continue;
+            }
+
+            hitAny = true;
+            en.hp -= 1;
+            en.vx = player.dir * 9.5;
+            en.vy = -4;
+            en.stun = 14;
+            player.bloodOnBlade = 180;
+
+            spawnRichBlood(en.x, en.y - 36, player.dir, en.hp <= 0 ? 30 : 12);
+
+            if (en.hp <= 0) {
+              createDismemberedRagdoll(en.x, en.y, player.dir, en.type);
+              enemies.splice(i, 1);
+              kills++;
+              combo++;
+              comboTimer = 155;
+              rage = Math.min(100, rage + (combo >= 5 ? 20 : 14));
+              score += 100 + Math.min(combo * 20, 400);
+            }
+          }
+        }
+
+        if (hitAny) {
+          playSound('hit');
+          hitstop = 3;
+          shakeTime = 8;
+          shakeIntensity = 6.5;
+        } else if (parriedAny) {
+          playSound('parry');
+          shakeTime = 5;
+          shakeIntensity = 4;
+        }
+      }
+
+      // Blood & Dismemberment Effects
+      function spawnRichBlood(x, y, dir, count) {
+        bloodPools.push({
+          x: x + dir * (10 + Math.random() * 24),
+          w: 14,
+          maxW: 34 + Math.random() * 44,
+          alpha: 0.9
+        });
+        if (bloodPools.length > 42) bloodPools.shift();
+
+        for (let i = 0; i < count; i++) {
+          const spread = (Math.random() - 0.5) * 1.45;
+          const angle = (dir === 1 ? 0 : Math.PI) + spread;
+          const speed = 3 + Math.random() * 10.5;
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - Math.random() * 4,
+            size: 2 + Math.random() * 3.8,
+            life: 45 + Math.random() * 30
+          });
+
+          if (i % 3 === 0) {
+            bloodStreaks.push({
+              x,
+              y,
+              vx: Math.cos(angle) * (speed * 1.35),
+              vy: Math.sin(angle) * (speed * 1.35) - 2,
+              life: 14
+            });
+          }
+        }
+      }
+
+      function createDismemberedRagdoll(x, y, dir, type) {
+        const color = type === 'elite' ? '#7f1d1d' : type === 'assassin' ? '#1e293b' : '#0f172a';
+        const pieces = [
+          { kind: 'head', ry: -54, len: 8, vx: dir * (5 + Math.random() * 5.5), vy: -8 - Math.random() * 4, rot: 0, vrot: (Math.random() - 0.5) * 0.4 },
+          { kind: 'limb', ry: -35, len: 24, vx: dir * (5.5 + Math.random() * 6), vy: -5.5 - Math.random() * 3, rot: 0.4, vrot: (Math.random() - 0.5) * 0.45 },
+          { kind: 'limb', ry: -22, len: 22, vx: dir * (3.2 + Math.random() * 4), vy: -3.5 - Math.random() * 3, rot: -0.5, vrot: (Math.random() - 0.5) * 0.35 },
+          { kind: 'limb', ry: -12, len: 20, vx: -dir * (1.5 + Math.random() * 2.5), vy: -2.5, rot: 1.1, vrot: (Math.random() - 0.5) * 0.25 }
+        ];
+
+        pieces.forEach(p => {
+          ragdollParts.push({
+            x,
+            y: y + p.ry,
+            vx: p.vx,
+            vy: p.vy,
+            rot: p.rot,
+            vrot: p.vrot,
+            kind: p.kind,
+            len: p.len,
+            color,
+            life: 170
+          });
+        });
+      }
+
+      function startWave(w) {
+        wave = w;
+        enemiesToSpawn = 4 + w * 2;
+        spawnCooldown = 22;
+      }
+
+      function spawnEnemy() {
+        const tier = getAITier();
+        const fromLeft = Math.random() < 0.5;
+        const roll = Math.random();
+
+        let type = 'normal';
+        let hp = 1;
+        let baseSpeed = 2.1 + Math.min(wave * 0.12, 1.8);
+        let blocking = false;
+
+        if (roll < tier.eliteChance) {
+          type = 'elite';
+          hp = 3;
+          baseSpeed = 2.35;
+          blocking = true;
+        } else if (roll < tier.eliteChance + tier.assassinChance) {
+          type = 'assassin';
+          hp = 2;
+          baseSpeed = 3.05;
+          blocking = true;
+        } else if (wave >= 3 && roll < 0.55) {
+          type = 'brute';
+          hp = 2;
+          baseSpeed = 1.55;
+        }
+
+        enemies.push({
+          x: fromLeft ? -25 : W + 25,
+          y: GROUND_Y,
+          vx: 0,
+          vy: 0,
+          dir: fromLeft ? 1 : -1,
+          speed: baseSpeed * tier.speedMult,
+          hp,
+          type,
+          blocking,
+          windup: 0,
+          windupMax: tier.windup,
+          attackCooldown: 0,
+          stun: 0,
+          lungeCooldown: 90,
+          walkCycle: Math.random() * 10
+        });
+      }
+
+      function startMatch() {
+        const res = validateAndStoreProfile(gateNameInput.value, gateStateSelect.value, gateThreadsInput.value);
+        if (res.error) {
+          gateErrorEl.textContent = res.error;
+          gateErrorEl.classList.remove('hidden');
+          startOverlay.classList.remove('hidden');
+          return;
+        }
+        gateErrorEl.classList.add('hidden');
+        clearDirectionInputs();
+        resizeCanvas();
+
+        score = 0;
+        kills = 0;
+        combo = 0;
+        comboTimer = 0;
+        rage = 0;
+        enemies = [];
+        particles = [];
+        bloodStreaks = [];
+        bloodPools = [];
+        ragdollParts = [];
+        slashTrails = [];
+        dragonWaves = [];
+
+        player.x = Math.floor(W * 0.5);
+        player.y = GROUND_Y;
+        player.vx = 0;
+        player.vy = 0;
+        player.dir = 1;
+        player.hp = 100;
+        player.grounded = true;
+        player.attackTimer = 0;
+        player.attackCooldown = 0;
+        player.dashTimer = 0;
+        player.dashCooldown = 0;
+        player.invuln = 0;
+        player.bloodOnBlade = 0;
+
+        playSound('ignite');
+        startWave(1);
+        state = 'PLAYING';
+        startOverlay.classList.add('hidden');
+        gameOverOverlay.classList.add('hidden');
+        updateHUD();
+      }
+
+      async function endMatch() {
+        state = 'GAMEOVER';
+        clearDirectionInputs();
+        let prevBest = 0;
+        try {
+          prevBest = Number(localStorage.getItem('libas_best_score') || 0);
+        } catch (err) {}
+        const best = Math.max(prevBest, score);
+        try {
+          localStorage.setItem('libas_best_score', String(best));
+        } catch (err) {}
+
+        document.getElementById('finalScore').textContent = score;
+        document.getElementById('finalKills').textContent = kills;
+        document.getElementById('bestScore').textContent = best;
+        gameOverOverlay.classList.remove('hidden');
+
+        const profile = {
+          name: gateNameInput.value.trim() || 'Pendekar',
+          state: gateStateSelect.value || 'Kuala Lumpur',
+          threads: normalizeThreadsHandle(gateThreadsInput.value) || '@pendekar'
+        };
+
+        await postScoreToServer({
+          game: 'libas',
+          name: profile.name,
+          state: profile.state,
+          threads: profile.threads,
+          score,
+          kills,
+          wave
+        });
+      }
+
+      gateForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        startMatch();
+      });
+
+      document.getElementById('restartBtn').addEventListener('click', () => {
+        startMatch();
+      });
+
+      document.getElementById('shareThreadsBtn').addEventListener('click', () => {
+        const text = encodeURIComponent(`⚔️ Saya dapat ${score} mata (${kills} tebasan) dalam LIBAS di mainkejab.my! Berani lawan rekod ni? 🇲🇾`);
+        window.open(`https://www.threads.net/intent/post?text=${text}`, '_blank');
+      });
+
+      function update() {
+        if (state !== 'PLAYING') return;
+
+        if (hitstop > 0) {
+          hitstop--;
+          return;
+        }
+
+        if (shakeTime > 0) shakeTime--;
+        if (flashAlpha > 0) flashAlpha = Math.max(0, flashAlpha - 0.04);
+        if (player.bloodOnBlade > 0) player.bloodOnBlade--;
+
+        if (combo > 0) {
+          comboTimer--;
+          if (comboTimer <= 0) combo = 0;
+        }
+
+        const moveLeft = Boolean(keys.ArrowLeft || keys.KeyA);
+        const moveRight = Boolean(keys.ArrowRight || keys.KeyD);
+
+        if (player.dashTimer > 0) {
+          player.dashTimer--;
+          if (player.dashTimer === 0) {
+            player.vx = 0;
+          }
+        } else if (moveLeft && !moveRight) {
+          player.vx = -5.6;
+          player.dir = -1;
+          player.walkCycle += 0.28;
+        } else if (moveRight && !moveLeft) {
+          player.vx = 5.6;
+          player.dir = 1;
+          player.walkCycle += 0.28;
+        } else {
+          // Immediate stop when no directional input is pressed (zero drift)
+          player.vx = 0;
+        }
+
+        player.x += player.vx;
+        player.x = Math.max(28, Math.min(W - 28, player.x));
+
+        player.vy += 0.65;
+        player.y += player.vy;
+        if (player.y >= GROUND_Y) {
+          player.y = GROUND_Y;
+          player.vy = 0;
+          player.grounded = true;
+        }
+
+        if (player.attackTimer > 0) player.attackTimer--;
+        if (player.attackCooldown > 0) player.attackCooldown--;
+        if (player.dashCooldown > 0) player.dashCooldown--;
+        if (player.invuln > 0) player.invuln--;
+
+        for (let i = dragonWaves.length - 1; i >= 0; i--) {
+          const dw = dragonWaves[i];
+          dw.x += dw.vx;
+          dw.life--;
+
+          for (let j = enemies.length - 1; j >= 0; j--) {
+            const en = enemies[j];
+            if (Math.abs(en.x - dw.x) < 42) {
+              spawnRichBlood(en.x, en.y - 36, dw.dir, 28);
+              createDismemberedRagdoll(en.x, en.y, dw.dir, en.type);
+              enemies.splice(j, 1);
+              kills++;
+              combo++;
+              comboTimer = 160;
+              score += 150;
+              playSound('hit');
+            }
+          }
+
+          if (dw.life <= 0 || dw.x < -60 || dw.x > W + 60) {
+            dragonWaves.splice(i, 1);
+          }
+        }
+
+        if (enemiesToSpawn > 0) {
+          spawnCooldown--;
+          if (spawnCooldown <= 0) {
+            spawnEnemy();
+            enemiesToSpawn--;
+            spawnCooldown = Math.max(22, 65 - wave * 4);
+          }
+        } else if (enemies.length === 0) {
+          player.hp = Math.min(player.maxHp, player.hp + 15);
+          startWave(wave + 1);
+        }
+
+        for (let i = 0; i < enemies.length; i++) {
+          const en = enemies[i];
+          const dist = player.x - en.x;
+          en.dir = dist >= 0 ? 1 : -1;
+
+          if (en.stun > 0) {
+            en.stun--;
+            en.x += en.vx;
+            en.vx *= 0.8;
+            continue;
+          }
+
+          if (en.attackCooldown > 0) en.attackCooldown--;
+          if (en.lungeCooldown > 0) en.lungeCooldown--;
+
+          if (en.type === 'elite' && en.lungeCooldown <= 0 && Math.abs(dist) > 110 && Math.abs(dist) < 230) {
+            en.x += en.dir * 11;
+            en.lungeCooldown = 130;
+          }
+
+          if (en.windup > 0) {
+            en.windup--;
+            if (en.windup === 0) {
+              if (Math.abs(player.x - en.x) < 58 && Math.abs(player.y - en.y) < 48 && player.invuln <= 0) {
+                const dmg = en.type === 'elite' ? 24 : en.type === 'brute' ? 20 : 14;
+                player.hp -= dmg;
+                player.invuln = 28;
+                combo = 0;
+                shakeTime = 10;
+                shakeIntensity = 8.5;
+                spawnRichBlood(player.x, player.y - 36, en.dir, 14);
+                playSound('hurt');
+
+                if (player.hp <= 0) {
+                  player.hp = 0;
+                  updateHUD();
+                  endMatch();
+                  return;
+                }
+              }
+              en.attackCooldown = 44;
+            }
+          } else if (Math.abs(dist) > 48) {
+            en.x += en.dir * en.speed;
+            en.walkCycle += 0.22;
+          } else if (en.attackCooldown <= 0) {
+            en.windup = en.windupMax;
+          }
+        }
+
+        bloodPools.forEach(bp => {
+          if (bp.w < bp.maxW) bp.w += 0.35;
+        });
+
+        for (let i = bloodStreaks.length - 1; i >= 0; i--) {
+          const bs = bloodStreaks[i];
+          bs.x += bs.vx;
+          bs.y += bs.vy;
+          bs.life--;
+          if (bs.life <= 0) bloodStreaks.splice(i, 1);
+        }
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.44;
+          p.life--;
+          if (p.y >= GROUND_Y) {
+            p.y = GROUND_Y;
+            p.vx *= 0.35;
+            p.vy = 0;
+          }
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+
+        for (let i = ragdollParts.length - 1; i >= 0; i--) {
+          const rp = ragdollParts[i];
+          rp.x += rp.vx;
+          rp.y += rp.vy;
+          rp.vy += 0.48;
+          rp.rot += rp.vrot;
+          rp.life--;
+          if (rp.y >= GROUND_Y - 4) {
+            rp.y = GROUND_Y - 4;
+            rp.vy *= -0.25;
+            rp.vx *= 0.74;
+            rp.vrot *= 0.6;
+            if (Math.abs(rp.vx) > 0.6) {
+              bloodPools.push({ x: rp.x, w: 6, maxW: 12, alpha: 0.7 });
+              if (bloodPools.length > 42) bloodPools.shift();
+            }
+          }
+          if (rp.life <= 0) ragdollParts.splice(i, 1);
+        }
+
+        for (let i = slashTrails.length - 1; i >= 0; i--) {
+          slashTrails[i].life--;
+          if (slashTrails[i].life <= 0) slashTrails.splice(i, 1);
+        }
+
+        updateHUD();
+      }
+
+      function updateHUD() {
+        hpFill.style.width = `${Math.max(0, (player.hp / player.maxHp) * 100)}%`;
+        rageFill.style.width = `${rage}%`;
+
+        if (rage >= 100) {
+          rageFill.classList.add('ready');
+          btnSuper.classList.add('ready');
+        } else {
+          rageFill.classList.remove('ready');
+          btnSuper.classList.remove('ready');
+        }
+
+        if (player.dashCooldown > 0) btnDash.classList.add('cooldown');
+        else btnDash.classList.remove('cooldown');
+
+        const tier = getAITier();
+        waveText.textContent = `GEL ${wave} • BAKI ${enemiesToSpawn + enemies.length}`;
+        threatBadge.textContent = tier.label;
+        scoreText.textContent = score;
+        comboText.textContent = combo >= 2 ? `${combo}x KOMBO!` : '';
+      }
+
+      // Draw Stickman & Samurai Lightsaber Katana
+      function drawStickman(x, y, dir, opts = {}) {
+        const {
+          color = '#090d16',
+          scale = 1,
+          walkCycle = 0,
+          hasSword = false,
+          attacking = false,
+          slashStep = 0,
+          windup = 0,
+          blocking = false,
+          type = 'normal',
+          bloody = false,
+          alpha = 1
+        } = opts;
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(dir * scale, scale);
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = 4.2;
+
+        const stride = Math.sin(walkCycle) * 11;
+
+        // Legs
+        ctx.beginPath();
+        ctx.moveTo(0, -24);
+        ctx.lineTo(-stride, 0);
+        ctx.moveTo(0, -24);
+        ctx.lineTo(stride, 0);
+        ctx.stroke();
+
+        // Torso
+        ctx.beginPath();
+        ctx.moveTo(0, -24);
+        ctx.lineTo(2, -48);
+        ctx.stroke();
+
+        // Head
+        ctx.beginPath();
+        ctx.arc(3, -57, 8.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Elite Horns
+        if (type === 'elite') {
+          ctx.strokeStyle = '#ef4444';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(1, -64);
+          ctx.lineTo(-4, -73);
+          ctx.moveTo(6, -64);
+          ctx.lineTo(12, -73);
+          ctx.stroke();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 4.2;
+        }
+
+        if (hasSword) {
+          let armAngle = -0.35;
+          if (attacking) armAngle = slashStep === 0 ? 1.24 : -1.04;
+          ctx.save();
+          ctx.translate(2, -44);
+          ctx.rotate(armAngle);
+
+          // Arm
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(17, 4);
+          ctx.stroke();
+
+          const hiltX = 16;
+          const hiltY = 4;
+
+          // Samurai Tsuka (Hilt)
+          ctx.strokeStyle = '#111827';
+          ctx.lineWidth = 4.6;
+          ctx.beginPath();
+          ctx.moveTo(hiltX - 5, hiltY + 1);
+          ctx.lineTo(hiltX + 7, hiltY - 0.5);
+          ctx.stroke();
+
+          // Tsuba (Handguard)
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.moveTo(hiltX + 7.5, hiltY - 6.5);
+          ctx.lineTo(hiltX + 8.5, hiltY + 6.5);
+          ctx.stroke();
+
+          // Glowing Lightsaber Samurai Blade
+          const isSuperReady = rage >= 100 || attacking;
+          const glowColor = rage >= 100 ? '#34d399' : bloody ? '#f87171' : '#38bdf8';
+          const outerSheath = rage >= 100
+            ? 'rgba(16, 185, 129, 0.58)'
+            : bloody
+              ? 'rgba(239, 68, 68, 0.6)'
+              : 'rgba(56, 189, 248, 0.52)';
+
+          ctx.save();
+          ctx.shadowColor = glowColor;
+          ctx.shadowBlur = isSuperReady ? 22 : 15;
+
+          ctx.strokeStyle = outerSheath;
+          ctx.lineWidth = isSuperReady ? 9.5 : 7.8;
+          ctx.beginPath();
+          ctx.moveTo(hiltX + 9, hiltY - 0.5);
+          ctx.quadraticCurveTo(hiltX + 36, hiltY - 4.5, hiltX + 58, hiltY - 9.5);
+          ctx.stroke();
+
+          ctx.strokeStyle = glowColor;
+          ctx.lineWidth = isSuperReady ? 5.2 : 4.4;
+          ctx.beginPath();
+          ctx.moveTo(hiltX + 9, hiltY - 0.5);
+          ctx.quadraticCurveTo(hiltX + 36, hiltY - 4.5, hiltX + 58, hiltY - 9.5);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(hiltX + 9.5, hiltY - 0.5);
+          ctx.quadraticCurveTo(hiltX + 36, hiltY - 4.5, hiltX + 58, hiltY - 9.5);
+          ctx.stroke();
+
+          ctx.restore();
+          ctx.restore();
+        } else {
+          const raise = windup > 0 ? -1.15 : 0.2;
+          ctx.beginPath();
+          ctx.moveTo(2, -44);
+          ctx.lineTo(18, -44 + raise * 14);
+          ctx.stroke();
+
+          if (blocking) {
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(16, -38, 18, -0.8, 0.8);
+            ctx.stroke();
+          }
+
+          if (windup > 0) {
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath();
+            ctx.arc(20, -44 + raise * 14, 4.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+      }
+
+      function draw() {
+        ctx.save();
+
+        if (shakeTime > 0) {
+          ctx.translate((Math.random() - 0.5) * shakeIntensity, (Math.random() - 0.5) * shakeIntensity);
+        }
+
+        const grad = ctx.createLinearGradient(0, 0, 0, H);
+        grad.addColorStop(0, '#cfd3d8');
+        grad.addColorStop(1, '#b1b6bd');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.fillStyle = '#8b919b';
+        ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(0, GROUND_Y);
+        ctx.lineTo(W, GROUND_Y);
+        ctx.stroke();
+
+        bloodPools.forEach(bp => {
+          ctx.fillStyle = `rgba(185, 28, 28, ${bp.alpha})`;
+          ctx.fillRect(bp.x - bp.w / 2, GROUND_Y - 1.5, bp.w, 4.5);
+        });
+
+        ragdollParts.forEach(rp => {
+          ctx.save();
+          ctx.translate(rp.x, rp.y);
+          ctx.rotate(rp.rot);
+          ctx.globalAlpha = Math.min(1, rp.life / 30);
+          ctx.fillStyle = rp.color;
+          ctx.strokeStyle = rp.color;
+          ctx.lineWidth = 4;
+          ctx.lineCap = 'round';
+          if (rp.kind === 'head') {
+            ctx.beginPath();
+            ctx.arc(0, 0, rp.len, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.beginPath();
+            ctx.moveTo(-rp.len / 2, 0);
+            ctx.lineTo(rp.len / 2, 0);
+            ctx.stroke();
+          }
+          ctx.restore();
+        });
+
+        enemies.forEach(en => {
+          drawStickman(en.x, en.y, en.dir, {
+            color: en.type === 'elite' ? '#450a0a' : en.type === 'brute' ? '#1e1b4b' : '#1f2937',
+            scale: en.type === 'brute' ? 1.24 : en.type === 'elite' ? 1.12 : 1,
+            walkCycle: en.walkCycle,
+            windup: en.windup,
+            blocking: en.blocking,
+            type: en.type
+          });
+        });
+
+        // Always render player stickman clearly on GROUND_Y
+        const safePlayerX = Number.isFinite(player.x) ? player.x : Math.floor(W * 0.5);
+        const safePlayerY = Number.isFinite(player.y) ? player.y : GROUND_Y;
+        const blinkAlpha = (player.invuln > 0 && Math.floor(player.invuln / 3) % 2 === 0) ? 0.5 : 1;
+
+        drawStickman(safePlayerX, safePlayerY, player.dir, {
+          color: '#030712',
+          scale: 1.05,
+          walkCycle: player.walkCycle,
+          hasSword: true,
+          attacking: player.attackTimer > 0,
+          slashStep: player.slashComboStep,
+          bloody: player.bloodOnBlade > 0,
+          alpha: blinkAlpha
+        });
+
+        slashTrails.forEach(st => {
+          const p = st.life / st.maxLife;
+          const superGlow = rage >= 100;
+          ctx.save();
+          ctx.translate(st.x, st.y);
+          ctx.scale(st.dir, 1);
+          ctx.shadowColor = superGlow ? '#34d399' : '#38bdf8';
+          ctx.shadowBlur = 18 * p;
+
+          ctx.strokeStyle = superGlow
+            ? `rgba(16, 185, 129, ${p * 0.72})`
+            : `rgba(56, 189, 248, ${p * 0.68})`;
+          ctx.lineWidth = 11 * p;
+          ctx.beginPath();
+          ctx.arc(0, 0, 60, -1.0, 0.9);
+          ctx.stroke();
+
+          ctx.strokeStyle = superGlow
+            ? `rgba(253, 224, 71, ${p * 0.9})`
+            : `rgba(125, 211, 252, ${p * 0.9})`;
+          ctx.lineWidth = 5.5 * p;
+          ctx.beginPath();
+          ctx.arc(2, 0, 58, -0.95, 0.85);
+          ctx.stroke();
+
+          ctx.strokeStyle = `rgba(255, 255, 255, ${p * 0.98})`;
+          ctx.lineWidth = 2.5 * p;
+          ctx.beginPath();
+          ctx.arc(2, 0, 58, -0.92, 0.82);
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        dragonWaves.forEach(dw => {
+          ctx.save();
+          ctx.translate(dw.x, dw.y);
+          ctx.scale(dw.dir, 1);
+          ctx.strokeStyle = '#ef4444';
+          ctx.lineWidth = 9;
+          ctx.beginPath();
+          ctx.arc(-10, 0, 44, -1.05, 1.05);
+          ctx.stroke();
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(-6, 0, 38, -0.9, 0.9);
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        ctx.strokeStyle = '#b91c1c';
+        ctx.lineWidth = 2.4;
+        bloodStreaks.forEach(bs => {
+          ctx.beginPath();
+          ctx.moveTo(bs.x, bs.y);
+          ctx.lineTo(bs.x - bs.vx * 1.8, bs.y - bs.vy * 1.8);
+          ctx.stroke();
+        });
+
+        ctx.fillStyle = '#dc2626';
+        particles.forEach(p => {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        if (flashAlpha > 0) {
+          ctx.fillStyle = `rgba(239, 68, 68, ${flashAlpha})`;
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        ctx.restore();
+      }
+
+      function loop() {
+        update();
+        draw();
+        requestAnimationFrame(loop);
+      }
+
+      window.onload = function () {
+        resizeCanvas();
+        loop();
+      };
+    })();
+  </script>
+</body>
+</html>
