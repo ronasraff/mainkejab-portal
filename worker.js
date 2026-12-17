@@ -32,7 +32,16 @@ export default {
       });
     }
 
-    // 5. Hidangkan fail HTML / aset portal (index.html, tap-kilat.html, sambung-je.html, kata5/index.html)
+    // 4b. Live Scoreboard: LIBAS (/api/libas/scores)
+    if (url.pathname === "/api/libas/scores") {
+      return handleLeaderboard(request, env, "scores:libas", (a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        if ((b.wave || 0) !== (a.wave || 0)) return (b.wave || 0) - (a.wave || 0);
+        return (b.kills || 0) - (a.kills || 0);
+      });
+    }
+
+    // 5. Hidangkan fail HTML / aset portal (index.html, tap-kilat.html, sambung-je.html, kata5/index.html, libas/index.html)
     return env.ASSETS.fetch(request);
   }
 };
@@ -60,6 +69,8 @@ async function handleLeaderboard(request, env, kvKey, sortFn) {
         threads: String(body.threads || "").trim().replace(/^@+/, "").slice(0, 30),
         score: Number(body.score || 0),
         level: Number(body.level || 0),
+        wave: Number(body.wave || 0),
+        kills: Number(body.kills || 0),
         attempts: Number(body.attempts || 1),
         timeMs: Number(body.timeMs || 0),
         mode: body.mode === "practice" ? "practice" : "daily",
