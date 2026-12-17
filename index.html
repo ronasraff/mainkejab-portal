@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>mainkejab.my - Portal Mini-Game Santai Malaysia</title>
-  <meta name="description" content="Main mini-game santai percuma terus di pelayar — TAP KILAT, SAMBUNG JE, KATA 5, LIBAS dan PARKIR dengan papan skor langsung buatan Malaysia." />
+  <meta name="description" content="Main mini-game santai percuma terus di pelayar — CILOK MALAM (3D), TAP KILAT, SAMBUNG JE, KATA 5, LIBAS dan PARKIR dengan papan skor langsung buatan Malaysia." />
   <meta name="robots" content="index, follow" />
   <meta name="author" content="mainkejab.my" />
   <link rel="canonical" href="https://mainkejab.my/" />
@@ -15,13 +15,13 @@
   <meta property="og:site_name" content="mainkejab.my" />
   <meta property="og:url" content="https://mainkejab.my/" />
   <meta property="og:title" content="mainkejab.my - Portal Mini-Game Santai Malaysia" />
-  <meta property="og:description" content="Koleksi mini-game pantas untuk rehat sekejap — TAP KILAT, SAMBUNG JE, KATA 5, LIBAS dan PARKIR. Terus main di pelayar." />
+  <meta property="og:description" content="Koleksi mini-game pantas untuk rehat sekejap — CILOK MALAM (3D), TAP KILAT, SAMBUNG JE, KATA 5, LIBAS dan PARKIR. Terus main di pelayar." />
   <meta property="og:image" content="https://mainkejab.my/logo.png" />
 
   <!-- Twitter / X Card -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="mainkejab.my - Portal Mini-Game Santai Malaysia" />
-  <meta name="twitter:description" content="Koleksi mini-game pantas untuk rehat sekejap — TAP KILAT, SAMBUNG JE, KATA 5, LIBAS dan PARKIR." />
+  <meta name="twitter:description" content="Koleksi mini-game pantas untuk rehat sekejap — CILOK MALAM (3D), TAP KILAT, SAMBUNG JE, KATA 5, LIBAS dan PARKIR." />
   <meta name="twitter:image" content="https://mainkejab.my/logo.png" />
 
   <!-- Structured Data (JSON-LD) -->
@@ -112,6 +112,23 @@
       transform: translate(2px, 2px);
       box-shadow: 1px 1px 0px #18181B;
     }
+
+    @keyframes blink3dBadge {
+      0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(255, 90, 54, 0.55);
+      }
+      50% {
+        opacity: 0.7;
+        transform: scale(1.03);
+        box-shadow: 0 0 0 6px rgba(255, 90, 54, 0);
+      }
+    }
+
+    .badge-blink-3d {
+      animation: blink3dBadge 1.2s infinite ease-in-out;
+    }
   </style>
 </head>
 <body class="flex flex-col justify-between antialiased selection:bg-coral selection:text-white">
@@ -129,7 +146,7 @@
               mainkejab<span class="text-coral">.my</span>
             </h1>
             <span class="px-2 py-0.5 rounded-full bg-mint/20 border border-mint text-[10px] font-extrabold uppercase tracking-wider text-emerald-900">
-              5 Game Live
+              6 Game Live
             </span>
           </div>
           <p class="text-xs sm:text-sm text-slateInk font-medium mt-1">
@@ -178,12 +195,47 @@
           <h2 class="font-display text-sm font-extrabold uppercase tracking-wider text-ink">
             Pilih Permainan
           </h2>
-          <span class="text-[11px] font-semibold text-slateInk">6 slot permainan &bull; Setiap game ada papan skor tersendiri</span>
+          <span class="text-[11px] font-semibold text-slateInk">6 permainan aktif &bull; Setiap game ada papan skor tersendiri</span>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
-          <!-- GAME 1: TAP KILAT -->
+          <!-- SPOTLIGHT #1: CILOK MALAM (FIRST 3D GAME) -->
+          <article class="sm:col-span-2 rounded-3xl bg-white p-5 flex flex-col justify-between gap-5 card-tactile ring-2 ring-coral/40">
+            <div class="space-y-3.5">
+              <div class="flex items-start justify-between gap-3 flex-wrap">
+                <div class="w-12 h-12 rounded-2xl bg-ink border-2 border-ink shadow-tactile-sm flex items-center justify-center shrink-0">
+                  <span class="font-mono text-sm font-extrabold text-amber-300">CM</span>
+                </div>
+                <span class="badge-blink-3d px-3 py-1 rounded-full bg-coral text-white border-2 border-ink text-[10px] font-extrabold uppercase tracking-wider">
+                  ⚡ First 3D Game mainkejab.my
+                </span>
+              </div>
+
+              <div>
+                <h3 class="font-display text-2xl font-extrabold text-ink tracking-tight">
+                  CILOK MALAM
+                </h3>
+                <p class="text-xs sm:text-sm text-slateInk font-medium mt-1.5 leading-relaxed">
+                  Lumba motor 3D di lebuhraya malam! Cilok celah halangan, aktifkan wheelie boost, dan berjaga-jaga bila hantu lintas mengejut untuk bonus +250.
+                </p>
+              </div>
+
+              <div class="flex items-center gap-1.5 text-[11px] font-bold text-slateInk pt-1 flex-wrap">
+                <span class="px-2 py-0.5 rounded-lg bg-paper border border-ink/15 text-ink">3D Highway</span>
+                <span class="px-2 py-0.5 rounded-lg bg-paper border border-ink/15 text-ink">Wheelie 2&times;</span>
+                <span class="px-2 py-0.5 rounded-lg bg-paper border border-ink/15 text-ink">Jumpscare Hantu</span>
+              </div>
+            </div>
+
+            <a href="./cilok-malam/"
+              class="w-full py-3.5 px-4 rounded-2xl bg-coral hover:bg-coralDark text-white font-display font-extrabold text-sm tracking-tight btn-tactile flex items-center justify-center gap-2">
+              <span>Main CILOK MALAM (3D)</span>
+              <span>&rarr;</span>
+            </a>
+          </article>
+
+          <!-- GAME 2: TAP KILAT -->
           <article class="rounded-3xl bg-white p-5 flex flex-col justify-between gap-5 card-tactile">
             <div class="space-y-3.5">
               <div class="flex items-start justify-between gap-3">
@@ -217,7 +269,7 @@
             </a>
           </article>
 
-          <!-- GAME 2: SAMBUNG JE -->
+          <!-- GAME 3: SAMBUNG JE -->
           <article class="rounded-3xl bg-white p-5 flex flex-col justify-between gap-5 card-tactile">
             <div class="space-y-3.5">
               <div class="flex items-start justify-between gap-3">
@@ -254,7 +306,7 @@
             </a>
           </article>
 
-          <!-- GAME 3: KATA 5 -->
+          <!-- GAME 4: KATA 5 -->
           <article class="rounded-3xl bg-white p-5 flex flex-col justify-between gap-5 card-tactile">
             <div class="space-y-3.5">
               <div class="flex items-start justify-between gap-3">
@@ -288,7 +340,7 @@
             </a>
           </article>
 
-          <!-- GAME 4: LIBAS -->
+          <!-- GAME 5: LIBAS -->
           <article class="rounded-3xl bg-white p-5 flex flex-col justify-between gap-5 card-tactile">
             <div class="space-y-3.5">
               <div class="flex items-start justify-between gap-3">
@@ -322,7 +374,7 @@
             </a>
           </article>
 
-          <!-- GAME 5: PARKIR (PALING BANYAK MAIN) -->
+          <!-- GAME 6: PARKIR (PALING BANYAK MAIN) -->
           <article class="rounded-3xl bg-white p-5 flex flex-col justify-between gap-5 card-tactile">
             <div class="space-y-3.5">
               <div class="flex items-start justify-between gap-2">
@@ -356,37 +408,6 @@
             </a>
           </article>
 
-          <!-- GAME 6: COMING SOON -->
-          <article class="rounded-3xl bg-cream/80 p-5 flex flex-col justify-between gap-5 border-2 border-dashed border-ink/60">
-            <div class="space-y-3.5">
-              <div class="flex items-start justify-between gap-3">
-                <div class="w-12 h-12 rounded-2xl bg-white/80 border-2 border-ink/40 flex items-center justify-center shrink-0">
-                  <span class="font-mono text-sm font-extrabold text-slateInk">?</span>
-                </div>
-                <span class="px-2.5 py-1 rounded-full bg-white border border-ink/40 text-[10px] font-extrabold uppercase tracking-wider text-slateInk">
-                  Coming Soon
-                </span>
-              </div>
-
-              <div>
-                <h3 class="font-display text-2xl font-extrabold text-ink/80 tracking-tight">
-                  GAME KE-6
-                </h3>
-                <p class="text-xs sm:text-sm text-slateInk font-medium mt-1.5 leading-relaxed">
-                  Mini-game santai seterusnya sedang dalam pembinaan. Nantikan kemunculan rasmi di mainkejab.my.
-                </p>
-              </div>
-
-              <div class="flex items-center gap-1.5 text-[11px] font-bold text-slateInk pt-1">
-                <span class="px-2 py-0.5 rounded-lg bg-white/80 border border-ink/15 text-slateInk">Akan Datang</span>
-              </div>
-            </div>
-
-            <div class="w-full py-3.5 px-4 rounded-2xl bg-white/70 border-2 border-ink/30 text-slateInk font-display font-extrabold text-sm tracking-tight flex items-center justify-center cursor-not-allowed select-none">
-              Coming Soon
-            </div>
-          </article>
-
         </div>
       </section>
 
@@ -416,7 +437,18 @@
             <div class="rounded-2xl bg-paper p-3 border-2 border-ink/15 flex items-center justify-between gap-2.5">
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
-                  <span class="px-1.5 py-0.5 rounded bg-amber-300 border border-ink text-[10px] font-mono font-extrabold text-ink">#1</span>
+                  <span class="px-1.5 py-0.5 rounded bg-ink text-amber-300 border border-ink text-[10px] font-mono font-extrabold">#1</span>
+                  <span class="font-display font-extrabold text-xs text-ink uppercase">CILOK MALAM</span>
+                </div>
+                <p id="top-cm-player" class="text-xs font-bold text-slateInk truncate mt-1">Memuatkan...</p>
+              </div>
+              <div id="top-cm-score" class="font-mono font-extrabold text-sm text-coral shrink-0">&mdash;</div>
+            </div>
+
+            <div class="rounded-2xl bg-paper p-3 border-2 border-ink/15 flex items-center justify-between gap-2.5">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-1.5 py-0.5 rounded bg-amber-300 border border-ink text-[10px] font-mono font-extrabold">#1</span>
                   <span class="font-display font-extrabold text-xs text-ink uppercase">TAP KILAT</span>
                 </div>
                 <p id="top-tk-player" class="text-xs font-bold text-slateInk truncate mt-1">Memuatkan...</p>
@@ -643,6 +675,9 @@
       }
 
       await Promise.all([
+        fetchGameLeader('/api/cilokmalam/scores', 'top-cm-player', 'top-cm-score', item => {
+          return `${item.score || 0} pts`;
+        }),
         fetchGameLeader('/api/scores', 'top-tk-player', 'top-tk-score', item => {
           return item.score !== undefined ? `${item.score} pts` : '-';
         }),
