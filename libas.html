@@ -752,6 +752,62 @@
   </footer>
 
   <script>
+    const PORTAL_PROFILE_KEY = 'mainkejab_portal_profile_v1';
+
+    function getUnifiedProfile() {
+      const keys = [PORTAL_PROFILE_KEY, 'mainkejab_profile', 'kata5_player', 'sambungje_profile_v1'];
+      for (const k of keys) {
+        try {
+          const raw = localStorage.getItem(k);
+          if (!raw) continue;
+          const p = JSON.parse(raw);
+          const name = String(p?.name || '').trim();
+          const state = String(p?.state || '').trim();
+          const threads = String(p?.threads || '').trim().replace(/^@+/, '');
+          if (name && state && threads) {
+            return { name, state, threads };
+          }
+        } catch (_) {}
+      }
+      return null;
+    }
+
+    function saveUnifiedProfile({ name, state, threads }) {
+      const clean = {
+        name: String(name || '').trim(),
+        state: String(state || '').trim(),
+        threads: String(threads || '').trim().replace(/^@+/, ''),
+        updatedAt: Date.now()
+      };
+      localStorage.setItem(PORTAL_PROFILE_KEY, JSON.stringify(clean));
+      localStorage.setItem('mainkejab_profile', JSON.stringify(clean));
+
+      try {
+        const prevK5 = JSON.parse(localStorage.getItem('kata5_player') || '{}');
+        localStorage.setItem('kata5_player', JSON.stringify({ ...prevK5, ...clean }));
+      } catch (_) {
+        localStorage.setItem('kata5_player', JSON.stringify(clean));
+      }
+
+      try {
+        const prevSJ = JSON.parse(localStorage.getItem('sambungje_profile_v1') || '{}');
+        localStorage.setItem('sambungje_profile_v1', JSON.stringify({
+          ...prevSJ,
+          name: clean.name,
+          state: clean.state,
+          threads: '@' + clean.threads,
+          updatedAt: clean.updatedAt
+        }));
+      } catch (_) {
+        localStorage.setItem('sambungje_profile_v1', JSON.stringify({
+          ...clean,
+          threads: '@' + clean.threads
+        }));
+      }
+
+      return clean;
+    }
+
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
 
@@ -777,16 +833,111 @@
     const visualRight = document.getElementById('visualRight');
 
     let playerProfile = null;
+    let state = 'START';
+    let score = 0;
+    let kills = 0;
+    let combo = 0;
+    let comboTimer = 0;
+    let rage = 0;
+    let wave = 1;
+    let enemiesToSpawn = 0;
+    let spawnCooldown = 0;
+    let hitstop = 0;
+    let shakeTime = 0;
+    let shakeIntensity = 0;
+    let flashAlpha = 0;
+
+    let W = 900, H = 400, GROUND_Y = 348;
+
+    const player = {
+      x: 450,
+      y: 348,
+      vx: 0,
+      vy: 0,
+      dir: 1,
+      hp: 100,
+      maxHp: 100,
+      grounded: true,
+      attackTimer: 0,
+      attackCooldown: 0,
+      slashComboStep: 0,
+      dashTimer: 0,
+      dashCooldown: 0,
+      invuln: 0,
+      walkCycle: 0
+    };
+
+    let enemies = [];
+    let particles = [];
+    let bloodStreaks = [];
+    let bloodPools = [];
+    let ragdollParts = [];
+    let slashTrails = [];
+    let dragonWaves = [];
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      W = canvas.width = Math.max(300, Math.floor(rect.width));
+      H = canvas.height = Math.max(220, Math.floor(rect.height));
+      GROUND_Y = H - 48;
+      if (player.y > GROUND_Y) player.y = GROUND_Y;
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+    player.x = W / 2;
+    player.y = GROUND_Y;
+
+    function startWave(w) {
+      wave = w;
+      enemiesToSpawn = 4 + w * 2;
+      spawnCooldown = 22;
+    }
+
+    function initGame() {
+      resizeCanvas();
+      score = 0;
+      kills = 0;
+      combo = 0;
+      comboTimer = 0;
+      rage = 0;
+      enemies = [];
+      particles = [];
+      bloodStreaks = [];
+      bloodPools = [];
+      ragdollParts = [];
+      slashTrails = [];
+      dragonWaves = [];
+
+      player.x = W / 2;
+      player.y = GROUND_Y;
+      player.vx = 0;
+      player.vy = 0;
+      player.dir = 1;
+      player.hp = 100;
+      player.grounded = true;
+      player.attackTimer = 0;
+      player.attackCooldown = 0;
+      player.dashTimer = 0;
+      player.dashCooldown = 0;
+      player.invuln = 0;
+
+      startWave(1);
+      state = 'PLAYING';
+      startOverlay.classList.add('hidden');
+      gameOverOverlay.classList.add('hidden');
+    }
 
     function hydrateProfile() {
       try {
-        const saved = JSON.parse(localStorage.getItem('mainkejab_profile') || 'null');
+        const saved = getUnifiedProfile();
         if (saved && saved.name && saved.state && saved.threads) {
-          playerProfile = saved;
+          playerProfile = saveUnifiedProfile(saved);
           inputName.value = saved.name;
           inputState.value = saved.state;
-          inputThreads.value = saved.threads.startsWith('@') ? saved.threads : '@' + saved.threads;
+          inputThreads.value = '@' + saved.threads;
           document.getElementById('profileBadgeName').textContent = saved.name;
+          initGame();
         }
       } catch (e) {}
     }
@@ -958,61 +1109,6 @@
         }
       } catch (e) {}
     }
-
-    // Canvas Sizing
-    let W = 900, H = 400, GROUND_Y = 348;
-    function resizeCanvas() {
-      const rect = canvas.parentElement.getBoundingClientRect();
-      W = canvas.width = Math.max(300, Math.floor(rect.width));
-      H = canvas.height = Math.max(220, Math.floor(rect.height));
-      GROUND_Y = H - 48;
-      if (player.y > GROUND_Y) player.y = GROUND_Y;
-    }
-
-    let state = 'START';
-    let score = 0;
-    let kills = 0;
-    let combo = 0;
-    let comboTimer = 0;
-    let rage = 0;
-    let wave = 1;
-    let enemiesToSpawn = 0;
-    let spawnCooldown = 0;
-    let hitstop = 0;
-    let shakeTime = 0;
-    let shakeIntensity = 0;
-    let flashAlpha = 0;
-
-    const player = {
-      x: 450,
-      y: 348,
-      vx: 0,
-      vy: 0,
-      dir: 1,
-      hp: 100,
-      maxHp: 100,
-      grounded: true,
-      attackTimer: 0,
-      attackCooldown: 0,
-      slashComboStep: 0,
-      dashTimer: 0,
-      dashCooldown: 0,
-      invuln: 0,
-      walkCycle: 0
-    };
-
-    let enemies = [];
-    let particles = [];
-    let bloodStreaks = [];
-    let bloodPools = [];
-    let ragdollParts = [];
-    let slashTrails = [];
-    let dragonWaves = [];
-
-    window.addEventListener('resize', resizeCanvas);
-    resizeCanvas();
-    player.x = W / 2;
-    player.y = GROUND_Y;
 
     // Keyboard Controls
     const keys = {};
@@ -1250,12 +1346,6 @@
       });
     }
 
-    function startWave(w) {
-      wave = w;
-      enemiesToSpawn = 4 + w * 2;
-      spawnCooldown = 22;
-    }
-
     function spawnEnemy() {
       const tier = getAITier();
       const fromLeft = Math.random() < 0.5;
@@ -1323,45 +1413,10 @@
       }
 
       authError.textContent = '';
-      playerProfile = { name, state: stateVal, threads: threadsClean };
-      localStorage.setItem('mainkejab_profile', JSON.stringify(playerProfile));
+      playerProfile = saveUnifiedProfile({ name, state: stateVal, threads: threadsClean });
       document.getElementById('profileBadgeName').textContent = name;
       playLightsaberSound('ignite');
       initGame();
-    }
-
-    function initGame() {
-      resizeCanvas();
-      score = 0;
-      kills = 0;
-      combo = 0;
-      comboTimer = 0;
-      rage = 0;
-      enemies = [];
-      particles = [];
-      bloodStreaks = [];
-      bloodPools = [];
-      ragdollParts = [];
-      slashTrails = [];
-      dragonWaves = [];
-
-      player.x = W / 2;
-      player.y = GROUND_Y;
-      player.vx = 0;
-      player.vy = 0;
-      player.dir = 1;
-      player.hp = 100;
-      player.grounded = true;
-      player.attackTimer = 0;
-      player.attackCooldown = 0;
-      player.dashTimer = 0;
-      player.dashCooldown = 0;
-      player.invuln = 0;
-
-      startWave(1);
-      state = 'PLAYING';
-      startOverlay.classList.add('hidden');
-      gameOverOverlay.classList.add('hidden');
     }
 
     async function submitLiveScore(finalScore, totalKills, maxWave) {
